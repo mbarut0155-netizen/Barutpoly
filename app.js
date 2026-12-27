@@ -1,9 +1,9 @@
 const $ = (id) => document.getElementById(id);
 const spaces = [
- ["BAŞLANGIÇ","", "corner"],["Bayburt","500","", "#7a4bb7"],["Vergi","2.000","special"],["Ardahan","500","", "#7a4bb7"],["Liman","", "special"],["Kilis","1.000","", "#8c65bf"],["Şans","","special"],["Adana","1.000","", "#8c65bf"],["Iğdır","1.000","", "#8c65bf"],["Bingöl","1.500","", "#65a6d7"],["Tarla","","special"],["Kars","1.500","", "#65a6d7"],
- ["ZİYARETÇİ","","corner"],["Elektrik","","special"],["Bitlis","1.500","", "#65a6d7"],["Sinop","2.000","", "#d75a5a"],["Şans","","special"],["Kamu Fonu","","special"],["Vergi","2.000","special"],["Yozgat","2.000","", "#d75a5a"],["Tren Garı","","special"],["Amasya","2.000","", "#d75a5a"],["Şans","","special"],["Uşak","2.500","", "#e78b42"],
- ["TARLA","","corner"],["Kütahya","2.500","", "#e78b42"],["Su Deposu","","special"],["Çorum","2.500","", "#e78b42"],["Konya","3.000","", "#4e9c67"],["Kamu Fonu","","special"],["Kayseri","3.000","", "#4e9c67"],["Havalimanı","","special"],["Gaziantep","3.000","", "#4e9c67"],["Vergi","2.000","special"],["Samsun","3.500","", "#d65b9d"],["TARLA","","special"],["HAPSE GİR","","corner"],
- ["Trabzon","3.500","", "#d65b9d"],["Diyarbakır","3.500","", "#d65b9d"],["Otobüs Terminali","","special"],["Eskişehir","4.000","", "#4e83c4"],["Çanakkale","4.000","", "#4e83c4"],["Muğla","4.000","", "#4e83c4"],["Bursa","4.500","", "#368c73"],["Antalya","4.500","", "#368c73"],["İzmir","4.500","", "#368c73"],["Ankara","5.500","", "#b34d3f"],["İstanbul","5.500","", "#b34d3f"]
+ ["BAŞLANGIÇ","", "corner"],["Bayburt","500","", "#c0395b"],["Vergi","2.000","special"],["Ardahan","500","", "#c0395b"],["Liman","", "special"],["Kilis","1.000","", "#7652d5"],["Şans","","special"],["Adana","1.000","", "#7652d5"],["Iğdır","1.000","", "#7652d5"],["Bingöl","1.500","", "#00a6c7"],["Tarla","","special"],["Kars","1.500","", "#00a6c7"],
+ ["ZİYARETÇİ","","corner"],["Elektrik","","special"],["Bitlis","1.500","", "#00a6c7"],["Sinop","2.000","", "#ed654f"],["Şans","","special"],["Kamu Fonu","","special"],["Vergi","2.000","special"],["Yozgat","2.000","", "#ed654f"],["Tren Garı","","special"],["Amasya","2.000","", "#ed654f"],["Şans","","special"],["Uşak","2.500","", "#d98a25"],
+ ["TARLA","","corner"],["Kütahya","2.500","", "#d98a25"],["Su Deposu","","special"],["Çorum","2.500","", "#d98a25"],["Konya","3.000","", "#25885d"],["Kamu Fonu","","special"],["Kayseri","3.000","", "#25885d"],["Havalimanı","","special"],["Gaziantep","3.000","", "#25885d"],["Vergi","2.000","special"],["Samsun","3.500","", "#cf4d91"],["TARLA","","special"],["HAPSE GİR","","corner"],
+ ["Trabzon","3.500","", "#cf4d91"],["Diyarbakır","3.500","", "#cf4d91"],["Otobüs Terminali","","special"],["Eskişehir","4.000","", "#3678d4"],["Çanakkale","4.000","", "#3678d4"],["Muğla","4.000","", "#3678d4"],["Bursa","4.500","", "#168c86"],["Antalya","4.500","", "#168c86"],["İzmir","4.500","", "#168c86"],["Ankara","5.500","", "#c49a35"],["İstanbul","5.500","", "#c49a35"]
 ];
 function buildBoard(){
  const board=$("board");
@@ -14,10 +14,17 @@ function buildBoard(){
  for(let r=2;r<=13;r++) positions.push([r,1]);
  for(let c=2;c<=12;c++) positions.push([13,c]);
  spaces.forEach((s,i)=>{
-   const tile=document.createElement("div"); tile.className="tile "+(s[2]||"");
+   const tile=document.createElement("div");
+   tile.className="tile "+(s[2]||"")+(s[3]?" property":"");
    tile.style.gridRow=positions[i][0]; tile.style.gridColumn=positions[i][1];
-   if(s[3]) tile.innerHTML=`<div class="band" style="background:${s[3]}"></div><span>${s[0]}</span><span class="price">${s[1]} ₺</span>`;
-   else tile.innerHTML=`<span>${s[0]}</span>${s[1]?`<span class="price">${s[1]} ₺</span>`:""}`;
+   if(s[3]){
+     tile.style.setProperty("--group-color",s[3]);
+     tile.innerHTML=`<div class="band"></div><span class="tile-name">${s[0]}</span><span class="price">${s[1]} ₺</span>`;
+   } else {
+     const symbols={"BAŞLANGIÇ":"🏁","ZİYARETÇİ":"👁️","TARLA":"🌾","HAPSE GİR":"🚔","Vergi":"₺","Şans":"✦","Kamu Fonu":"🏛️","Liman":"⚓","Elektrik":"⚡","Su Deposu":"💧","Tren Garı":"🚆","Havalimanı":"✈️","Otobüs Terminali":"🚌"};
+     const symbol=symbols[s[0]]||"◆";
+     tile.innerHTML=`<span class="tile-symbol">${symbol}</span><span class="tile-name">${s[0]}</span>${s[1]?`<span class="price">${s[1]} ₺</span>`:""}`;
+   }
    board.appendChild(tile);
  });
 }
