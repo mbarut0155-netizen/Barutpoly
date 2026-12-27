@@ -8,12 +8,11 @@ const spaces = [
 function buildBoard(){
  const board=$("board");
  const positions=[];
- // Start sol alt köşede; ilk hamle alt kenarda soldan sağa ilerler.
- // Köşeler: Başlangıç -> Ziyaretçi -> Tarla -> Hapse Gir.
- for(let c=1;c<=13;c++) positions.push([13,c]);
- for(let r=12;r>=1;r--) positions.push([r,13]);
- for(let c=12;c>=1;c--) positions.push([1,c]);
- for(let r=2;r<=12;r++) positions.push([r,1]);
+ // Başla sağ alt köşede; Bayburt hemen solunda, İstanbul son durak olarak hemen üstündedir.
+ for(let c=13;c>=1;c--) positions.push([13,c]);
+ for(let r=12;r>=1;r--) positions.push([r,1]);
+ for(let c=2;c<=13;c++) positions.push([1,c]);
+ for(let r=2;r<=12;r++) positions.push([r,13]);
  spaces.forEach((s,i)=>{
    const tile=document.createElement("div");
    tile.className="tile "+(s[2]||"")+(s[3]?" property":"");
