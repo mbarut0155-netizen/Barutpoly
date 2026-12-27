@@ -21,3 +21,31 @@ button{font:inherit;cursor:pointer}.app-shell{max-width:1100px;margin:auto;paddi
 .board-center{background:radial-gradient(ellipse at 50% 38%,#344d65 0,#1c2b3b 48%,#0c111b 100%);border:2px solid #c8a35d;box-shadow:inset 0 0 70px #000b,0 0 25px #c9a45d22}
 .center-logo{letter-spacing:3px;text-shadow:0 2px 0 #6d321d,0 5px 0 #342015,0 10px 24px #000}
 @media(max-width:600px){.board-wrap{padding:5px}.board{gap:1px;padding:3px}.tile .band{height:4px}.tile{border-radius:2px}.tile-symbol{font-size:clamp(8px,2vw,14px)}}
+
+
+/* BARUTPOLY 3D PREMIUM BOARD */
+body{background:radial-gradient(ellipse at 50% 8%,#3a2b20 0,#15151c 42%,#07080c 100%);background-attachment:fixed}
+.app-shell{max-width:1240px}
+.topbar{border-bottom-color:#c9a45d55}
+.brand-mark{background:linear-gradient(145deg,#3a2b18,#100d08);box-shadow:inset 0 1px 2px #fff4,0 5px 15px #0008,0 0 25px #d7ad5833}
+.hero,.room-panel{background:linear-gradient(145deg,#30271fee,#15131aee 55%,#0e1118);border-color:#c9a45d80;box-shadow:0 22px 55px #000b,inset 0 1px #fff2}
+.board-wrap{padding:12px;border:2px solid #b38a45;border-radius:22px;background:linear-gradient(145deg,#d4ad62 0%,#4b351d 12%,#16121a 36%,#6b4a25 100%);box-shadow:0 28px 65px #000c,0 0 35px #c9a45d25,inset 0 2px 2px #fff7,inset 0 -5px 12px #0009;overflow-x:auto}
+.board{width:100%;min-width:680px;aspect-ratio:1/1;gap:4px;padding:9px;border-radius:15px;background:linear-gradient(145deg,#05070b,#20232b 48%,#08090d);box-shadow:inset 0 5px 18px #000,0 4px 12px #0008}
+.tile{border-radius:6px;padding:5px 3px;font-size:clamp(9px,.85vw,13px);box-shadow:inset 0 2px 2px #fff9,inset 0 -4px 6px #0004,0 4px 7px #0009;line-height:1.15}
+.tile.property{background:linear-gradient(155deg,color-mix(in srgb,var(--group-color) 58%,#34343b),color-mix(in srgb,var(--group-color) 22%,#10131a) 55%,#090b10);border:1px solid color-mix(in srgb,var(--group-color) 80%,#fff);box-shadow:inset 0 2px 2px #fff4,inset 0 -5px 8px #0008,0 4px 9px #000b,0 0 10px color-mix(in srgb,var(--group-color) 35%,transparent)}
+.tile .band{height:12px;border:1px solid #ffffff60;box-shadow:inset 0 2px 2px #fff7,0 4px 7px #0008}
+.tile-name{font-size:1em;line-height:1.16;overflow-wrap:anywhere;text-shadow:0 2px 4px #000b}
+.tile .price{font-size:1em;padding:2px 0;color:#ffe8b5;text-shadow:0 2px 4px #000}
+.tile.special{background:linear-gradient(145deg,#514638,#26232b 45%,#11131a);border:1px solid #c8a35d99;box-shadow:inset 0 2px 2px #fff3,inset 0 -4px 8px #0008,0 4px 8px #000b}
+.tile-symbol{font-size:clamp(18px,2.2vw,30px);filter:drop-shadow(0 3px 3px #000b)}
+.tile.corner{background:linear-gradient(145deg,#ffedc4 0,#d9b16b 35%,#8d612d 100%);color:#24170a;border:2px solid #ffe7a6;box-shadow:inset 0 2px 3px #fff,inset 0 -6px 9px #704719,0 5px 12px #000b}
+.tile.corner .tile-symbol{font-size:clamp(22px,3vw,38px)}
+.tile.corner .tile-name{font-size:clamp(10px,1vw,15px);font-weight:950;line-height:1.08;white-space:pre-line;text-shadow:0 1px 1px #fff5}
+.board-center{background:radial-gradient(ellipse at 50% 30%,#506b82 0,#293d51 30%,#172331 62%,#080d15 100%);border:3px solid #d4ad62;border-radius:16px;box-shadow:inset 0 0 90px #000c,inset 0 3px 3px #fff3,0 0 35px #d4ad6230;overflow:hidden}
+.board-center:before{content:"";position:absolute;inset:12px;border:1px solid #d4ad6245;border-radius:10px;pointer-events:none}
+.center-crown{font-size:clamp(32px,6vw,66px);filter:drop-shadow(0 8px 5px #0009);color:#ffdf8b}
+.center-logo{font-size:clamp(30px,7vw,76px);letter-spacing:4px;text-shadow:0 3px 0 #6d321d,0 7px 0 #342015,0 12px 22px #000b}
+.center-sub{font-size:clamp(10px,1.6vw,16px);letter-spacing:4px}
+.dice-display{font-size:clamp(32px,6vw,60px);filter:drop-shadow(0 9px 7px #000b)}
+.players{gap:10px}.player{background:linear-gradient(145deg,#29252b,#11131a);border:1px solid #c9a45d40;box-shadow:0 5px 12px #0006,inset 0 1px #fff2}.player.active{border-color:#e8c26f;box-shadow:0 0 20px #d7ad5833,inset 0 1px #fff3}
+@media(max-width:600px){.board-wrap{padding:6px;border-radius:14px}.board{min-width:680px;padding:6px;gap:2px}.tile{padding:3px 2px;font-size:10px}.tile .band{height:7px}.tile-symbol{font-size:18px}.tile.corner .tile-name{font-size:11px}.board-center{border-radius:10px}}
