@@ -32,6 +32,10 @@ function buildBoard(){
      tile.classList.add(s[0]==="Elektrik"?"power-plant-tile":"dam-tile");
      tile.setAttribute("aria-label",s[0]==="Elektrik"?"Elektrik santrali":"Baraj");
      tile.innerHTML="";
+   } else if(s[0]==="Şans"){
+     tile.classList.add("chance-tile");
+     tile.setAttribute("aria-label","Şans - Altın sandığı");
+     tile.innerHTML="";
    } else if(["Liman","Tren Garı","Havalimanı","Otobüs Terminali"].includes(s[0])){
      const transportPhotos={
        "Liman":"https://muglapostasicomtr.teimg.com/crop/1280x720/muglapostasi-com-tr/uploads/2024/08/agency/igf/dunyanin-ilk-100unde-4-turk-limani.webp",
