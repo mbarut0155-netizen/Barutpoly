@@ -100,7 +100,55 @@ function buildBoard(){
    board.appendChild(tile);
  });
 }
+
 buildBoard();
+
+// Şehir tapuları için kart modeli. Mali değerler daha sonra girilecek.
+const deedModal=document.createElement("div");
+deedModal.id="deedModal";
+deedModal.className="deed-overlay hidden";
+deedModal.innerHTML=`
+ <section class="deed-card" role="dialog" aria-modal="true" aria-labelledby="deedTitle">
+  <div class="deed-photo" id="deedPhoto"></div>
+  <div class="deed-content">
+   <div class="deed-kicker">BARUTPOLY • ŞEHİR TAPUSU</div>
+   <h2 id="deedTitle"></h2>
+   <div class="deed-section-title">KİRA BEDELLERİ</div>
+   <div class="deed-rent-grid">
+    <div><span>Taban kira</span><b>— ₺</b></div>
+    <div><span>Renk grubu tamamlanınca</span><b>— ₺</b></div>
+    <div><span>1 ev ile</span><b>— ₺</b></div>
+    <div><span>2 ev ile</span><b>— ₺</b></div>
+    <div><span>3 ev ile</span><b>— ₺</b></div>
+    <div><span>4 ev ile</span><b>— ₺</b></div>
+    <div class="deed-hotel"><span>Otel ile</span><b>— ₺</b></div>
+   </div>
+   <div class="deed-costs">
+    <div><span>Ev yapım bedeli</span><b>— ₺</b></div>
+    <div><span>İpotek bedeli</span><b>— ₺</b></div>
+   </div>
+   <div class="deed-actions">
+    <button class="deed-buy" id="deedBuy" disabled>— ₺ <small>SATIN AL</small></button>
+    <button class="deed-pass" id="deedPass">PAS GEÇ</button>
+   </div>
+   <p class="deed-note">Tapu fiyatları ve kira değerleri daha sonra belirlenecek.</p>
+  </div>
+ </section>`;
+document.body.appendChild(deedModal);
+function showDeedCard(spaceIndex){
+ const s=spaces[spaceIndex];
+ const tile=document.querySelector('.tile[data-slot="'+pawnPositions[currentPlayer]+'"]');
+ const photo=tile?tile.style.getPropertyValue("--city-photo"):"";
+ $("deedTitle").textContent=s[0];
+ $("deedPhoto").style.backgroundImage=photo||"linear-gradient(135deg,#6b5945,#25232a)";
+ deedModal.classList.remove("hidden");
+ return new Promise(resolve=>{
+  const pass=$("deedPass");
+  const close=()=>{deedModal.classList.add("hidden");pass.removeEventListener("click",close);resolve();};
+  pass.addEventListener("click",close);
+ });
+}
+
 
 const pawnPositions=[0,0,0,0];
 const pawnColors=["blue","red","green","gold"];
@@ -235,6 +283,12 @@ $("rollDice").onclick=async()=>{
    pawnBalances[rollingPlayer]+=2000;
    updatePlayerPanels();
    result.textContent+=" • Başlangıçtan geçtin: +2.000 ₺";
+ }
+ const landedSpaceIndex=tileOrder[pawnPositions[rollingPlayer]];
+ const landedSpace=spaces[landedSpaceIndex];
+ if(landedSpace && landedSpace[3]){
+   result.textContent+=" • "+landedSpace[0]+" tapusu";
+   await showDeedCard(landedSpaceIndex);
  }
  if(a===b){
    result.textContent+=" • ÇİFT ZAR! "+pawnNames[rollingPlayer]+" tekrar oynayacak.";
