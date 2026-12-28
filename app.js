@@ -39,7 +39,7 @@ function buildBoard(){
    } else if(s[0]==="Elektrik Santrali" || s[0]==="Su Deposu"){
      tile.classList.add(s[0]==="Elektrik Santrali"?"power-plant-tile":"dam-tile");
      tile.setAttribute("aria-label",s[0]==="Elektrik Santrali"?"Elektrik Santrali":"Su Deposu");
-     tile.innerHTML="";
+     tile.innerHTML='<span class="tile-name">'+s[0]+'</span><span class="price">'+s[1]+' ₺</span>';
    } else if(s[0]==="Şans"){
      tile.classList.add("chance-tile");
      tile.setAttribute("aria-label","Şans - Altın sandığı");
