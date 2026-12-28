@@ -15,9 +15,12 @@ function buildBoard(){
  for(let r=3;r<=19;r+=2) positions.push([r,21]);
  spaces.forEach((s,i)=>{
    const tile=document.createElement("div");
-   tile.className="tile "+(s[2]||"")+(s[3]?" property":"");
+   tile.className="tile "+(s[2]||"")+(s[3]?" property":"")+(s[0]==="TARLA"?" wheat-field-tile":"");
    tile.style.gridRow=`${positions[i][0]} / span 2`; tile.style.gridColumn=`${positions[i][1]} / span 2`;
-   if(s[3]){
+   if(s[0]==="TARLA"){
+     tile.setAttribute("aria-label","Buğday tarlası");
+     tile.innerHTML="";
+   } else if(s[3]){
      tile.style.setProperty("--group-color",s[3]);
      tile.innerHTML=`<div class="band"></div><span class="tile-name">${s[0]}</span><span class="price">${s[1]} ₺</span>`;
    } else {
