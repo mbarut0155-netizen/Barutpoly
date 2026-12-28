@@ -246,6 +246,7 @@ const pawnPositions=[0,0,0,0];
 const pawnColors=["blue","red","green","gold"];
 const pawnNames=["Barut","Oyuncu 2","Oyuncu 3","Oyuncu 4"];
 const pawnBalances=[15000,15000,15000,15000];
+const playerAlive=[true,true,true,true];
 const propertyOwnership={};let lastDiceTotal=0;
 function getPropertyOwner(i){return propertyOwnership[i]||null;}
 function countOwned(owner,predicate){return Object.keys(propertyOwnership).filter(k=>propertyOwnership[k]&&propertyOwnership[k].owner===owner&&!propertyOwnership[k].mortgaged&&predicate(Number(k),spaces[Number(k)])).length;}
@@ -404,5 +405,6 @@ $("rollDice").onclick=async()=>{
  syncTurnUI();
  moving=false;button.disabled=false;
 };
+$("bankruptPlayer").onclick=bankruptCurrentPlayer;
 $("exitGame").onclick=()=>{$("game").classList.add("hidden");$("lobby").classList.remove("hidden");};
 if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));}
