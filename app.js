@@ -106,6 +106,16 @@ const pawnPositions=[0,0,0,0];
 const pawnColors=["blue","red","green","gold"];
 const pawnNames=["Barut","Oyuncu 2","Oyuncu 3","Oyuncu 4"];
 const pawnBalances=[15000,15000,15000,15000];
+// Meslek kazanan oyuncunun piyonu, mesleğine ait simgeye dönüşür.
+const professionIcons={
+ "Çiftçi":{icon:"🌾",className:"farmer"},
+ "Lojistik":{icon:"🚚",className:"logistics"},
+ "Sanayi":{icon:"🏭",className:"industry"},
+ "Finans":{icon:"💼",className:"finance"},
+ "Enerji":{icon:"⚡",className:"energy"},
+ "İnşaat":{icon:"👷",className:"construction"}
+};
+const pawnProfessions=[null,null,null,null];
 let moving=false;
 let currentPlayer=0;
 function syncTurnUI(){
@@ -128,9 +138,12 @@ function renderPawns(){
    stack.setAttribute("aria-label",players.map(i=>pawnNames[i]).join(", "));
    players.forEach(playerIndex=>{
      const marker=document.createElement("span");
-     marker.className="board-pawn "+pawnColors[playerIndex];
-     marker.setAttribute("aria-label",pawnNames[playerIndex]);
-     marker.title=pawnNames[playerIndex];
+     const profession=pawnProfessions[playerIndex];
+     const info=profession?professionIcons[profession]:null;
+     marker.className="board-pawn "+pawnColors[playerIndex]+(info?" profession-pawn "+info.className:"");
+     marker.setAttribute("aria-label",pawnNames[playerIndex]+(profession?" - "+profession:""));
+     marker.title=pawnNames[playerIndex]+(profession?" • "+profession:"");
+     if(info) marker.textContent=info.icon;
      stack.appendChild(marker);
    });
    tile.appendChild(stack);
@@ -140,7 +153,30 @@ function updatePlayerPanels(){
  document.querySelectorAll(".player").forEach((panel,i)=>{
    const money=panel.querySelector("small");
    if(money)money.textContent=pawnBalances[i].toLocaleString("tr-TR")+" ₺";
+   const marker=panel.querySelector(".pawn");
+   const profession=pawnProfessions[i];
+   const info=profession?professionIcons[profession]:null;
+   if(marker){
+     marker.className="pawn "+pawnColors[i]+(info?" profession-pawn "+info.className:"");
+     marker.textContent=info?info.icon:"";
+     marker.title=profession||"Mesleksiz oyuncu";
+     marker.setAttribute("aria-label",profession||"Mesleksiz oyuncu");
+   }
+   let job=panel.querySelector(".player-profession");
+   if(profession){
+     if(!job){job=document.createElement("em");job.className="player-profession";panel.querySelector("div").appendChild(job);}
+     job.textContent=profession;
+   }else if(job){job.remove();}
  });
+}
+// Meslek edinme kuralı eklendiğinde bu fonksiyon çağrılır.
+function setPlayerProfession(playerIndex,profession){
+ if(!Number.isInteger(playerIndex)||playerIndex<0||playerIndex>=pawnNames.length)return false;
+ if(profession!==null&&!Object.prototype.hasOwnProperty.call(professionIcons,profession))return false;
+ pawnProfessions[playerIndex]=profession;
+ renderPawns();
+ updatePlayerPanels();
+ return true;
 }
 renderPawns();
 updatePlayerPanels();
