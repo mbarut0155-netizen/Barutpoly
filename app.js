@@ -58,6 +58,7 @@ function buildBoard(){
 }
 function setArrangeMode(enabled){
  arranging=enabled; selectedTile=null;
+ $("board").classList.toggle("arranging",enabled);
  $("arrangePanel").classList.toggle("hidden",!enabled);
  $("arrangeButton").textContent=enabled?"Tamam":"Düzenle";
  $("arrangeHint").textContent="Taşımak istediğin kutuya dokun, sonra yeni yerindeki kutuya dokun.";
