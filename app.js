@@ -48,15 +48,15 @@ function buildBoard(){
        "Çorum":"https://yaylahabercomtr.teimg.com/yaylahaber-com-tr/uploads/2025/06/corumfoto-5.jpg",
        "Konya":"https://idsb.tmgrup.com.tr/ly/uploads/images/2026/01/16/thumbs/1200x675/422077.jpg",
        "Kayseri":"https://assets.fis-ski.com/f/252177/fe9eedfca6/82431.jpg",
-       "Gaziantep":"https://gaziantepdoguscom.teimg.com/gaziantep-dogus-com/uploads/2026/03/gaziantep-tarihh.png",
+       "Gaziantep":"https://img.piri.net/resim/imagecrop/2024/03/05/10/29/resized_e73d7-40dd0626gaziantep1.jpg",
        "Samsun":"https://static.faroutturkey.com/admin/destinations/1278/Gallery/samsun%20%283%29.webp",
        "Trabzon":"https://q-xx.bstatic.com/xdata/images/hotel/max1024x768/204841294.jpg?k=c7ae9939d49abc6faa703be0c56836ac66b9fbc4cacad5b558c22863ff2ef959&o=",
        "Diyarbakır":"https://bismilhabercomtr.teimg.com/bismilhaber-com-tr/uploads/2023/08/diyarbakir-efsaneleri.webp",
        "Bursa":"https://commons.wikimedia.org/wiki/Special:FilePath/Panoramic_view_of_Bursa_city_from_Uludag_04.jpg",
        "Antalya":"https://antalyahakkindacom.teimg.com/crop/1280x720/antalyahakkinda-com/sites/2025/12/06/luks-semtler-antalya.jpg",
-       "İzmir":"https://cdn.gazeteilksayfa.com/other/2023/06/29/ankara.jpg",
+       "İzmir":"https://sonmuhurcom.teimg.com/sonmuhur-com/uploads/2026/05/alsancak-10.jpeg",
        "Ankara":"https://cdn.gazeteilksayfa.com/other/2023/06/29/ankara.jpg",
-       "İstanbul":"https://turk.estate/en/uploads/images/2022-04/1200-aerial-view-antalya-downtown.jpg"
+       "İstanbul":"https://kizkulesi.gov.tr/images/galeri/38.jpg"
      };
      tile.style.setProperty("--city-photo",'url("'+(cityPhotos[s[0]]||"")+'")');
      tile.innerHTML='<span class="tile-name">'+s[0]+'</span><span class="price">'+s[1]+' ₺</span>';
