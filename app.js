@@ -29,6 +29,10 @@ function buildBoard(){
      tile.classList.add("jail-tile");
      tile.setAttribute("aria-label","Hapishane ve ziyaretçi bölümü");
      tile.innerHTML='<div class="jail-cell"><span>HAPİSHANE</span></div><div class="jail-visitor"><span>ZİYARETÇİ</span></div>';
+   } else if(s[0]==="HAPSE GİR"){
+     tile.classList.add("go-jail-tile");
+     tile.setAttribute("aria-label","Hapse Gir - Polis kontrol noktası");
+     tile.innerHTML='<span class="tile-name">HAPSE GİR</span>';
    } else if(s[0]==="TARLA"){
      tile.setAttribute("aria-label","Buğday tarlası");
      tile.innerHTML="";
