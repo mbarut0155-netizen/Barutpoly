@@ -9,14 +9,14 @@ function buildBoard(){
  const board=$("board");
  const positions=[];
  // Başla sağ alt köşede; Bayburt hemen solunda, İstanbul son durak olarak hemen üstündedir.
- for(let c=11;c>=1;c--) positions.push([11,c]);
- for(let r=10;r>=1;r--) positions.push([r,1]);
- for(let c=2;c<=11;c++) positions.push([1,c]);
- for(let r=2;r<=10;r++) positions.push([r,11]);
+ for(let c=21;c>=1;c-=2) positions.push([21,c]);
+ for(let r=19;r>=1;r-=2) positions.push([r,1]);
+ for(let c=3;c<=21;c+=2) positions.push([1,c]);
+ for(let r=3;r<=19;r+=2) positions.push([r,21]);
  spaces.forEach((s,i)=>{
    const tile=document.createElement("div");
    tile.className="tile "+(s[2]||"")+(s[3]?" property":"");
-   tile.style.gridRow=positions[i][0]; tile.style.gridColumn=positions[i][1];
+   tile.style.gridRow=`${positions[i][0]} / span 2`; tile.style.gridColumn=`${positions[i][1]} / span 2`;
    if(s[3]){
      tile.style.setProperty("--group-color",s[3]);
      tile.innerHTML=`<div class="band"></div><span class="tile-name">${s[0]}</span><span class="price">${s[1]} ₺</span>`;
