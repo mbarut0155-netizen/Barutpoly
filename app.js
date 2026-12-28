@@ -108,16 +108,26 @@ const pawnNames=["Barut","Oyuncu 2","Oyuncu 3","Oyuncu 4"];
 const pawnBalances=[15000,15000,15000,15000];
 let moving=false;
 function renderPawns(){
- document.querySelectorAll(".board-pawn").forEach(p=>p.remove());
+ document.querySelectorAll(".pawn-stack").forEach(stack=>stack.remove());
+ const groups=new Map();
  pawnPositions.forEach((position,playerIndex)=>{
+   if(!groups.has(position))groups.set(position,[]);
+   groups.get(position).push(playerIndex);
+ });
+ groups.forEach((players,position)=>{
    const tile=$("board").querySelector('.tile[data-slot="'+position+'"]');
    if(!tile)return;
-   const marker=document.createElement("span");
-   marker.className="board-pawn "+pawnColors[playerIndex];
-   marker.setAttribute("aria-label",pawnNames[playerIndex]);
-   marker.title=pawnNames[playerIndex];
-   marker.style.setProperty("--pawn-index",String(playerIndex));
-   tile.appendChild(marker);
+   const stack=document.createElement("div");
+   stack.className="pawn-stack";
+   stack.setAttribute("aria-label",players.map(i=>pawnNames[i]).join(", "));
+   players.forEach(playerIndex=>{
+     const marker=document.createElement("span");
+     marker.className="board-pawn "+pawnColors[playerIndex];
+     marker.setAttribute("aria-label",pawnNames[playerIndex]);
+     marker.title=pawnNames[playerIndex];
+     stack.appendChild(marker);
+   });
+   tile.appendChild(stack);
  });
 }
 function updatePlayerPanels(){
