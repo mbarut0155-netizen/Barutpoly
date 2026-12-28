@@ -688,3 +688,43 @@ body{background:radial-gradient(ellipse at 50% 8%,#3a2b20 0,#15151c 42%,#07080c 
 /* v65 - ulaşım kutularında isim arkasındaki siyah zemini kaldır, fiyat şeridini alta taşı */
 .tile.transport-tile .tile-name{background:transparent!important;text-shadow:0 1px 3px #000,0 0 5px #000!important;}
 .tile.transport-tile .price{margin-top:auto!important;}
+
+
+/* v66 - ulaşım kutularını şehir kutularıyla aynı düzene getir; fotoğrafı özel kutu arka planının ezmesini önle */
+.tile.special.transport-tile{
+  background:linear-gradient(180deg,#0000 18%,#0002 48%,#000e 100%),var(--transport-photo)!important;
+  background-size:cover!important;
+  background-position:center!important;
+  background-repeat:no-repeat!important;
+  display:flex!important;
+  flex-direction:column!important;
+  justify-content:space-between!important;
+  align-items:stretch!important;
+  padding:0!important;
+  color:#fff!important;
+}
+.tile.transport-tile .tile-name{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  flex:1 1 auto!important;
+  min-height:0!important;
+  width:100%!important;
+  padding:2px 1px!important;
+  background:transparent!important;
+  color:#fff!important;
+  font-weight:950!important;
+  text-align:center!important;
+  text-shadow:0 2px 4px #000!important;
+}
+.tile.transport-tile .price{
+  display:block!important;
+  flex:0 0 auto!important;
+  width:100%!important;
+  margin:0!important;
+  padding:2px 0!important;
+  background:#090b10d9!important;
+  color:#ffe7ad!important;
+  text-align:center!important;
+  font-size:clamp(6px,1.1vw,9px)!important;
+}
