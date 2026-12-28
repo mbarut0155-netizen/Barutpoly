@@ -14,10 +14,10 @@ function buildBoard(){
  const board=$("board");
  board.querySelectorAll(".tile").forEach(tile=>tile.remove());
  const positions=[];
- for(let c=21;c>=1;c-=2) positions.push([21,c]);
- for(let r=19;r>=1;r-=2) positions.push([r,1]);
- for(let c=3;c<=21;c+=2) positions.push([1,c]);
- for(let r=3;r<=19;r+=2) positions.push([r,21]);
+ for(let c=11;c>=1;c--) positions.push([11,c]);
+ for(let r=10;r>=1;r--) positions.push([r,1]);
+ for(let c=2;c<=11;c++) positions.push([1,c]);
+ for(let r=2;r<=10;r++) positions.push([r,11]);
  tileOrder.forEach((spaceIndex,slot)=>{
    const s=spaces[spaceIndex];
    const tile=document.createElement("div");
