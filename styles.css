@@ -669,3 +669,8 @@ body{background:radial-gradient(ellipse at 50% 8%,#3a2b20 0,#15151c 42%,#07080c 
 .deed-pass{border:1px solid #ffffff45;background:#ffffff0b;color:#f4e5c6;font-size:12px;letter-spacing:1px}
 .deed-note{text-align:center;color:#89837a;font-size:10px;margin:11px 0 0}
 @media(max-width:380px){.deed-content{padding:12px}.deed-content h2{font-size:23px}.deed-rent-grid span,.deed-costs span{font-size:10px}.deed-rent-grid>div,.deed-costs>div{padding:8px}}
+
+
+/* v60 - ulaşım şirketi kartı: istasyon sayısına göre kira */
+.transport-rent-grid>div{min-height:42px}
+.transport-card .deed-photo{aspect-ratio:16/8.5}
