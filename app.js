@@ -74,6 +74,11 @@ function buildBoard(){
      };
      tile.style.setProperty("--city-photo",'url("'+(cityPhotos[s[0]]||"")+'")');
      tile.innerHTML='<span class="tile-name">'+s[0]+'</span><span class="price">'+s[1]+' ₺</span>';
+   } else if(s[0]==="Vergi"){
+     tile.classList.add("tax-office-tile");
+     tile.style.setProperty("--tax-photo",'url("https://i.haberglobal.com/storage/files/images/2024/04/03/gelir-vergisi-beyaninda-bulunmayanlara-idari-yaptirim-dc5k.jpg")');
+     tile.setAttribute("aria-label","Vergi Dairesi Başkanlığı - Vergi Öde - "+s[1]+" TL");
+     tile.innerHTML='<span class="tile-name">Vergi Öde</span><span class="price">'+s[1]+' ₺</span>';
    } else {
      const symbols={"BAŞLANGIÇ":"🏁","HAPİSHANE\nZİYARETÇİ":"🏛️","TARLA":"🌾","HAPSE GİR":"🚔","Vergi":"₺","Şans":"✦","Kamu Fonu":"🏛️","Liman":"⚓","Elektrik":"⚡","Su Deposu":"💧","Tren Garı":"🚆","Havalimanı":"✈️","Otobüs Terminali":"🚌"};
      const symbol=symbols[s[0]]||"◆";
