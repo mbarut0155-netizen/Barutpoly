@@ -544,3 +544,16 @@ body{background:radial-gradient(ellipse at 50% 8%,#3a2b20 0,#15151c 42%,#07080c 
 .dice-display{display:flex;justify-content:center;gap:18px;margin:12px 0 3px;font-size:clamp(34px,7vw,54px);color:#ffe2a0;filter:drop-shadow(0 5px 7px #0009)}
 .roll-result{text-align:center;min-height:18px;font-size:12px;color:#f1d7a2;margin:0 0 8px}
 #rollDice:disabled{opacity:.65;cursor:wait}
+
+
+/* v51 - aynı kutudaki oyuncu piyonlarını üst-alt sıralı diz */
+.tile{display:flex;flex-direction:column;align-items:center}
+.board-pawn{
+ position:relative!important;
+ left:auto!important;bottom:auto!important;
+ display:inline-block!important;
+ width:clamp(7px,1.3vw,12px)!important;
+ height:clamp(11px,2vw,18px)!important;
+ margin:1px 0!important;
+ flex:none!important;
+}
