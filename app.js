@@ -247,6 +247,7 @@ const pawnColors=["blue","red","green","gold"];
 const pawnNames=["Barut","Oyuncu 2","Oyuncu 3","Oyuncu 4"];
 const pawnBalances=[15000,15000,15000,15000];
 const playerAlive=[true,true,true,true];
+let gameFinished=false;
 const propertyOwnership={};let lastDiceTotal=0;
 function getPropertyOwner(i){return propertyOwnership[i]||null;}
 function countOwned(owner,predicate){return Object.keys(propertyOwnership).filter(k=>propertyOwnership[k]&&propertyOwnership[k].owner===owner&&!propertyOwnership[k].mortgaged&&predicate(Number(k),spaces[Number(k)])).length;}
@@ -264,15 +265,43 @@ const professionIcons={
 const pawnProfessions=[null,null,null,null];
 let moving=false;
 let currentPlayer=0;
+function nextActivePlayer(from){
+ for(let step=1;step<=pawnNames.length;step++){const candidate=(from+step)%pawnNames.length;if(playerAlive[candidate])return candidate;}
+ return -1;
+}
 function syncTurnUI(){
- $("turnName").textContent=pawnNames[currentPlayer];
- $("rollDice").textContent="🎲 "+pawnNames[currentPlayer]+" zar at";
- document.querySelectorAll(".player").forEach((panel,i)=>panel.classList.toggle("active",i===currentPlayer));
+ const finished=gameFinished||currentPlayer<0||!playerAlive[currentPlayer];
+ $("turnName").textContent=finished?"Oyun bitti":pawnNames[currentPlayer];
+ $("rollDice").textContent=finished?"Oyun tamamlandı":"🎲 "+pawnNames[currentPlayer]+" zar at";
+ $("rollDice").disabled=finished;
+ document.querySelectorAll(".player").forEach((panel,i)=>panel.classList.toggle("active",!finished&&i===currentPlayer));
+}
+function bankruptCurrentPlayer(){
+ if(moving||gameFinished||currentPlayer<0||!playerAlive[currentPlayer])return;
+ const eliminated=currentPlayer;
+ if(!confirm(pawnNames[eliminated]+" iflas edecek. Tüm tapuları ve mal varlığı bankaya dönecek. Bu işlem geri alınamaz. Onaylıyor musun?"))return;
+ Object.keys(propertyOwnership).forEach(key=>{if(propertyOwnership[key]&&propertyOwnership[key].owner===eliminated)delete propertyOwnership[key];});
+ pawnBalances[eliminated]=0;
+ pawnProfessions[eliminated]=null;
+ playerAlive[eliminated]=false;
+ renderPawns();
+ updatePlayerPanels();
+ const remaining=playerAlive.filter(Boolean).length;
+ if(remaining<=1){
+  gameFinished=true;
+  currentPlayer=playerAlive.findIndex(Boolean);
+  $("rollResult").textContent=remaining===1?pawnNames[currentPlayer]+" oyunu kazandı! İflas eden oyuncular izleme modunda.":"Tüm oyuncular iflas etti. Oyun sona erdi.";
+ }else{
+  currentPlayer=nextActivePlayer(eliminated);
+  $("rollResult").textContent=pawnNames[eliminated]+" iflas etti. Mal varlığı bankaya döndü; izleme modunda. Sıradaki: "+pawnNames[currentPlayer];
+ }
+ syncTurnUI();
 }
 function renderPawns(){
  document.querySelectorAll(".pawn-stack").forEach(stack=>stack.remove());
  const groups=new Map();
  pawnPositions.forEach((position,playerIndex)=>{
+   if(!playerAlive[playerIndex])return;
    if(!groups.has(position))groups.set(position,[]);
    groups.get(position).push(playerIndex);
  });
@@ -298,11 +327,13 @@ function renderPawns(){
 function updatePlayerPanels(){
  document.querySelectorAll(".player").forEach((panel,i)=>{
    const money=panel.querySelector("small");
-   if(money)money.textContent=pawnBalances[i].toLocaleString("tr-TR")+" ₺";
+   panel.classList.toggle("player-eliminated",!playerAlive[i]);
+   if(money)money.textContent=playerAlive[i]?pawnBalances[i].toLocaleString("tr-TR")+" ₺":"İFLAS ETTİ";
    const marker=panel.querySelector(".pawn");
    const profession=pawnProfessions[i];
    const info=profession?professionIcons[profession]:null;
    if(marker){
+     marker.style.visibility=playerAlive[i]?"visible":"hidden";
      marker.className="pawn "+pawnColors[i]+(info?" profession-pawn "+info.className:"");
      marker.textContent=info?info.icon:"";
      marker.title=profession||"Mesleksiz oyuncu";
@@ -338,7 +369,7 @@ function showRoom(create){
 }
 $("backLobby").onclick=()=>{$("roomPanel").classList.add("hidden");};
 $("rollDice").onclick=async()=>{
- if(moving)return;
+ if(moving||gameFinished||currentPlayer<0||!playerAlive[currentPlayer])return;
  moving=true;
  const button=$("rollDice");button.disabled=true;
  const faces=["⚀","⚁","⚂","⚃","⚄","⚅"];
@@ -399,8 +430,8 @@ $("rollDice").onclick=async()=>{
    result.textContent+=" • ÇİFT ZAR! "+pawnNames[rollingPlayer]+" tekrar oynayacak.";
    currentPlayer=rollingPlayer;
  }else{
-   currentPlayer=(rollingPlayer+1)%pawnNames.length;
-   result.textContent+=" • Sıradaki: "+pawnNames[currentPlayer];
+   currentPlayer=nextActivePlayer(rollingPlayer);
+   if(currentPlayer>=0)result.textContent+=" • Sıradaki: "+pawnNames[currentPlayer];else{gameFinished=true;result.textContent+=" • Oyun sona erdi.";}
  }
  syncTurnUI();
  moving=false;button.disabled=false;
