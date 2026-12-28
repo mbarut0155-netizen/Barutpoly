@@ -536,3 +536,11 @@ body{background:radial-gradient(ellipse at 50% 8%,#3a2b20 0,#15151c 42%,#07080c 
   border:0!important;
   border-radius:0!important;
 }
+
+
+/* v49 - dice and moving player tokens */
+.board-pawn{position:absolute;z-index:8;left:calc(50% + (var(--pawn-index) - 1.5)*8px);bottom:3px;width:clamp(7px,1.3vw,12px);height:clamp(11px,2vw,18px);border:1px solid #fff;border-radius:50% 50% 35% 35%;box-shadow:0 2px 5px #000b;pointer-events:none}
+.tile{position:relative}
+.dice-display{display:flex;justify-content:center;gap:18px;margin:12px 0 3px;font-size:clamp(34px,7vw,54px);color:#ffe2a0;filter:drop-shadow(0 5px 7px #0009)}
+.roll-result{text-align:center;min-height:18px;font-size:12px;color:#f1d7a2;margin:0 0 8px}
+#rollDice:disabled{opacity:.65;cursor:wait}
