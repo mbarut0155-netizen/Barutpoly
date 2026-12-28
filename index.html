@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#101015" />
   <meta name="description" content="Barutpoly - Türkiye'nin çevrim içi emlak ve strateji oyunu." />
   <link rel="manifest" href="manifest.webmanifest" />
-  <link rel="stylesheet" href="styles.css?v=15" />
+  <link rel="stylesheet" href="styles.css?v=16" />
   <title>Barutpoly</title>
 </head>
 <body>
@@ -16,24 +16,6 @@
       <div><div class="brand">BARUTPOLY</div><div class="tagline">Türkiye'nin emlak oyunu</div></div>
       <button class="icon-btn" aria-label="Ayarlar">⚙</button>
     </header>
-
-    <section class="lobby" id="lobby">
-      <div class="hero">
-        <div class="eyebrow">ÇEVRİM İÇİ • 2–4 OYUNCU</div>
-        <h1>Şehrini kur.<br><span>Servetini büyüt.</span></h1>
-        <p>Arkadaşlarınla aynı masada, kendi telefonlarından oyna.</p>
-        <div class="lobby-actions">
-          <button class="primary" id="createRoom">Oda oluştur</button>
-          <button class="secondary" id="joinRoom">Odaya katıl</button>
-        </div>
-      </div>
-      <div class="room-panel hidden" id="roomPanel">
-        <div class="panel-title" id="roomTitle">Oda oluşturuldu</div>
-        <div class="room-code" id="roomCode">----</div>
-        <p id="roomHint">Bu prototipte oda kodu örnek olarak gösterilir. Gerçek çevrim içi bağlantı sonraki aşamada eklenecek.</p>
-        <button class="secondary" id="backLobby">Geri dön</button>
-      </div>
-    </section>
 
     <section class="game" id="game">
       <div class="game-head">
@@ -63,8 +45,26 @@
       </div>
       <p class="prototype-note">Görsel ve zar etkileşimi prototipidir. Gerçek çok oyunculu oyun, sunucu bağlantısı ve tüm kurallar sonraki geliştirme adımlarında eklenecek.</p>
     </section>
+    <section class="lobby" id="lobby">
+      <div class="hero">
+        <div class="eyebrow">ÇEVRİM İÇİ • 2–4 OYUNCU</div>
+        <h1>Şehrini kur.<br><span>Servetini büyüt.</span></h1>
+        <p>Arkadaşlarınla aynı masada, kendi telefonlarından oyna.</p>
+        <div class="lobby-actions">
+          <button class="primary" id="createRoom">Oda oluştur</button>
+          <button class="secondary" id="joinRoom">Odaya katıl</button>
+        </div>
+      </div>
+      <div class="room-panel hidden" id="roomPanel">
+        <div class="panel-title" id="roomTitle">Oda oluşturuldu</div>
+        <div class="room-code" id="roomCode">----</div>
+        <p id="roomHint">Bu prototipte oda kodu örnek olarak gösterilir. Gerçek çevrim içi bağlantı sonraki aşamada eklenecek.</p>
+        <button class="secondary" id="backLobby">Geri dön</button>
+      </div>
+    </section>
+
     <footer>BARUTPOLY <span>•</span> İlk prototip</footer>
   </main>
-  <script src="app.js?v=15"></script>
+  <script src="app.js?v=16"></script>
 </body>
 </html>
