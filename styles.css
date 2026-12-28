@@ -336,3 +336,16 @@ body{background:radial-gradient(ellipse at 50% 8%,#3a2b20 0,#15151c 42%,#07080c 
  .tile.jail-tile .jail-cell span{font-size:clamp(4px,1.05vw,6px)}
  .tile.jail-tile .jail-visitor span{font-size:clamp(3.5px,.95vw,5px)}
 }
+
+
+/* HAPSE GİR etiketi: tam ortalı ve kutuya sığan yazı */
+.tile.go-jail-tile .tile-name{
+  display:flex;align-items:center;justify-content:center;
+  width:100%;min-height:22%;padding:1px 0;
+  font-size:clamp(4px,.8vw,8px);line-height:1;
+  letter-spacing:-.35px;text-align:center;white-space:nowrap;
+  flex:0 0 auto;overflow:hidden;
+}
+@media(max-width:600px){
+  .tile.go-jail-tile .tile-name{font-size:clamp(4px,1.15vw,6px);letter-spacing:-.4px;min-height:23%;}
+}
