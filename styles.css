@@ -268,3 +268,23 @@ body{background:radial-gradient(ellipse at 50% 8%,#3a2b20 0,#15151c 42%,#07080c 
  .tile.jail-tile .jail-cell{font-size:clamp(5px,1.35vw,8px);padding-top:2px}
  .tile.jail-tile .jail-visitor span{font-size:clamp(4px,1.2vw,6px);letter-spacing:0}
 }
+
+
+/* Hapishane ve ziyaretçi yazıları taşmadan sığsın */
+.tile.jail-tile .jail-cell{
+ padding:2px 1px 0;
+}
+.tile.jail-tile .jail-cell span{
+ display:block;width:100%;font-size:clamp(5px,.72vw,8px);
+ line-height:1.05;white-space:nowrap;text-align:center;
+ letter-spacing:0;
+}
+.tile.jail-tile .jail-visitor span{
+ left:32%;right:1%;bottom:7%;height:18%;
+ font-size:clamp(4px,.68vw,7px);line-height:1;
+ letter-spacing:0;white-space:nowrap;
+}
+@media(max-width:600px){
+ .tile.jail-tile .jail-cell span{font-size:clamp(4px,1.05vw,6px)}
+ .tile.jail-tile .jail-visitor span{font-size:clamp(3.5px,.95vw,5px)}
+}
