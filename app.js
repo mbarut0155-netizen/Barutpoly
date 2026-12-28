@@ -74,6 +74,11 @@ function buildBoard(){
      };
      tile.style.setProperty("--city-photo",'url("'+(cityPhotos[s[0]]||"")+'")');
      tile.innerHTML='<span class="tile-name">'+s[0]+'</span><span class="price">'+s[1]+' ₺</span>';
+   } else if(s[0]==="Kamu Fonu"){
+     tile.classList.add("public-fund-tile");
+     tile.style.setProperty("--fund-photo",'url("https://image.dunya.com/rcman/Cw820h546q95gm/storage/files/images/2026/03/06/4-mtts.jpg")');
+     tile.setAttribute("aria-label","Kamu Fonu - Banka kasaları");
+     tile.innerHTML='<span class="tile-name">Kamu Fonu</span>';
    } else if(s[0]==="Vergi"){
      tile.classList.add("tax-office-tile");
      tile.style.setProperty("--tax-photo",'url("https://i.haberglobal.com/storage/files/images/2024/04/03/gelir-vergisi-beyaninda-bulunmayanlara-idari-yaptirim-dc5k.jpg")');
