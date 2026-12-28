@@ -349,3 +349,43 @@ body{background:radial-gradient(ellipse at 50% 8%,#3a2b20 0,#15151c 42%,#07080c 
 @media(max-width:600px){
   .tile.go-jail-tile .tile-name{font-size:clamp(4px,1.15vw,6px);letter-spacing:-.4px;min-height:23%;}
 }
+
+
+/* v39 - Hapishane köşesini yeniden düzenle: büyük fotoğraf alanı ve net L ziyaretçi alanı */
+.tile.jail-tile{
+  display:block !important; position:relative !important; padding:0 !important;
+  overflow:hidden !important; background:#b9a17a !important;
+}
+.tile.jail-tile .jail-cell{
+  position:absolute !important; top:0 !important; right:0 !important;
+  width:76% !important; height:76% !important;
+  display:flex !important; align-items:center !important; justify-content:center !important;
+  padding:0 !important; margin:0 !important;
+  background-image:linear-gradient(180deg,#0005,#0002 48%,#000a),url("https://i.huffpost.com/gen/1303595/thumbs/o-JAIL-facebook.jpg") !important;
+  background-size:cover !important; background-position:center !important;
+  border:2px solid #332d25 !important; color:#fff !important;
+}
+.tile.jail-tile .jail-cell span{
+  display:block !important; width:100% !important; padding:0 2px !important;
+  font-size:clamp(5px,.78vw,9px) !important; line-height:1 !important;
+  font-weight:950 !important; text-align:center !important; white-space:nowrap !important;
+  text-shadow:0 2px 4px #000 !important;
+}
+.tile.jail-tile .jail-visitor{
+  position:absolute !important; inset:0 !important;
+  background:linear-gradient(135deg,#e4d0a5,#b79b6c 55%,#8c7048) !important;
+  clip-path:polygon(0 0,24% 0,24% 76%,100% 76%,100% 100%,0 100%) !important;
+}
+.tile.jail-tile .jail-visitor span{
+  position:absolute !important; left:24% !important; right:0 !important;
+  bottom:0 !important; height:24% !important;
+  display:flex !important; align-items:center !important; justify-content:center !important;
+  padding:0 1px !important; color:#302315 !important;
+  font-size:clamp(4px,.72vw,8px) !important; line-height:1 !important;
+  font-weight:950 !important; letter-spacing:0 !important; text-align:center !important;
+  white-space:nowrap !important; text-shadow:0 1px #fff9 !important;
+}
+@media(max-width:600px){
+ .tile.jail-tile .jail-cell span{font-size:clamp(4px,1.05vw,7px) !important}
+ .tile.jail-tile .jail-visitor span{font-size:clamp(3.5px,.95vw,5.5px) !important}
+}
