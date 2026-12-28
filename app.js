@@ -201,7 +201,10 @@ energyModal.innerHTML=`
     <p>Enerji kartlarının <strong>ikisine de</strong> sahipsen kira, atılan zarın <strong>100 katıdır.</strong></p>
    </div>
    <div class="deed-costs"><div><span>İpotek bedeli</span><b>— ₺</b></div></div>
-   <div class="deed-actions"><button class="deed-pass" id="energyClose">KAPAT</button></div>
+   <div class="deed-actions">
+    <button class="deed-buy" disabled>— ₺ <small>SATIN AL</small></button>
+    <button class="deed-pass" id="energyPass">PAS GEÇ</button>
+   </div>
    <p class="deed-note">İpotek bedeli daha sonra belirlenecek.</p>
   </div>
  </section>`;
@@ -214,7 +217,7 @@ function showEnergyCard(spaceIndex){
  $("energyPhoto").style.backgroundImage=photo||"linear-gradient(135deg,#596b73,#171b22)";
  energyModal.classList.remove("hidden");
  return new Promise(resolve=>{
-  const closeButton=$("energyClose");
+  const closeButton=$("energyPass");
   const close=()=>{energyModal.classList.add("hidden");closeButton.removeEventListener("click",close);resolve();};
   closeButton.addEventListener("click",close);
  });
