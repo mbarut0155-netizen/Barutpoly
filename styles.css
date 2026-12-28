@@ -88,7 +88,7 @@ body{background:radial-gradient(ellipse at 50% 8%,#3a2b20 0,#15151c 42%,#07080c 
 
 /* Tarla spaces use a real wheat-field photograph instead of a text label */
 .tile.wheat-field-tile{
- background-image:linear-gradient(180deg,#0000 55%,#0002),url("https://upload.wikimedia.org/wikipedia/commons/5/57/Field_of_wheat.jpg");
+ background-image:linear-gradient(180deg,#0000 55%,#0002),url("https://westhanover.com/ImageRepository/Document?documentID=671");
  background-size:cover;
  background-position:center;
  border:2px solid #d6b35e;
