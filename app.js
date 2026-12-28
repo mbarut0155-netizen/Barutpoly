@@ -107,6 +107,12 @@ const pawnColors=["blue","red","green","gold"];
 const pawnNames=["Barut","Oyuncu 2","Oyuncu 3","Oyuncu 4"];
 const pawnBalances=[15000,15000,15000,15000];
 let moving=false;
+let currentPlayer=0;
+function syncTurnUI(){
+ $("turnName").textContent=pawnNames[currentPlayer];
+ $("rollDice").textContent="🎲 "+pawnNames[currentPlayer]+" zar at";
+ document.querySelectorAll(".player").forEach((panel,i)=>panel.classList.toggle("active",i===currentPlayer));
+}
 function renderPawns(){
  document.querySelectorAll(".pawn-stack").forEach(stack=>stack.remove());
  const groups=new Map();
@@ -138,6 +144,7 @@ function updatePlayerPanels(){
 }
 renderPawns();
 updatePlayerPanels();
+syncTurnUI();
 $("createRoom").onclick=()=>showRoom(true);
 $("joinRoom").onclick=()=>showRoom(false);
 function showRoom(create){
@@ -158,21 +165,30 @@ $("rollDice").onclick=async()=>{
    await new Promise(resolve=>setTimeout(resolve,75));
  }
  const a=1+Math.floor(Math.random()*6),b=1+Math.floor(Math.random()*6),steps=a+b;
+ const rollingPlayer=currentPlayer;
  dice.innerHTML="<span>"+faces[a-1]+"</span><span>"+faces[b-1]+"</span>";
  result.textContent=a+" + "+b+" = "+steps+" adım";
  let passedStart=false;
  for(let step=0;step<steps;step++){
-   const next=(pawnPositions[0]+1)%tileOrder.length;
+   const next=(pawnPositions[rollingPlayer]+1)%tileOrder.length;
    if(next===0)passedStart=true;
-   pawnPositions[0]=next;
+   pawnPositions[rollingPlayer]=next;
    renderPawns();
    await new Promise(resolve=>setTimeout(resolve,230));
  }
  if(passedStart){
-   pawnBalances[0]+=2000;
+   pawnBalances[rollingPlayer]+=2000;
    updatePlayerPanels();
    result.textContent+=" • Başlangıçtan geçtin: +2.000 ₺";
  }
+ if(a===b){
+   result.textContent+=" • ÇİFT ZAR! "+pawnNames[rollingPlayer]+" tekrar oynayacak.";
+   currentPlayer=rollingPlayer;
+ }else{
+   currentPlayer=(rollingPlayer+1)%pawnNames.length;
+   result.textContent+=" • Sıradaki: "+pawnNames[currentPlayer];
+ }
+ syncTurnUI();
  moving=false;button.disabled=false;
 };
 $("exitGame").onclick=()=>{$("game").classList.add("hidden");$("lobby").classList.remove("hidden");};
