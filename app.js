@@ -148,6 +148,44 @@ function showDeedCard(spaceIndex){
   pass.addEventListener("click",close);
  });
 }
+const transportModal=document.createElement("div");
+transportModal.id="transportModal";
+transportModal.className="deed-overlay hidden";
+transportModal.innerHTML=`
+ <section class="deed-card transport-card" role="dialog" aria-modal="true" aria-labelledby="transportTitle">
+  <div class="deed-photo" id="transportPhoto"></div>
+  <div class="deed-content">
+   <div class="deed-kicker">BARUTPOLY • ULAŞIM ŞİRKETİ</div>
+   <h2 id="transportTitle"></h2>
+   <div class="deed-section-title">İSTASYON SAYISINA GÖRE KİRA</div>
+   <div class="deed-rent-grid transport-rent-grid">
+    <div><span>1 istasyon</span><b>— ₺</b></div>
+    <div><span>2 istasyon</span><b>— ₺</b></div>
+    <div><span>3 istasyon</span><b>— ₺</b></div>
+    <div><span>4 istasyon</span><b>— ₺</b></div>
+   </div>
+   <div class="deed-costs"><div><span>İpotek bedeli</span><b>— ₺</b></div></div>
+   <div class="deed-actions">
+    <button class="deed-buy" disabled>— ₺ <small>SATIN AL</small></button>
+    <button class="deed-pass" id="transportPass">PAS GEÇ</button>
+   </div>
+   <p class="deed-note">Satın alma, kira ve ipotek değerleri daha sonra belirlenecek.</p>
+  </div>
+ </section>`;
+document.body.appendChild(transportModal);
+function showTransportCard(spaceIndex){
+ const s=spaces[spaceIndex];
+ const tile=document.querySelector('.tile[data-slot="'+pawnPositions[currentPlayer]+'"]');
+ const photo=tile?tile.style.getPropertyValue("--transport-photo"):"";
+ $("transportTitle").textContent=s[0];
+ $("transportPhoto").style.backgroundImage=photo||"linear-gradient(135deg,#43515d,#171b22)";
+ transportModal.classList.remove("hidden");
+ return new Promise(resolve=>{
+  const pass=$("transportPass");
+  const close=()=>{transportModal.classList.add("hidden");pass.removeEventListener("click",close);resolve();};
+  pass.addEventListener("click",close);
+ });
+}
 
 
 const pawnPositions=[0,0,0,0];
@@ -289,6 +327,9 @@ $("rollDice").onclick=async()=>{
  if(landedSpace && landedSpace[3]){
    result.textContent+=" • "+landedSpace[0]+" tapusu";
    await showDeedCard(landedSpaceIndex);
+ }else if(landedSpace && ["Liman","Tren Garı","Havalimanı","Otobüs Terminali"].includes(landedSpace[0])){
+   result.textContent+=" • "+landedSpace[0]+" ulaşım kartı";
+   await showTransportCard(landedSpaceIndex);
  }
  if(a===b){
    result.textContent+=" • ÇİFT ZAR! "+pawnNames[rollingPlayer]+" tekrar oynayacak.";
