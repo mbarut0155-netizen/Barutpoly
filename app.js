@@ -56,18 +56,6 @@ function buildBoard(){
    board.appendChild(tile);
  });
 }
-function setArrangeMode(enabled){
- arranging=enabled; selectedTile=null;
- $("board").classList.toggle("arranging",enabled);
- $("arrangePanel").classList.toggle("hidden",!enabled);
- $("arrangeButton").textContent=enabled?"Tamam":"Düzenle";
- $("arrangeHint").textContent="Taşımak istediğin kutuya dokun, sonra yeni yerindeki kutuya dokun.";
- buildBoard();
- if(!enabled){
-   try{localStorage.setItem("barutpolyTileOrder",JSON.stringify(tileOrder));}catch(e){}
- }
-}
-$("arrangeButton").onclick=()=>setArrangeMode(!arranging);
 buildBoard();
 $("createRoom").onclick=()=>showRoom(true);
 $("joinRoom").onclick=()=>showRoom(false);
