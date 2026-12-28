@@ -674,3 +674,7 @@ body{background:radial-gradient(ellipse at 50% 8%,#3a2b20 0,#15151c 42%,#07080c 
 /* v60 - ulaşım şirketi kartı: istasyon sayısına göre kira */
 .transport-rent-grid>div{min-height:42px}
 .transport-card .deed-photo{aspect-ratio:16/8.5}
+
+
+/* v61 - enerji şirketi kartı */
+.energy-description{display:grid;gap:8px;margin:0 0 12px;padding:12px;border:1px solid #d7ad5855;border-radius:10px;background:#ffffff08}.energy-description p{margin:0;color:#eee3cc;font-size:13px;line-height:1.5}.energy-description strong{color:#ffe1a0}.energy-card .deed-actions{grid-template-columns:1fr}
