@@ -125,7 +125,7 @@ deedModal.innerHTML=`
    </div>
    <div class="deed-costs">
     <div><span>Ev yapım bedeli</span><b>— ₺</b></div>
-    <div><span>İpotek bedeli</span><b>— ₺</b></div>
+    <div><span>İpotek bedeli</span><b id="deedMortgage">— ₺</b></div>
    </div>
    <div class="deed-actions">
     <button class="deed-buy" id="deedBuy" disabled>— ₺ <small>SATIN AL</small></button>
@@ -140,6 +140,10 @@ function showDeedCard(spaceIndex){
  const tile=document.querySelector('.tile[data-slot="'+pawnPositions[currentPlayer]+'"]');
  const photo=tile?tile.style.getPropertyValue("--city-photo"):"";
  $("deedTitle").textContent=s[0];
+ const purchasePrice=Number(String(s[1]).replace(/\./g,""))||0;
+ const mortgage=Math.round(purchasePrice*0.6);
+ $("deedBuy").innerHTML=purchasePrice.toLocaleString("tr-TR")+" ₺ <small>SATIN AL</small>";
+ $("deedMortgage").textContent=mortgage.toLocaleString("tr-TR")+" ₺";
  $("deedPhoto").style.backgroundImage=photo||"linear-gradient(135deg,#6b5945,#25232a)";
  deedModal.classList.remove("hidden");
  return new Promise(resolve=>{
@@ -164,7 +168,7 @@ transportModal.innerHTML=`
     <div><span>3 istasyon</span><b>— ₺</b></div>
     <div><span>4 istasyon</span><b>— ₺</b></div>
    </div>
-   <div class="deed-costs"><div><span>İpotek bedeli</span><b>— ₺</b></div></div>
+   <div class="deed-costs"><div><span>İpotek bedeli</span><b id="energyMortgage">— ₺</b></div></div>
    <div class="deed-actions">
     <button class="deed-buy" disabled>— ₺ <small>SATIN AL</small></button>
     <button class="deed-pass" id="transportPass">PAS GEÇ</button>
@@ -214,6 +218,10 @@ function showEnergyCard(spaceIndex){
  const tile=document.querySelector('.tile[data-slot="'+pawnPositions[currentPlayer]+'"]');
  const photo=tile?getComputedStyle(tile).backgroundImage:"";
  $("energyTitle").textContent=s[0];
+ const purchasePrice=Number(String(s[1]).replace(/\./g,""))||0;
+ const mortgage=Math.round(purchasePrice*0.6);
+ energyModal.querySelector(".deed-buy").innerHTML=purchasePrice.toLocaleString("tr-TR")+" ₺ <small>SATIN AL</small>";
+ $("energyMortgage").textContent=mortgage.toLocaleString("tr-TR")+" ₺";
  $("energyPhoto").style.backgroundImage=photo||"linear-gradient(135deg,#596b73,#171b22)";
  energyModal.classList.remove("hidden");
  return new Promise(resolve=>{
