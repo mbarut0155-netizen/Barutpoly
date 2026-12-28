@@ -129,7 +129,7 @@ deedModal.innerHTML=`
    </div>
    <div class="deed-actions">
     <button class="deed-buy" id="deedBuy" disabled>— ₺ <small>SATIN AL</small></button>
-    <button class="deed-pass" id="deedPass">PAS GEÇ</button>
+    <button class="deed-pass" id="deedPass" disabled>ANLAŞ</button>
    </div>
    <p class="deed-note">Tapu fiyatları ve kira değerleri daha sonra belirlenecek.</p>
   </div>
@@ -158,12 +158,9 @@ function showDeedCard(spaceIndex){
  $("deedBuy").innerHTML=purchasePrice.toLocaleString("tr-TR")+" ₺ <small>SATIN AL</small>";
  $("deedMortgage").textContent=mortgage.toLocaleString("tr-TR")+" ₺";
  $("deedPhoto").style.backgroundImage=photo||"linear-gradient(135deg,#6b5945,#25232a)";
+ const own=getPropertyOwner(spaceIndex);const payable=own&&own.owner!==currentPlayer&&!own.mortgaged?cityRentFor(spaceIndex,own.owner):0;
  deedModal.classList.remove("hidden");
- return new Promise(resolve=>{
-  const pass=$("deedPass");
-  const close=()=>{deedModal.classList.add("hidden");pass.removeEventListener("click",close);resolve();};
-  pass.addEventListener("click",close);
- });
+ return new Promise(resolve=>{window.__barutpolyResolveCard=resolve;configurePropertyAction(spaceIndex,purchasePrice,payable,"city");});
 }
 const transportModal=document.createElement("div");
 transportModal.id="transportModal";
@@ -184,7 +181,7 @@ transportModal.innerHTML=`
    <div class="deed-costs"><div><span>İpotek bedeli</span><b id="transportMortgage">— ₺</b></div></div>
    <div class="deed-actions">
     <button class="deed-buy" disabled>— ₺ <small>SATIN AL</small></button>
-    <button class="deed-pass" id="transportPass">PAS GEÇ</button>
+    <button class="deed-pass" id="transportPass" disabled>ANLAŞ</button>
    </div>
    <p class="deed-note">Satın alma, kira ve ipotek değerleri daha sonra belirlenecek.</p>
   </div>
@@ -202,12 +199,9 @@ function showTransportCard(spaceIndex){
  transportModal.querySelector(".deed-buy").innerHTML=purchasePrice.toLocaleString("tr-TR")+" ₺ <small>SATIN AL</small>";
  $("transportMortgage").textContent=mortgage.toLocaleString("tr-TR")+" ₺";
  $("transportPhoto").style.backgroundImage=photo||"linear-gradient(135deg,#43515d,#171b22)";
+ const own=getPropertyOwner(spaceIndex);const count=own?countOwned(own.owner,(idx,item)=>["Liman","Tren Garı","Havalimanı","Otobüs Terminali"].includes(item[0])):0;const payable=own&&own.owner!==currentPlayer&&!own.mortgaged?transportRents[Math.max(0,count-1)]:0;
  transportModal.classList.remove("hidden");
- return new Promise(resolve=>{
-  const pass=$("transportPass");
-  const close=()=>{transportModal.classList.add("hidden");pass.removeEventListener("click",close);resolve();};
-  pass.addEventListener("click",close);
- });
+ return new Promise(resolve=>{window.__barutpolyResolveCard=resolve;configurePropertyAction(spaceIndex,purchasePrice,payable,"transport");});
 }
 const energyModal=document.createElement("div");
 energyModal.id="energyModal";
@@ -223,10 +217,10 @@ energyModal.innerHTML=`
     <p>Enerji kartlarından <strong>birine</strong> sahipsen kira, atılan zarın <strong>40 katıdır.</strong></p>
     <p>Enerji kartlarının <strong>ikisine de</strong> sahipsen kira, atılan zarın <strong>100 katıdır.</strong></p>
    </div>
-   <div class="deed-costs"><div><span>İpotek bedeli</span><b>— ₺</b></div></div>
+   <div class="deed-costs"><div><span>İpotek bedeli</span><b id="energyMortgage">— ₺</b></div></div>
    <div class="deed-actions">
     <button class="deed-buy" disabled>— ₺ <small>SATIN AL</small></button>
-    <button class="deed-pass" id="energyPass">PAS GEÇ</button>
+    <button class="deed-pass" id="energyPass" disabled>ANLAŞ</button>
    </div>
    <p class="deed-note">İpotek bedeli daha sonra belirlenecek.</p>
   </div>
@@ -242,12 +236,9 @@ function showEnergyCard(spaceIndex){
  energyModal.querySelector(".deed-buy").innerHTML=purchasePrice.toLocaleString("tr-TR")+" ₺ <small>SATIN AL</small>";
  $("energyMortgage").textContent=mortgage.toLocaleString("tr-TR")+" ₺";
  $("energyPhoto").style.backgroundImage=photo||"linear-gradient(135deg,#596b73,#171b22)";
+ const own=getPropertyOwner(spaceIndex);const count=own?countOwned(own.owner,(idx,item)=>["Elektrik Santrali","Su Deposu"].includes(item[0])):0;const payable=own&&own.owner!==currentPlayer&&!own.mortgaged?lastDiceTotal*(count>=2?100:40):0;
  energyModal.classList.remove("hidden");
- return new Promise(resolve=>{
-  const closeButton=$("energyPass");
-  const close=()=>{energyModal.classList.add("hidden");closeButton.removeEventListener("click",close);resolve();};
-  closeButton.addEventListener("click",close);
- });
+ return new Promise(resolve=>{window.__barutpolyResolveCard=resolve;configurePropertyAction(spaceIndex,purchasePrice,payable,"energy");});
 }
 
 
@@ -255,6 +246,11 @@ const pawnPositions=[0,0,0,0];
 const pawnColors=["blue","red","green","gold"];
 const pawnNames=["Barut","Oyuncu 2","Oyuncu 3","Oyuncu 4"];
 const pawnBalances=[15000,15000,15000,15000];
+const propertyOwnership={};let lastDiceTotal=0;
+function getPropertyOwner(i){return propertyOwnership[i]||null;}
+function countOwned(owner,predicate){return Object.keys(propertyOwnership).filter(k=>propertyOwnership[k]&&propertyOwnership[k].owner===owner&&!propertyOwnership[k].mortgaged&&predicate(Number(k),spaces[Number(k)])).length;}
+function cityRentFor(i,owner){const s=spaces[i];const rents=(s[0]==='Adana'||s[0]==='Şanlıurfa')?[20,40,150,300,800,1600,3500]:(['Bingöl','Kars','Bitlis'].includes(s[0])?[50,100,300,600,1400,2800,5000]:(['Sinop','Yozgat','Amasya'].includes(s[0])?[100,200,500,1000,2300,4600,6500]:(['Çorum','Uşak','Kütahya'].includes(s[0])?[150,300,700,1400,2700,5400,7300]:(['Gaziantep','Konya','Kayseri'].includes(s[0])?[200,400,1000,2000,3400,6000,8900]:(['Samsun','Trabzon','Diyarbakır'].includes(s[0])?[250,500,1300,2600,3800,6500,9800]:(['Bursa','Antalya','İzmir'].includes(s[0])?[500,1000,2500,5000,7000,9000,16000]:[0,0,0,0,0,0,0]))))));const own=propertyOwnership[i];if(own&&own.houses>0)return rents[Math.min(own.houses+1,6)];const group=spaces.map((x,n)=>({x,n})).filter(x=>x.x[3]===s[3]&&x.x[3]);const complete=group.length>0&&group.every(x=>propertyOwnership[x.n]&&propertyOwnership[x.n].owner===owner&&!propertyOwnership[x.n].mortgaged);return rents[complete?1:0];}
+function configurePropertyAction(i,price,rent,kind){const modal=kind==='city'?deedModal:kind==='transport'?transportModal:energyModal;const buy=modal.querySelector('.deed-buy');const agreement=modal.querySelector('.deed-pass');const owner=getPropertyOwner(i);const owes=owner&&owner.owner!==currentPlayer&&!owner.mortgaged;const amount=owes?rent:price;buy.disabled=owes?pawnBalances[currentPlayer]<rent:owner?true:pawnBalances[currentPlayer]<price;buy.classList.toggle('rent-due',!!owes);buy.innerHTML=owes?(rent.toLocaleString('tr-TR')+' ₺ <small>ÖDE</small>'):(!owner?(price.toLocaleString('tr-TR')+' ₺ <small>SATIN AL</small>'):(owner.owner===currentPlayer?'SENİN TAPUN':owner.mortgaged?'İPOTEKLİ':'BAKİYE YETERSİZ'));agreement.textContent='ANLAŞ';agreement.disabled=true;const note=modal.querySelector('.deed-note');note.textContent=owes?(pawnNames[owner.owner]+' oyuncusuna '+rent.toLocaleString('tr-TR')+' ₺ kira ödeyeceksin.'):owner?(owner.owner===currentPlayer?'Bu kart sana ait.':'Bu kart ipotekli; kira alınmaz.'):'Bu kart henüz satılmadı. Satın alma bedeli: '+price.toLocaleString('tr-TR')+' ₺.';buy.onclick=()=>{if(owes){if(pawnBalances[currentPlayer]<rent)return;pawnBalances[currentPlayer]-=rent;pawnBalances[owner.owner]+=rent;}else if(!owner){if(pawnBalances[currentPlayer]<price)return;pawnBalances[currentPlayer]-=price;propertyOwnership[i]={owner:currentPlayer,houses:0,mortgaged:false};}else return;updatePlayerPanels();modal.classList.add('hidden');const done=window.__barutpolyResolveCard;window.__barutpolyResolveCard=null;if(done)done();};}
 // Meslek kazanan oyuncunun piyonu, mesleğine ait simgeye dönüşür.
 const professionIcons={
  "Gayrimenkul Kralı":{icon:"🏰",className:"realestate"},
@@ -369,6 +365,7 @@ $("rollDice").onclick=async()=>{
    [a,b]=sums[Math.floor(Math.random()*sums.length)];
  }
  const steps=a+b;
+  lastDiceTotal=steps;
  const rollingPlayer=currentPlayer;
  dice.innerHTML="<span>"+faces[a-1]+"</span><span>"+faces[b-1]+"</span>";
  result.textContent=a+" + "+b+" = "+steps+" adım";
