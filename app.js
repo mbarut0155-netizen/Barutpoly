@@ -23,10 +23,14 @@ function buildBoard(){
    const tile=document.createElement("div");
    tile.className="tile "+(s[2]||"")+(s[3]?" property":"")+(s[0]==="TARLA"?" wheat-field-tile":"");
    tile.dataset.slot=String(slot);
-   tile.style.gridRow=`${positions[slot][0]} / span 2`;
-   tile.style.gridColumn=`${positions[slot][1]} / span 2`;
+   tile.style.gridRow=String(positions[slot][0]);
+   tile.style.gridColumn=String(positions[slot][1]);
    if(s[0]==="TARLA"){
      tile.setAttribute("aria-label","Buğday tarlası");
+     tile.innerHTML="";
+   } else if(s[0]==="Elektrik" || s[0]==="Su Deposu"){
+     tile.classList.add(s[0]==="Elektrik"?"power-plant-tile":"dam-tile");
+     tile.setAttribute("aria-label",s[0]==="Elektrik"?"Elektrik santrali":"Baraj");
      tile.innerHTML="";
    } else if(s[3]){
      tile.style.setProperty("--group-color",s[3]);
