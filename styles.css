@@ -585,3 +585,29 @@ body{background:radial-gradient(ellipse at 50% 8%,#3a2b20 0,#15151c 42%,#07080c 
 .red{background-color:#c92736!important;background-image:linear-gradient(135deg,#ffd0c8 0%,#e63e4d 38%,#861421 100%)!important}
 .green{background-color:#20934c!important;background-image:linear-gradient(135deg,#d1ffd9 0%,#38bd69 38%,#126032 100%)!important}
 .gold{background-color:#c58b16!important;background-image:linear-gradient(135deg,#fff0a8 0%,#efb832 38%,#8b5a08 100%)!important}
+
+
+/* v56 - utility tile labels and prices remain readable over their photos */
+.tile.power-plant-tile,.tile.dam-tile{
+ position:relative!important;display:flex!important;flex-direction:column!important;
+ justify-content:flex-end!important;align-items:stretch!important;overflow:hidden!important;
+ color:#fff!important;text-shadow:0 1px 3px #000,0 0 5px #000!important;
+}
+.tile.power-plant-tile::after,.tile.dam-tile::after{
+ content:"";position:absolute;inset:48% 0 0;z-index:1;
+ background:linear-gradient(transparent,#000e);pointer-events:none;
+}
+.tile.power-plant-tile .tile-name,.tile.dam-tile .tile-name{
+ position:relative;z-index:2;display:flex;align-items:center;justify-content:center;
+ width:100%;min-height:0;flex:1;padding:2px 1px;font-size:clamp(6px,1.25vw,10px);
+ line-height:1.05;font-weight:950;text-align:center;overflow-wrap:anywhere;
+}
+.tile.power-plant-tile .price,.tile.dam-tile .price{
+ position:relative;z-index:2;display:block;width:100%;flex:none;
+ padding:2px 0;background:#090b10e8;color:#ffe7ad;
+ font-size:clamp(6px,1.15vw,9px);line-height:1.05;text-align:center;font-weight:900;
+}
+@media(max-width:600px){
+ .tile.power-plant-tile .tile-name,.tile.dam-tile .tile-name{font-size:clamp(6px,1.5vw,8px);padding:1px}
+ .tile.power-plant-tile .price,.tile.dam-tile .price{font-size:6px;padding:1px 0}
+}
