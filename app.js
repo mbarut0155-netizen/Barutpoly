@@ -1,9 +1,9 @@
 const $ = (id) => document.getElementById(id);
 const spaces = [
- ["BAŞLANGIÇ","", "corner"],["Adana","500","", "#c0395b"],["Vergi","2.000","special"],["Şanlıurfa","500","", "#c0395b"],["Liman","", "special"],["Bingöl","1.500","", "#00a6c7"],["Kars","1.500","", "#00a6c7"],
- ["HAPİSHANE\nZİYARETÇİ","","corner"],["Elektrik Santrali","1.500","special"],["Bitlis","1.500","", "#00a6c7"],["Sinop","2.000","", "#ed654f"],["Kamu Fonu","","special"],["Vergi","2.000","special"],["Yozgat","2.000","", "#ed654f"],["Tren Garı","","special"],["Amasya","2.000","", "#ed654f"],["Şans","","special"],["Şans","","special"],["Uşak","2.500","", "#d98a25"],
- ["TARLA","","corner"],["Kütahya","2.500","", "#d98a25"],["Su Deposu","1.500","special"],["Çorum","2.500","", "#d98a25"],["Konya","3.000","", "#25885d"],["Kamu Fonu","","special"],["Kayseri","3.000","", "#25885d"],["Havalimanı","","special"],["Gaziantep","3.000","", "#25885d"],["Vergi","2.000","special"],["Samsun","3.500","", "#cf4d91"],["HAPSE GİR","","corner"],["TARLA","","special"],
- ["Trabzon","3.500","", "#cf4d91"],["Diyarbakır","3.500","", "#cf4d91"],["Otobüs Terminali","","special"],["Bursa","4.500","", "#168c86"],["Antalya","4.500","", "#168c86"],["İzmir","4.500","", "#168c86"],["Ankara","5.500","", "#c49a35"],["İstanbul","5.500","", "#c49a35"]
+ ["BAŞLANGIÇ","", "corner"],["Adana","500","", "#c0395b"],["Vergi","2.000","special"],["Şanlıurfa","500","", "#c0395b"],["Liman","2.000", "special"],["Bingöl","1.500","", "#00a6c7"],["Kars","1.500","", "#00a6c7"],
+ ["HAPİSHANE\nZİYARETÇİ","","corner"],["Elektrik Santrali","1.500","special"],["Bitlis","1.500","", "#00a6c7"],["Sinop","2.000","", "#ed654f"],["Kamu Fonu","","special"],["Vergi","2.000","special"],["Yozgat","2.000","", "#ed654f"],["Tren Garı","2.000","special"],["Amasya","2.000","", "#ed654f"],["Şans","","special"],["Şans","","special"],["Uşak","2.500","", "#d98a25"],
+ ["TARLA","","corner"],["Kütahya","2.500","", "#d98a25"],["Su Deposu","1.500","special"],["Çorum","2.500","", "#d98a25"],["Konya","3.000","", "#25885d"],["Kamu Fonu","","special"],["Kayseri","3.000","", "#25885d"],["Havalimanı","2.000","special"],["Gaziantep","3.000","", "#25885d"],["Vergi","2.000","special"],["Samsun","3.500","", "#cf4d91"],["HAPSE GİR","","corner"],["TARLA","","special"],
+ ["Trabzon","3.500","", "#cf4d91"],["Diyarbakır","3.500","", "#cf4d91"],["Otobüs Terminali","2.000","special"],["Bursa","4.500","", "#168c86"],["Antalya","4.500","", "#168c86"],["İzmir","4.500","", "#168c86"],["Ankara","5.500","", "#c49a35"],["İstanbul","5.500","", "#c49a35"]
 ];
 let tileOrder=spaces.map((_,i)=>i);
 try{
@@ -53,7 +53,7 @@ function buildBoard(){
      };
      tile.style.setProperty("--transport-photo",'url("'+transportPhotos[s[0]]+'")');
      tile.setAttribute("aria-label",s[0]);
-     tile.innerHTML='<span class="tile-name">'+s[0]+'</span>';
+     tile.innerHTML='<span class="tile-name">'+s[0]+'</span><span class="price">'+s[1]+' ₺</span>';
    } else if(s[3]){
      tile.style.setProperty("--group-color",s[3]);
      const cityPhotos={
@@ -168,7 +168,7 @@ transportModal.innerHTML=`
     <div><span>3 istasyon</span><b>— ₺</b></div>
     <div><span>4 istasyon</span><b>— ₺</b></div>
    </div>
-   <div class="deed-costs"><div><span>İpotek bedeli</span><b id="energyMortgage">— ₺</b></div></div>
+   <div class="deed-costs"><div><span>İpotek bedeli</span><b id="transportMortgage">— ₺</b></div></div>
    <div class="deed-actions">
     <button class="deed-buy" disabled>— ₺ <small>SATIN AL</small></button>
     <button class="deed-pass" id="transportPass">PAS GEÇ</button>
@@ -182,6 +182,10 @@ function showTransportCard(spaceIndex){
  const tile=document.querySelector('.tile[data-slot="'+pawnPositions[currentPlayer]+'"]');
  const photo=tile?tile.style.getPropertyValue("--transport-photo"):"";
  $("transportTitle").textContent=s[0];
+ const purchasePrice=Number(String(s[1]).replace(/\./g,""))||0;
+ const mortgage=Math.round(purchasePrice*0.6);
+ transportModal.querySelector(".deed-buy").innerHTML=purchasePrice.toLocaleString("tr-TR")+" ₺ <small>SATIN AL</small>";
+ $("transportMortgage").textContent=mortgage.toLocaleString("tr-TR")+" ₺";
  $("transportPhoto").style.backgroundImage=photo||"linear-gradient(135deg,#43515d,#171b22)";
  transportModal.classList.remove("hidden");
  return new Promise(resolve=>{
