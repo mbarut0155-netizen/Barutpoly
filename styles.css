@@ -732,3 +732,8 @@ body{background:radial-gradient(ellipse at 50% 8%,#3a2b20 0,#15151c 42%,#07080c 
 /* v78 - kira tahsilat butonu */
 .deed-buy.rent-due{background:linear-gradient(135deg,#fff18a,#d7a91e)!important;border-color:#ffe16a!important;color:#3b2b00!important;box-shadow:0 0 0 2px #f5d34a44,0 5px 16px #0008!important}
 .deed-buy:disabled{opacity:.58;cursor:not-allowed}
+
+/* v80 - iflas ve elenen oyuncu görünümü */
+.bankrupt-button{border:1px solid #ff7777!important;background:linear-gradient(135deg,#e94343,#8f101b)!important;color:#fff!important;font-weight:950!important;box-shadow:0 3px 12px #0008!important}
+.player.player-eliminated{opacity:.42;filter:grayscale(1)}
+.player.player-eliminated::after{content:"ELENDİ";display:block;color:#ff7777;font-size:9px;font-weight:950;letter-spacing:1px}
