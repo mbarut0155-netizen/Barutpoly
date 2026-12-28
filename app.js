@@ -10,7 +10,6 @@ try{
  const saved=JSON.parse(localStorage.getItem("barutpolyTileOrder")||"null");
  if(Array.isArray(saved)&&saved.length===spaces.length&&new Set(saved).size===spaces.length&&saved.every(n=>Number.isInteger(n)&&n>=0&&n<spaces.length)) tileOrder=saved;
 }catch(e){}
-let arranging=false, selectedTile=null;
 function buildBoard(){
  const board=$("board");
  board.querySelectorAll(".tile").forEach(tile=>tile.remove());
@@ -37,22 +36,6 @@ function buildBoard(){
      const symbol=symbols[s[0]]||"◆";
      tile.innerHTML=`<span class="tile-symbol">${symbol}</span><span class="tile-name">${s[0]}</span>${s[1]?`<span class="price">${s[1]} ₺</span>`:""}`;
    }
-   tile.addEventListener("click",()=>{
-     if(!arranging) return;
-     const slot=Number(tile.dataset.slot);
-     if(selectedTile===null){
-       selectedTile=slot; tile.classList.add("tile-selected");
-       $("arrangeHint").textContent="Şimdi bu kutunun taşınacağı kutuya dokun.";
-     }else if(selectedTile===slot){
-       selectedTile=null; buildBoard();
-       $("arrangeHint").textContent="Taşımak istediğin kutuya dokun.";
-     }else{
-       [tileOrder[selectedTile],tileOrder[slot]]=[tileOrder[slot],tileOrder[selectedTile]];
-       selectedTile=null; buildBoard();
-       $("arrangeHint").textContent="Kutuların yerini değiştirmeye devam edebilirsin.";
-     }
-   });
-   if(arranging&&selectedTile===slot) tile.classList.add("tile-selected");
    board.appendChild(tile);
  });
 }
