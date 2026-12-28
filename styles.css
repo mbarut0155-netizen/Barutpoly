@@ -198,3 +198,25 @@ body{background:radial-gradient(ellipse at 50% 8%,#3a2b20 0,#15151c 42%,#07080c 
 @media(max-width:600px){
  .tile.transport-tile .tile-name{letter-spacing:0;font-size:clamp(4.3px,1.12vw,5.8px);}
 }
+
+
+/* Vergi kutuları: Vergi Dairesi Başkanlığı fotoğrafı ve Vergi Öde etiketi */
+.tile.tax-office-tile{
+ position:relative;display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;padding:0;overflow:hidden;color:#fff;
+ background-image:linear-gradient(180deg,#0000 12%,#0003 48%,#000e 100%),var(--tax-photo);
+ background-size:cover;background-position:center;border:2px solid #c9a45d;
+ box-shadow:inset 0 0 12px #0009,0 4px 10px #000b;
+}
+.tile.tax-office-tile .tile-name{
+ display:flex;align-items:center;justify-content:center;flex:0 0 auto;width:100%;min-height:24%;padding:2px 1px;
+ background:#080b10dc;color:#ffe7ad;font-size:clamp(6px,1.05vw,11px);font-weight:950;line-height:1.05;text-align:center;
+ text-shadow:0 1px 3px #000;white-space:nowrap;
+}
+.tile.tax-office-tile .price{
+ display:block;flex:0 0 auto;width:100%;padding:2px 0;background:#080b10ed;color:#fff;font-size:clamp(6px,1vw,10px);
+ line-height:1.05;text-align:center;font-weight:950;
+}
+@media(max-width:600px){
+ .tile.tax-office-tile .tile-name{font-size:clamp(5px,1.45vw,7px);min-height:26%;padding:1px 0}
+ .tile.tax-office-tile .price{font-size:clamp(5px,1.35vw,7px);padding:1px 0}
+}
