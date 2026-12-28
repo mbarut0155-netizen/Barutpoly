@@ -80,3 +80,7 @@ body{background:radial-gradient(ellipse at 50% 8%,#3a2b20 0,#15151c 42%,#07080c 
  .dice-display{font-size:clamp(17px,5vw,30px);gap:5px;margin:5px 0}
  .roll-result{font-size:8px}
 }
+/* Larger 40-space tiles: 2x2 grid cells and a tighter board center */
+.board{grid-template-columns:repeat(21,minmax(0,1fr));grid-template-rows:repeat(21,minmax(0,1fr));}
+.board-center{grid-column:3/20;grid-row:3/20;}
+@media(max-width:600px){.board{grid-template-columns:repeat(21,minmax(0,1fr));grid-template-rows:repeat(21,minmax(0,1fr));}.board-center{grid-column:3/20;grid-row:3/20;}}
