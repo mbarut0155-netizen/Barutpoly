@@ -110,7 +110,7 @@ let moving=false;
 function renderPawns(){
  document.querySelectorAll(".board-pawn").forEach(p=>p.remove());
  pawnPositions.forEach((position,playerIndex)=>{
-   const tile=board.querySelector('.tile[data-slot="'+position+'"]');
+   const tile=$("board").querySelector('.tile[data-slot="'+position+'"]');
    if(!tile)return;
    const marker=document.createElement("span");
    marker.className="board-pawn "+pawnColors[playerIndex];
