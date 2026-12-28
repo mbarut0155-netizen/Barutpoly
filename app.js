@@ -47,7 +47,7 @@ function buildBoard(){
    } else if(["Liman","Tren Garı","Havalimanı","Otobüs Terminali"].includes(s[0])){
      const transportPhotos={
        "Liman":"https://muglapostasicomtr.teimg.com/crop/1280x720/muglapostasi-com-tr/uploads/2024/08/agency/igf/dunyanin-ilk-100unde-4-turk-limani.webp",
-       "Tren Garı":"https://railgallery.ru/photo/01/88/99/188995.jpg",
+       "Tren Garı":"https://adminapi.tcddtasimacilik.gov.tr/img/Ramazan_Bayram%C4%B1_Tatili%E2%80%99nde_Trenlerde_1.jpeg",
        "Havalimanı":"https://antalyatransfer.taxi/images/blog/antalya-airport-aerial-terminal.webp",
        "Otobüs Terminali":"https://24saatgazetesicom.teimg.com/crop/1280x720/24saatgazetesi-com/uploads/2026/03/a-s-t-i-1.jpg"
      };
