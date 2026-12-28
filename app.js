@@ -141,7 +141,7 @@ function showDeedCard(spaceIndex){
  const photo=tile?tile.style.getPropertyValue("--city-photo"):"";
  $("deedTitle").textContent=s[0];
  const rentGrid=deedModal.querySelector(".deed-rent-grid");
- const rents=s[0]==="Adana"?[20,40,150,300,800,1600,3500]:null;
+ const rents=(s[0]==="Adana"||s[0]==="Şanlıurfa")?[20,40,150,300,800,1600,3500]:null;
  if(rents){
   rentGrid.innerHTML=[
    ["Taban kira",rents[0]],["Renk grubu tamamlanınca",rents[1]],
