@@ -557,3 +557,10 @@ body{background:radial-gradient(ellipse at 50% 8%,#3a2b20 0,#15151c 42%,#07080c 
  margin:1px 0!important;
  flex:none!important;
 }
+
+
+/* v52 - aynı kutudaki piyonları 2x2 diz, yazı ve görselleri kapatmadan sığdır */
+.tile{position:relative!important;}
+.pawn-stack{position:absolute!important;z-index:12!important;top:2px!important;left:50%!important;transform:translateX(-50%)!important;display:grid!important;grid-template-columns:repeat(2,clamp(6px,1.05vw,10px))!important;grid-auto-rows:clamp(9px,1.55vw,14px)!important;gap:1px!important;justify-content:center!important;align-content:start!important;pointer-events:none!important;max-width:100%!important;}
+.board-pawn{position:relative!important;left:auto!important;bottom:auto!important;display:block!important;width:clamp(6px,1.05vw,10px)!important;height:clamp(9px,1.55vw,14px)!important;margin:0!important;flex:none!important;border:1px solid #fff!important;border-radius:50% 50% 35% 35%!important;box-shadow:0 1px 3px #000b!important;}
+@media(max-width:600px){.pawn-stack{grid-template-columns:repeat(2,7px)!important;grid-auto-rows:10px!important;gap:1px!important;top:1px!important}.board-pawn{width:7px!important;height:10px!important}}
