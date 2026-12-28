@@ -25,7 +25,11 @@ function buildBoard(){
    tile.dataset.slot=String(slot);
    tile.style.gridRow=String(positions[slot][0]);
    tile.style.gridColumn=String(positions[slot][1]);
-   if(s[0]==="TARLA"){
+   if(s[0]==="HAPİSHANE\nZİYARETÇİ"){
+     tile.classList.add("jail-tile");
+     tile.setAttribute("aria-label","Hapishane ve ziyaretçi bölümü");
+     tile.innerHTML='<div class="jail-cell"><span>HAPİSHANE</span></div><div class="jail-visitor"><span>ZİYARETÇİ</span></div>';
+   } else if(s[0]==="TARLA"){
      tile.setAttribute("aria-label","Buğday tarlası");
      tile.innerHTML="";
    } else if(s[0]==="Elektrik" || s[0]==="Su Deposu"){
