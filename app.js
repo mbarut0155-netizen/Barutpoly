@@ -1,6 +1,6 @@
 const $ = (id) => document.getElementById(id);
 const spaces = [
- ["BAŞLANGIÇ","", "corner"],["Bayburt","500","", "#c0395b"],["Vergi","2.000","special"],["Ardahan","500","", "#c0395b"],["Liman","", "special"],["Bingöl","1.500","", "#00a6c7"],["Kars","1.500","", "#00a6c7"],
+ ["BAŞLANGIÇ","", "corner"],["Adana","500","", "#c0395b"],["Vergi","2.000","special"],["Şanlıurfa","500","", "#c0395b"],["Liman","", "special"],["Bingöl","1.500","", "#00a6c7"],["Kars","1.500","", "#00a6c7"],
  ["HAPİSHANE\nZİYARETÇİ","","corner"],["Elektrik","","special"],["Bitlis","1.500","", "#00a6c7"],["Sinop","2.000","", "#ed654f"],["Kamu Fonu","","special"],["Vergi","2.000","special"],["Yozgat","2.000","", "#ed654f"],["Tren Garı","","special"],["Amasya","2.000","", "#ed654f"],["Şans","","special"],["Şans","","special"],["Uşak","2.500","", "#d98a25"],
  ["TARLA","","corner"],["Kütahya","2.500","", "#d98a25"],["Su Deposu","","special"],["Çorum","2.500","", "#d98a25"],["Konya","3.000","", "#25885d"],["Kamu Fonu","","special"],["Kayseri","3.000","", "#25885d"],["Havalimanı","","special"],["Gaziantep","3.000","", "#25885d"],["Vergi","2.000","special"],["Samsun","3.500","", "#cf4d91"],["HAPSE GİR","","corner"],["TARLA","","special"],
  ["Trabzon","3.500","", "#cf4d91"],["Diyarbakır","3.500","", "#cf4d91"],["Otobüs Terminali","","special"],["Bursa","4.500","", "#168c86"],["Antalya","4.500","", "#168c86"],["İzmir","4.500","", "#168c86"],["Ankara","5.500","", "#c49a35"],["İstanbul","5.500","", "#c49a35"]
@@ -35,8 +35,8 @@ function buildBoard(){
    } else if(s[3]){
      tile.style.setProperty("--group-color",s[3]);
      const cityPhotos={
-       "Bayburt":"https://commons.wikimedia.org/wiki/Special:FilePath/Bayburt%2C_69000_Bayburt_Merkez-Bayburt%2C_Turkey_-_panoramio.jpg",
-       "Ardahan":"https://restorasyonhabercom.teimg.com/restorasyonhaber-com/uploads/2025/06/agency/iha/ardahan-kalesi-turizme-kazandiriliyor.jpg",
+       "Adana":"https://img.sixt.com/1600/Adana_%7C_in_TYPO_adana-city-content.jpg",
+       "Şanlıurfa":"https://www.surkav.org.tr/images/upload/th/20250724091616-53041-72905.jpg",
        "Bingöl":"https://bingolkenthabercom.teimg.com/bingolkenthaber-com/uploads/2025/12/bingol-kent-meydani-acildi-5.jpg",
        "Kars":"https://commons.wikimedia.org/wiki/Special:FilePath/Kars_Panorama.JPG",
        "Bitlis":"https://cdn.gezelim.com/2022/12/bitlis-1-1.jpg",
