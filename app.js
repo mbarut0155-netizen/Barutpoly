@@ -151,6 +151,8 @@ function showDeedCard(spaceIndex){
  }else{
   rentGrid.innerHTML='<div><span>Taban kira</span><b>— ₺</b></div><div><span>Renk grubu tamamlanınca</span><b>— ₺</b></div><div><span>1 ev ile</span><b>— ₺</b></div><div><span>2 ev ile</span><b>— ₺</b></div><div><span>3 ev ile</span><b>— ₺</b></div><div><span>4 ev ile</span><b>— ₺</b></div><div class="deed-hotel"><span>Otel ile</span><b>— ₺</b></div>';
  }
+ const houseCost=["Adana","Şanlıurfa","Bingöl","Kars","Bitlis"].includes(s[0])?500:null;
+ deedModal.querySelector(".deed-costs div:first-child b").textContent=houseCost===null?"— ₺":houseCost.toLocaleString("tr-TR")+" ₺";
  const purchasePrice=Number(String(s[1]).replace(/\./g,""))||0;
  const mortgage=Math.round(purchasePrice*0.6);
  $("deedBuy").innerHTML=purchasePrice.toLocaleString("tr-TR")+" ₺ <small>SATIN AL</small>";
