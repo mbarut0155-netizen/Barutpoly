@@ -176,3 +176,25 @@ body{background:radial-gradient(ellipse at 50% 8%,#3a2b20 0,#15151c 42%,#07080c 
 .tile.chance-tile{position:relative;justify-content:flex-end;align-items:stretch;padding:0;}
 .tile.chance-tile .tile-name{display:block;width:100%;padding:3px 1px;background:#080b10dc;color:#ffe7ad;font-weight:950;font-size:clamp(8px,1.1vw,13px);line-height:1.1;text-align:center;text-shadow:0 1px 3px #000;}
 @media(max-width:600px){.tile.chance-tile .tile-name{font-size:clamp(7px,2vw,10px);padding:2px 0;}}
+
+/* İnce Şans etiketi: sandık görseli daha fazla görünsün */
+.tile.chance-tile .tile-name{
+ flex:0 0 auto;
+ padding:1px 0;
+ min-height:0;
+ background:#080b10b8;
+ font-size:clamp(6px,.75vw,9px);
+ line-height:1;
+ letter-spacing:0;
+}
+@media(max-width:600px){
+ .tile.chance-tile .tile-name{font-size:clamp(5px,1.35vw,7px);padding:1px 0;}
+}
+/* Havalimanı harfleri sıkışmasın; tek satır ve dengeli aralık */
+.tile.transport-tile .tile-name{
+ letter-spacing:0;
+ font-size:clamp(4.8px,.92vw,8px);
+}
+@media(max-width:600px){
+ .tile.transport-tile .tile-name{letter-spacing:0;font-size:clamp(4.3px,1.12vw,5.8px);}
+}
