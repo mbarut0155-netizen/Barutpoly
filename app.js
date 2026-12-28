@@ -195,6 +195,8 @@ function showTransportCard(spaceIndex){
  const tile=document.querySelector('.tile[data-slot="'+pawnPositions[currentPlayer]+'"]');
  const photo=tile?tile.style.getPropertyValue("--transport-photo"):"";
  $("transportTitle").textContent=s[0];
+ const transportRents=[500,1000,1500,2000];
+ transportModal.querySelector(".transport-rent-grid").innerHTML=transportRents.map((rent,index)=>`<div><span>${index+1} istasyon</span><b>${rent.toLocaleString("tr-TR")} ₺</b></div>`).join("");
  const purchasePrice=Number(String(s[1]).replace(/\./g,""))||0;
  const mortgage=Math.round(purchasePrice*0.6);
  transportModal.querySelector(".deed-buy").innerHTML=purchasePrice.toLocaleString("tr-TR")+" ₺ <small>SATIN AL</small>";
