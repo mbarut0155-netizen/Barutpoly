@@ -36,9 +36,9 @@ function buildBoard(){
    } else if(s[0]==="TARLA"){
      tile.setAttribute("aria-label","Buğday tarlası");
      tile.innerHTML="";
-   } else if(s[0]==="Elektrik" || s[0]==="Su Deposu"){
-     tile.classList.add(s[0]==="Elektrik"?"power-plant-tile":"dam-tile");
-     tile.setAttribute("aria-label",s[0]==="Elektrik"?"Elektrik santrali":"Baraj");
+   } else if(s[0]==="Elektrik Santrali" || s[0]==="Su Deposu"){
+     tile.classList.add(s[0]==="Elektrik Santrali"?"power-plant-tile":"dam-tile");
+     tile.setAttribute("aria-label",s[0]==="Elektrik Santrali"?"Elektrik Santrali":"Su Deposu");
      tile.innerHTML="";
    } else if(s[0]==="Şans"){
      tile.classList.add("chance-tile");
@@ -93,7 +93,7 @@ function buildBoard(){
      tile.setAttribute("aria-label","Vergi Dairesi Başkanlığı - Vergi Öde - "+s[1]+" TL");
      tile.innerHTML='<span class="tile-name">Vergi Öde</span><span class="price">'+s[1]+' ₺</span>';
    } else {
-     const symbols={"BAŞLANGIÇ":"🏁","HAPİSHANE\nZİYARETÇİ":"🏛️","TARLA":"🌾","HAPSE GİR":"🚔","Vergi":"₺","Şans":"✦","Kamu Fonu":"🏛️","Liman":"⚓","Elektrik":"⚡","Su Deposu":"💧","Tren Garı":"🚆","Havalimanı":"✈️","Otobüs Terminali":"🚌"};
+     const symbols={"BAŞLANGIÇ":"🏁","HAPİSHANE\nZİYARETÇİ":"🏛️","TARLA":"🌾","HAPSE GİR":"🚔","Vergi":"₺","Şans":"✦","Kamu Fonu":"🏛️","Liman":"⚓","Elektrik Santrali":"⚡","Su Deposu":"💧","Tren Garı":"🚆","Havalimanı":"✈️","Otobüs Terminali":"🚌"};
      const symbol=symbols[s[0]]||"◆";
      tile.innerHTML=`<span class="tile-symbol">${symbol}</span><span class="tile-name">${s[0]}</span>${s[1]?`<span class="price">${s[1]} ₺</span>`:""}`;
    }
