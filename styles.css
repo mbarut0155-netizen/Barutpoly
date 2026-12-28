@@ -564,3 +564,24 @@ body{background:radial-gradient(ellipse at 50% 8%,#3a2b20 0,#15151c 42%,#07080c 
 .pawn-stack{position:absolute!important;z-index:12!important;top:2px!important;left:50%!important;transform:translateX(-50%)!important;display:grid!important;grid-template-columns:repeat(2,clamp(6px,1.05vw,10px))!important;grid-auto-rows:clamp(9px,1.55vw,14px)!important;gap:1px!important;justify-content:center!important;align-content:start!important;pointer-events:none!important;max-width:100%!important;}
 .board-pawn{position:relative!important;left:auto!important;bottom:auto!important;display:block!important;width:clamp(6px,1.05vw,10px)!important;height:clamp(9px,1.55vw,14px)!important;margin:0!important;flex:none!important;border:1px solid #fff!important;border-radius:50% 50% 35% 35%!important;box-shadow:0 1px 3px #000b!important;}
 @media(max-width:600px){.pawn-stack{grid-template-columns:repeat(2,7px)!important;grid-auto-rows:10px!important;gap:1px!important;top:1px!important}.board-pawn{width:7px!important;height:10px!important}}
+
+
+/* v54 - oyuncu piyonlarına parlak, hacimli ve belirgin görünüm */
+.pawn,.board-pawn{
+  position:relative;
+  border:1px solid rgba(255,255,255,.9)!important;
+  background-image:linear-gradient(115deg,rgba(255,255,255,.85) 0%,rgba(255,255,255,.18) 24%,transparent 43%,rgba(0,0,0,.28) 100%)!important;
+  box-shadow:inset 1px 1px 2px rgba(255,255,255,.75),inset -2px -2px 3px rgba(0,0,0,.35),0 2px 5px rgba(0,0,0,.75)!important;
+}
+.pawn{width:17px;height:25px;border-radius:48% 48% 35% 35%!important}
+.pawn::before,.board-pawn::before{
+  content:"";position:absolute;left:50%;top:-4px;transform:translateX(-50%);
+  width:42%;aspect-ratio:1;border-radius:50%;
+  background:inherit;border:1px solid rgba(255,255,255,.85);
+  box-shadow:inset 1px 1px 2px #ffffffaa,0 1px 2px #0009;
+}
+.board-pawn::before{top:-2px}
+.blue{background-color:#167bd5!important;background-image:linear-gradient(135deg,#bce8ff 0%,#268fe8 38%,#07509d 100%)!important}
+.red{background-color:#c92736!important;background-image:linear-gradient(135deg,#ffd0c8 0%,#e63e4d 38%,#861421 100%)!important}
+.green{background-color:#20934c!important;background-image:linear-gradient(135deg,#d1ffd9 0%,#38bd69 38%,#126032 100%)!important}
+.gold{background-color:#c58b16!important;background-image:linear-gradient(135deg,#fff0a8 0%,#efb832 38%,#8b5a08 100%)!important}
