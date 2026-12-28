@@ -108,12 +108,12 @@ const pawnNames=["Barut","Oyuncu 2","Oyuncu 3","Oyuncu 4"];
 const pawnBalances=[15000,15000,15000,15000];
 // Meslek kazanan oyuncunun piyonu, mesleğine ait simgeye dönüşür.
 const professionIcons={
- "Çiftçi":{icon:"🌾",className:"farmer"},
- "Lojistik":{icon:"🚚",className:"logistics"},
- "Sanayi":{icon:"🏭",className:"industry"},
- "Finans":{icon:"💼",className:"finance"},
- "Enerji":{icon:"⚡",className:"energy"},
- "İnşaat":{icon:"👷",className:"construction"}
+ "Gayrimenkul Kralı":{icon:"🏰",className:"realestate"},
+ "Lojistik Kralı":{icon:"🚚",className:"logistics"},
+ "Finans Baronu":{icon:"💰",className:"finance"},
+ "Enerji Baronu":{icon:"⚡",className:"energy"},
+ "Tarım Ağası":{icon:"🌾",className:"farmer"},
+ "Verilmiş Sadakası Olan":{icon:"🛟",className:"charity"}
 };
 const pawnProfessions=[null,null,null,null];
 let moving=false;
@@ -173,6 +173,7 @@ function updatePlayerPanels(){
 function setPlayerProfession(playerIndex,profession){
  if(!Number.isInteger(playerIndex)||playerIndex<0||playerIndex>=pawnNames.length)return false;
  if(profession!==null&&!Object.prototype.hasOwnProperty.call(professionIcons,profession))return false;
+ if(profession!==null&&pawnProfessions.some((held,index)=>index!==playerIndex&&held===profession))return false;
  pawnProfessions[playerIndex]=profession;
  renderPawns();
  updatePlayerPanels();
