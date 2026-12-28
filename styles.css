@@ -220,3 +220,18 @@ body{background:radial-gradient(ellipse at 50% 8%,#3a2b20 0,#15151c 42%,#07080c 
  .tile.tax-office-tile .tile-name{font-size:clamp(5px,1.45vw,7px);min-height:26%;padding:1px 0}
  .tile.tax-office-tile .price{font-size:clamp(5px,1.35vw,7px);padding:1px 0}
 }
+
+
+/* Kamu Fonu: açık banka kasaları ve altta küçük başlık */
+.tile.public-fund-tile{
+ position:relative;display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;padding:0;overflow:hidden;color:#fff;
+ background-image:linear-gradient(180deg,#0000 22%,#0002 55%,#000e 100%),var(--fund-photo);
+ background-size:cover;background-position:center;border:2px solid #d6b45f;
+ box-shadow:inset 0 0 12px #0009,0 4px 10px #000b;
+}
+.tile.public-fund-tile .tile-name{
+ display:flex;align-items:center;justify-content:center;flex:0 0 auto;width:100%;min-height:23%;padding:2px 1px;
+ background:#080b10dc;color:#ffe7ad;font-size:clamp(6px,1.05vw,11px);font-weight:950;line-height:1.05;text-align:center;
+ text-shadow:0 1px 3px #000;white-space:nowrap;
+}
+@media(max-width:600px){.tile.public-fund-tile .tile-name{font-size:clamp(5px,1.45vw,7px);min-height:25%;padding:1px 0}}
