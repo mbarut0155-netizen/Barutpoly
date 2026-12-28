@@ -21,7 +21,7 @@ function buildBoard(){
  tileOrder.forEach((spaceIndex,slot)=>{
    const s=spaces[spaceIndex];
    const tile=document.createElement("div");
-   tile.className="tile "+(s[2]||"")+(s[3]?" property":"")+(s[0]==="TARLA"?" wheat-field-tile":"")+(s[3]?" city-tile":"");
+   tile.className="tile "+(s[2]||"")+(s[3]?" property":"")+(s[0]==="TARLA"?" wheat-field-tile":"")+(s[3]?" city-tile":"")+((["Liman","Tren Garı","Havalimanı","Otobüs Terminali"].includes(s[0]))?" transport-tile":"");
    tile.dataset.slot=String(slot);
    tile.style.gridRow=String(positions[slot][0]);
    tile.style.gridColumn=String(positions[slot][1]);
@@ -32,6 +32,16 @@ function buildBoard(){
      tile.classList.add(s[0]==="Elektrik"?"power-plant-tile":"dam-tile");
      tile.setAttribute("aria-label",s[0]==="Elektrik"?"Elektrik santrali":"Baraj");
      tile.innerHTML="";
+   } else if(["Liman","Tren Garı","Havalimanı","Otobüs Terminali"].includes(s[0])){
+     const transportPhotos={
+       "Liman":"https://muglapostasicomtr.teimg.com/crop/1280x720/muglapostasi-com-tr/uploads/2024/08/agency/igf/dunyanin-ilk-100unde-4-turk-limani.webp",
+       "Tren Garı":"https://railgallery.ru/photo/01/88/99/188995.jpg",
+       "Havalimanı":"https://antalyatransfer.taxi/images/blog/antalya-airport-aerial-terminal.webp",
+       "Otobüs Terminali":"https://24saatgazetesicom.teimg.com/crop/1280x720/24saatgazetesi-com/uploads/2026/03/a-s-t-i-1.jpg"
+     };
+     tile.style.setProperty("--transport-photo",'url("'+transportPhotos[s[0]]+'")');
+     tile.setAttribute("aria-label",s[0]);
+     tile.innerHTML='<span class="tile-name">'+s[0]+'</span>';
    } else if(s[3]){
      tile.style.setProperty("--group-color",s[3]);
      const cityPhotos={
