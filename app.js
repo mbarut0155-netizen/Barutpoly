@@ -101,6 +101,33 @@ function buildBoard(){
  });
 }
 buildBoard();
+
+const pawnPositions=[0,0,0,0];
+const pawnColors=["blue","red","green","gold"];
+const pawnNames=["Barut","Oyuncu 2","Oyuncu 3","Oyuncu 4"];
+const pawnBalances=[15000,15000,15000,15000];
+let moving=false;
+function renderPawns(){
+ document.querySelectorAll(".board-pawn").forEach(p=>p.remove());
+ pawnPositions.forEach((position,playerIndex)=>{
+   const tile=board.querySelector('.tile[data-slot="'+position+'"]');
+   if(!tile)return;
+   const marker=document.createElement("span");
+   marker.className="board-pawn "+pawnColors[playerIndex];
+   marker.setAttribute("aria-label",pawnNames[playerIndex]);
+   marker.title=pawnNames[playerIndex];
+   marker.style.setProperty("--pawn-index",String(playerIndex));
+   tile.appendChild(marker);
+ });
+}
+function updatePlayerPanels(){
+ document.querySelectorAll(".player").forEach((panel,i)=>{
+   const money=panel.querySelector("small");
+   if(money)money.textContent=pawnBalances[i].toLocaleString("tr-TR")+" ₺";
+ });
+}
+renderPawns();
+updatePlayerPanels();
 $("createRoom").onclick=()=>showRoom(true);
 $("joinRoom").onclick=()=>showRoom(false);
 function showRoom(create){
@@ -110,10 +137,33 @@ function showRoom(create){
  $("roomHint").textContent="Bu ilk taslakta oda kodu görsel amaçlıdır. Gerçek internet bağlantısı ve oda eşleştirme sonraki aşamada kurulacak.";
 }
 $("backLobby").onclick=()=>{$("roomPanel").classList.add("hidden");};
-$("rollDice").onclick=()=>{
- const a=1+Math.floor(Math.random()*6), b=1+Math.floor(Math.random()*6);
- $("diceDisplay").innerHTML=`<span>${["⚀","⚁","⚂","⚃","⚄","⚅"][a-1]}</span><span>${["⚀","⚁","⚂","⚃","⚄","⚅"][b-1]}</span>`;
- $("rollResult").textContent=`${a+b} geldi! Bu zar animasyonu prototipidir.`;
+$("rollDice").onclick=async()=>{
+ if(moving)return;
+ moving=true;
+ const button=$("rollDice");button.disabled=true;
+ const faces=["⚀","⚁","⚂","⚃","⚄","⚅"];
+ const dice=$("diceDisplay"),result=$("rollResult");
+ for(let i=0;i<8;i++){
+   dice.innerHTML="<span>"+faces[Math.floor(Math.random()*6)]+"</span><span>"+faces[Math.floor(Math.random()*6)]+"</span>";
+   await new Promise(resolve=>setTimeout(resolve,75));
+ }
+ const a=1+Math.floor(Math.random()*6),b=1+Math.floor(Math.random()*6),steps=a+b;
+ dice.innerHTML="<span>"+faces[a-1]+"</span><span>"+faces[b-1]+"</span>";
+ result.textContent=a+" + "+b+" = "+steps+" adım";
+ let passedStart=false;
+ for(let step=0;step<steps;step++){
+   const next=(pawnPositions[0]+1)%tileOrder.length;
+   if(next===0)passedStart=true;
+   pawnPositions[0]=next;
+   renderPawns();
+   await new Promise(resolve=>setTimeout(resolve,230));
+ }
+ if(passedStart){
+   pawnBalances[0]+=2000;
+   updatePlayerPanels();
+   result.textContent+=" • Başlangıçtan geçtin: +2.000 ₺";
+ }
+ moving=false;button.disabled=false;
 };
 $("exitGame").onclick=()=>{$("game").classList.add("hidden");$("lobby").classList.remove("hidden");};
 if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));}
