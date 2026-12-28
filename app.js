@@ -140,6 +140,17 @@ function showDeedCard(spaceIndex){
  const tile=document.querySelector('.tile[data-slot="'+pawnPositions[currentPlayer]+'"]');
  const photo=tile?tile.style.getPropertyValue("--city-photo"):"";
  $("deedTitle").textContent=s[0];
+ const rentGrid=deedModal.querySelector(".deed-rent-grid");
+ const rents=s[0]==="Adana"?[20,40,150,300,800,1600,3500]:null;
+ if(rents){
+  rentGrid.innerHTML=[
+   ["Taban kira",rents[0]],["Renk grubu tamamlanınca",rents[1]],
+   ["1 ev ile",rents[2]],["2 ev ile",rents[3]],["3 ev ile",rents[4]],
+   ["4 ev ile",rents[5]],["Otel ile",rents[6]]
+  ].map((item,i)=>'<div'+(i===6?' class="deed-hotel"':'')+'><span>'+item[0]+'</span><b>'+item[1].toLocaleString("tr-TR")+' ₺</b></div>').join("");
+ }else{
+  rentGrid.innerHTML='<div><span>Taban kira</span><b>— ₺</b></div><div><span>Renk grubu tamamlanınca</span><b>— ₺</b></div><div><span>1 ev ile</span><b>— ₺</b></div><div><span>2 ev ile</span><b>— ₺</b></div><div><span>3 ev ile</span><b>— ₺</b></div><div><span>4 ev ile</span><b>— ₺</b></div><div class="deed-hotel"><span>Otel ile</span><b>— ₺</b></div>';
+ }
  const purchasePrice=Number(String(s[1]).replace(/\./g,""))||0;
  const mortgage=Math.round(purchasePrice*0.6);
  $("deedBuy").innerHTML=purchasePrice.toLocaleString("tr-TR")+" ₺ <small>SATIN AL</small>";
