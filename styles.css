@@ -105,3 +105,8 @@ body{background:radial-gradient(ellipse at 50% 8%,#3a2b20 0,#15151c 42%,#07080c 
 .tile{cursor:default}
 .board.arranging .tile{cursor:pointer;outline:1px dashed #f4d58a88;outline-offset:-3px;touch-action:manipulation}
 .board .tile.tile-selected{outline:3px solid #fff2a8;outline-offset:-4px;filter:brightness(1.3);transform:scale(.96);z-index:3}
+
+/* FIX: 40 visible perimeter spaces on an 11x11 board */
+.board{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));grid-template-rows:repeat(11,minmax(0,1fr));}
+.board-center{grid-column:2/11;grid-row:2/11;}
+.tile{grid-row:auto;grid-column:auto;min-height:0;}
