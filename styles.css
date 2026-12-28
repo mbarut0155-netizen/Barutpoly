@@ -84,3 +84,14 @@ body{background:radial-gradient(ellipse at 50% 8%,#3a2b20 0,#15151c 42%,#07080c 
 .board{grid-template-columns:repeat(22,minmax(0,1fr));grid-template-rows:repeat(22,minmax(0,1fr));}
 .board-center{grid-column:3/20;grid-row:3/20;}
 @media(max-width:600px){.board{grid-template-columns:repeat(22,minmax(0,1fr));grid-template-rows:repeat(22,minmax(0,1fr));}.board-center{grid-column:3/20;grid-row:3/20;}}
+
+
+/* Tarla spaces use a real wheat-field photograph instead of a text label */
+.tile.wheat-field-tile{
+ background-image:linear-gradient(180deg,#0000 55%,#0002),url("https://upload.wikimedia.org/wikipedia/commons/5/57/Field_of_wheat.jpg");
+ background-size:cover;
+ background-position:center;
+ border:2px solid #d6b35e;
+ box-shadow:inset 0 0 10px #0008,0 4px 10px #000b;
+}
+@media(max-width:600px){.tile.wheat-field-tile{background-position:center;background-size:cover}}
