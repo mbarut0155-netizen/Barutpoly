@@ -506,3 +506,33 @@ body{background:radial-gradient(ellipse at 50% 8%,#3a2b20 0,#15151c 42%,#07080c 
 .board-center{display:flex!important;align-items:center!important;justify-content:center!important;overflow:hidden!important;}
 .board-center .center-art{display:block!important;width:78%!important;height:78%!important;max-width:78%!important;max-height:78%!important;object-fit:contain!important;object-position:center center!important;margin:auto!important;}
 @media(max-width:600px){.board-center .center-art{width:74%!important;height:74%!important;max-width:74%!important;max-height:74%!important;}}
+
+
+/* v48 - merkez görseli alanı tamamen doldursun, mavi fon kalksın */
+.board-center{
+  padding:0!important;
+  margin:0!important;
+  overflow:hidden!important;
+  display:flex!important;
+  align-items:stretch!important;
+  justify-content:stretch!important;
+  background:transparent!important;
+  border:0!important;
+  border-radius:0!important;
+}
+.board-center .center-art{
+  display:block!important;
+  flex:1 1 100%!important;
+  width:100%!important;
+  height:100%!important;
+  min-width:100%!important;
+  min-height:100%!important;
+  max-width:none!important;
+  max-height:none!important;
+  margin:0!important;
+  padding:0!important;
+  object-fit:cover!important;
+  object-position:center!important;
+  border:0!important;
+  border-radius:0!important;
+}
