@@ -498,3 +498,17 @@ body{background:radial-gradient(ellipse at 50% 8%,#3a2b20 0,#15151c 42%,#07080c 
   max-width:78% !important;max-height:78% !important;
  }
 }
+
+
+/* v45 - merkez illüstrasyonu tüm karakterler ve yazı görünür olacak şekilde küçült */
+.board-center .center-art{
+ width:52% !important;height:52% !important;
+ max-width:52% !important;max-height:52% !important;
+ object-fit:contain !important;object-position:center !important;
+}
+@media(max-width:600px){
+ .board-center .center-art{
+  width:48% !important;height:48% !important;
+  max-width:48% !important;max-height:48% !important;
+ }
+}
