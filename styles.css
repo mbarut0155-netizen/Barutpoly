@@ -728,3 +728,7 @@ body{background:radial-gradient(ellipse at 50% 8%,#3a2b20 0,#15151c 42%,#07080c 
   text-align:center!important;
   font-size:clamp(6px,1.1vw,9px)!important;
 }
+
+/* v78 - kira tahsilat butonu */
+.deed-buy.rent-due{background:linear-gradient(135deg,#fff18a,#d7a91e)!important;border-color:#ffe16a!important;color:#3b2b00!important;box-shadow:0 0 0 2px #f5d34a44,0 5px 16px #0008!important}
+.deed-buy:disabled{opacity:.58;cursor:not-allowed}
