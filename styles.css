@@ -421,3 +421,40 @@ body{background:radial-gradient(ellipse at 50% 8%,#3a2b20 0,#15151c 42%,#07080c 
   .tile.jail-tile .jail-cell span{font-size:clamp(5px,1.2vw,6px) !important;letter-spacing:-.4px !important;}
   .tile.jail-tile .jail-visitor span{font-size:clamp(5px,1.25vw,6px) !important;letter-spacing:-.2px !important;}
 }
+
+
+/* v41 - Hapishane yazıları tamamen sığdırıldı; ziyaretçi tek ve ortalı */
+.tile.jail-tile .jail-cell{
+  width:88% !important;height:76% !important;
+  overflow:hidden !important;
+}
+.tile.jail-tile .jail-cell span{
+  display:flex !important;align-items:center !important;justify-content:center !important;
+  width:100% !important;height:100% !important;padding:0 1px !important;
+  font-size:3px !important;font-weight:900 !important;line-height:1 !important;
+  letter-spacing:-.25px !important;text-align:center !important;white-space:nowrap !important;
+  text-shadow:0 1px 2px #000 !important;
+}
+.tile.jail-tile .jail-visitor{
+  clip-path:polygon(0 0,12% 0,12% 76%,100% 76%,100% 100%,0 100%) !important;
+}
+.tile.jail-tile .jail-visitor span{
+  left:0 !important;right:0 !important;bottom:0 !important;height:24% !important;
+  display:flex !important;align-items:center !important;justify-content:center !important;
+  padding:0 !important;font-size:4px !important;font-weight:950 !important;
+  line-height:1 !important;letter-spacing:0 !important;text-align:center !important;
+  white-space:nowrap !important;text-shadow:none !important;
+  -webkit-text-stroke:0 !important;filter:none !important;
+}
+.tile.jail-tile .jail-visitor span::before,
+.tile.jail-tile .jail-visitor span::after{content:none !important;display:none !important;}
+@media(max-width:600px){
+ .tile.jail-tile .jail-cell span{font-size:3px !important;letter-spacing:-.3px !important;}
+ .tile.jail-tile .jail-visitor span{font-size:4px !important;letter-spacing:0 !important;}
+}
+
+/* Tren Garı fotoğrafı: TCDD'nin resmî sitesinden çalışan görsel */
+.tile.transport-tile{
+ background-image:linear-gradient(180deg,#0000 18%,#0003 50%,#000e 100%),var(--transport-photo) !important;
+ background-size:cover !important;background-position:center !important;
+}
