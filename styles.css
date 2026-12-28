@@ -131,3 +131,27 @@ body{background:radial-gradient(ellipse at 50% 8%,#3a2b20 0,#15151c 42%,#07080c 
 /* V19: clear, recognizable photographs */
 .tile.power-plant-tile{background-position:center 48%;background-size:cover;}
 .tile.dam-tile{background-position:center 52%;background-size:cover;}
+
+
+/* Şehir kartları: fotoğraf arka plan, okunaklı isim ve fiyat */
+.tile.city-tile{
+ position:relative;justify-content:flex-end;align-items:stretch;padding:0;color:#fff;
+ background-image:linear-gradient(180deg,#0002 0%,#0002 38%,#000d 100%),var(--city-photo);
+ background-size:cover;background-position:center;
+ border:1px solid color-mix(in srgb,var(--group-color) 85%,#fff);
+ text-shadow:0 1px 3px #000,0 0 5px #000;
+}
+.tile.city-tile .tile-name{
+ display:flex;align-items:center;justify-content:center;flex:1;min-height:0;width:100%;
+ padding:2px 1px;font-size:clamp(6px,1.45vw,11px);font-weight:950;line-height:1.04;
+ letter-spacing:-.25px;overflow-wrap:anywhere;word-break:normal;text-align:center;text-wrap:balance;
+}
+.tile.city-tile .price{
+ display:block;width:100%;flex:none;padding:2px 0;background:#090b10d9;color:#ffe7ad;
+ font-size:clamp(6px,1.1vw,9px);line-height:1.05;text-align:center;
+}
+@media(max-width:600px){
+ .tile.city-tile{padding:0}
+ .tile.city-tile .tile-name{font-size:clamp(6px,1.7vw,8px);letter-spacing:-.35px;padding:1px}
+ .tile.city-tile .price{font-size:6px;padding:1px 0}
+}
