@@ -458,3 +458,24 @@ body{background:radial-gradient(ellipse at 50% 8%,#3a2b20 0,#15151c 42%,#07080c 
  background-image:linear-gradient(180deg,#0000 18%,#0003 50%,#000e 100%),var(--transport-photo) !important;
  background-size:cover !important;background-position:center !important;
 }
+
+
+/* BARUTPOLY: six occupation mascots around the centered title */
+.topbar{position:relative;display:grid;grid-template-columns:42px minmax(0,1fr) 42px;align-items:center;gap:12px;padding:8px 0 16px}
+.brand-stage{min-width:0;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.brand-stage .brand{font-family:Georgia,serif;font-size:clamp(22px,4.4vw,38px);font-weight:1000;letter-spacing:clamp(2px,.7vw,6px);line-height:1.05;color:#ffe5a7;text-shadow:0 2px 0 #71471d,0 5px 12px #000b}
+.brand-stage .tagline{margin-top:4px;font-size:9px;letter-spacing:2px}
+.profession-figures{width:min(100%,520px);display:flex;align-items:flex-end;justify-content:space-evenly;gap:clamp(3px,1.6vw,16px);margin:0 auto 5px;padding:0 4px}
+.profession{display:grid;place-items:center;width:clamp(27px,5.2vw,48px);height:clamp(30px,5.8vw,52px);font-size:clamp(21px,4.4vw,39px);line-height:1;filter:drop-shadow(0 4px 3px #000c);transform:translateY(0);animation:professionFloat 3.5s ease-in-out infinite}
+.profession:nth-child(2){animation-delay:.2s}.profession:nth-child(3){animation-delay:.4s}.profession:nth-child(4){animation-delay:.6s}.profession:nth-child(5){animation-delay:.8s}.profession:nth-child(6){animation-delay:1s}
+@keyframes professionFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@media(max-width:600px){
+ .topbar{grid-template-columns:30px minmax(0,1fr) 34px;gap:6px;padding:5px 0 12px}
+ .brand-mark{width:30px;height:30px;font-size:20px;border-radius:9px}
+ .icon-btn{width:34px;height:34px}
+ .profession-figures{gap:2px;margin-bottom:3px}
+ .profession{width:clamp(25px,8vw,34px);height:clamp(27px,8vw,36px);font-size:clamp(20px,6vw,27px)}
+ .brand-stage .brand{font-size:clamp(20px,6vw,29px);letter-spacing:2px}
+ .brand-stage .tagline{font-size:7px;letter-spacing:1px}
+}
+@media(prefers-reduced-motion:reduce){.profession{animation:none}}
