@@ -643,3 +643,29 @@ body{background:radial-gradient(ellipse at 50% 8%,#3a2b20 0,#15151c 42%,#07080c 
 .profession-pawn.energy{background:linear-gradient(145deg,#fff7a8,#e4a928 55%,#8a4c10)!important}
 .profession-pawn.farmer{background:linear-gradient(145deg,#e9f6b0,#6d9c37 55%,#29451d)!important}
 .profession-pawn.charity{background:linear-gradient(145deg,#e5faff,#4c9da8 55%,#17464e)!important}
+
+
+/* v59 - Şehir tapusu kartı */
+.deed-overlay{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.82);backdrop-filter:blur(7px)}
+.deed-overlay.hidden{display:none!important}
+.deed-card{width:min(100%,410px);max-height:92dvh;overflow:auto;border:1px solid #d7ad58;border-radius:20px;background:linear-gradient(155deg,#29231b,#111116 62%);box-shadow:0 22px 70px #000d,inset 0 1px #fff2}
+.deed-photo{width:100%;aspect-ratio:16/8.5;background-position:center;background-size:cover;border-bottom:3px solid #c49a4e;position:relative}
+.deed-photo:after{content:"";position:absolute;inset:35% 0 0;background:linear-gradient(transparent,#09090df0)}
+.deed-content{padding:16px}
+.deed-kicker{font-size:9px;letter-spacing:2px;color:#d9b875;font-weight:900;text-align:center}
+.deed-content h2{font:800 27px Georgia,serif;text-align:center;color:#ffe4a6;margin:5px 0 16px}
+.deed-section-title{font-size:10px;letter-spacing:1.5px;color:#d7ad58;font-weight:900;margin:0 0 8px}
+.deed-rent-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.deed-rent-grid>div,.deed-costs>div{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 10px;border:1px solid #ffffff18;border-radius:8px;background:#ffffff08}
+.deed-rent-grid span,.deed-costs span{font-size:11px;color:#c9c2b6}
+.deed-rent-grid b,.deed-costs b{font-size:12px;color:#ffe1a0;white-space:nowrap}
+.deed-rent-grid .deed-hotel{grid-column:1/-1;border-color:#c49a4e66;background:#c49a4e12}
+.deed-costs{display:grid;gap:6px;margin-top:10px}
+.deed-actions{display:grid;grid-template-columns:1.2fr 1fr;gap:9px;margin-top:14px}
+.deed-buy,.deed-pass{min-height:48px;border-radius:10px;font-weight:950}
+.deed-buy{border:1px solid #c49a4e;background:linear-gradient(135deg,#f4d48e,#a8752c);color:#241707;font-size:15px}
+.deed-buy small{display:block;font-size:9px;letter-spacing:1px}
+.deed-buy:disabled{opacity:.8;cursor:not-allowed}
+.deed-pass{border:1px solid #ffffff45;background:#ffffff0b;color:#f4e5c6;font-size:12px;letter-spacing:1px}
+.deed-note{text-align:center;color:#89837a;font-size:10px;margin:11px 0 0}
+@media(max-width:380px){.deed-content{padding:12px}.deed-content h2{font-size:23px}.deed-rent-grid span,.deed-costs span{font-size:10px}.deed-rent-grid>div,.deed-costs>div{padding:8px}}
