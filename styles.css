@@ -49,3 +49,34 @@ body{background:radial-gradient(ellipse at 50% 8%,#3a2b20 0,#15151c 42%,#07080c 
 .dice-display{font-size:clamp(32px,6vw,60px);filter:drop-shadow(0 9px 7px #000b)}
 .players{gap:10px}.player{background:linear-gradient(145deg,#29252b,#11131a);border:1px solid #c9a45d40;box-shadow:0 5px 12px #0006,inset 0 1px #fff2}.player.active{border-color:#e8c26f;box-shadow:0 0 20px #d7ad5833,inset 0 1px #fff3}
 @media(max-width:600px){.board-wrap{padding:6px;border-radius:14px}.board{min-width:680px;padding:6px;gap:2px}.tile{padding:3px 2px;font-size:10px}.tile .band{height:7px}.tile-symbol{font-size:18px}.tile.corner .tile-name{font-size:11px}.board-center{border-radius:10px}}
+
+
+/* Compact full-screen board: larger readable tiles, smaller center */
+.board-wrap{overflow:visible;padding:5px}
+.board{width:100%;min-width:0;aspect-ratio:1/1;padding:4px;gap:2px}
+.board-center{grid-column:4/11;grid-row:4/11;border-radius:12px}
+.tile{padding:4px 2px;font-size:clamp(7px,1.05vw,13px);line-height:1.12}
+.tile .band{height:9px}
+.tile-name{font-size:1em;line-height:1.12;overflow-wrap:anywhere}
+.tile .price{font-size:.95em}
+.tile-symbol{font-size:clamp(12px,1.8vw,24px)}
+.tile.corner .tile-name{font-size:clamp(8px,1vw,13px);white-space:pre-line}
+@media(max-width:600px){
+ .app-shell{padding:8px 6px 18px}
+ .game-head{margin:12px 0 8px}
+ .players{gap:5px;margin-bottom:8px}
+ .player{padding:6px;gap:6px}
+ .board-wrap{padding:3px;border-radius:10px}
+ .board{width:100%;min-width:0;padding:2px;gap:1px}
+ .board-center{grid-column:4/11;grid-row:4/11;border-radius:8px}
+ .tile{padding:2px 1px;font-size:clamp(7px,2.15vw,10px);border-radius:2px}
+ .tile .band{height:4px}
+ .tile-symbol{font-size:clamp(10px,3vw,15px)}
+ .tile .price{font-size:.9em}
+ .tile.corner .tile-name{font-size:clamp(7px,2.2vw,10px)}
+ .center-crown{font-size:clamp(18px,5vw,30px)}
+ .center-logo{font-size:clamp(17px,5vw,30px);letter-spacing:1px}
+ .center-sub{font-size:clamp(6px,1.7vw,9px);letter-spacing:1px}
+ .dice-display{font-size:clamp(17px,5vw,30px);gap:5px;margin:5px 0}
+ .roll-result{font-size:8px}
+}
