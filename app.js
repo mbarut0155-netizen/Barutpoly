@@ -141,7 +141,7 @@ function showDeedCard(spaceIndex){
  const photo=tile?tile.style.getPropertyValue("--city-photo"):"";
  $("deedTitle").textContent=s[0];
  const rentGrid=deedModal.querySelector(".deed-rent-grid");
- const rents=(s[0]==="Adana"||s[0]==="Şanlıurfa")?[20,40,150,300,800,1600,3500]:(["Bingöl","Kars","Bitlis"].includes(s[0])?[50,100,300,600,1400,2800,5000]:(["Sinop","Yozgat","Amasya"].includes(s[0])?[100,200,500,1000,2300,4600,6500]:null));
+ const rents=(s[0]==="Adana"||s[0]==="Şanlıurfa")?[20,40,150,300,800,1600,3500]:(["Bingöl","Kars","Bitlis"].includes(s[0])?[50,100,300,600,1400,2800,5000]:(["Sinop","Yozgat","Amasya"].includes(s[0])?[100,200,500,1000,2300,4600,6500]:(["Çorum","Uşak","Kütahya"].includes(s[0])?[150,300,700,1400,2700,5400,7300]:null)));
  if(rents){
   rentGrid.innerHTML=[
    ["Taban kira",rents[0]],["Renk grubu tamamlanınca",rents[1]],
@@ -151,7 +151,7 @@ function showDeedCard(spaceIndex){
  }else{
   rentGrid.innerHTML='<div><span>Taban kira</span><b>— ₺</b></div><div><span>Renk grubu tamamlanınca</span><b>— ₺</b></div><div><span>1 ev ile</span><b>— ₺</b></div><div><span>2 ev ile</span><b>— ₺</b></div><div><span>3 ev ile</span><b>— ₺</b></div><div><span>4 ev ile</span><b>— ₺</b></div><div class="deed-hotel"><span>Otel ile</span><b>— ₺</b></div>';
  }
- const houseCost=["Adana","Şanlıurfa","Bingöl","Kars","Bitlis"].includes(s[0])?500:(["Sinop","Yozgat","Amasya"].includes(s[0])?1000:null);
+ const houseCost=["Adana","Şanlıurfa","Bingöl","Kars","Bitlis"].includes(s[0])?500:(["Sinop","Yozgat","Amasya"].includes(s[0])?1000:(["Çorum","Uşak","Kütahya"].includes(s[0])?1000:null));
  deedModal.querySelector(".deed-costs div:first-child b").textContent=houseCost===null?"— ₺":houseCost.toLocaleString("tr-TR")+" ₺";
  const purchasePrice=Number(String(s[1]).replace(/\./g,""))||0;
  const mortgage=Math.round(purchasePrice*0.6);
