@@ -37,9 +37,9 @@ function buildBoard(){
      const cityPhotos={
        "Bayburt":"https://commons.wikimedia.org/wiki/Special:FilePath/Bayburt%2C_69000_Bayburt_Merkez-Bayburt%2C_Turkey_-_panoramio.jpg",
        "Ardahan":"https://restorasyonhabercom.teimg.com/restorasyonhaber-com/uploads/2025/06/agency/iha/ardahan-kalesi-turizme-kazandiriliyor.jpg",
-       "Bingöl":"https://i.pinimg.com/736x/76/85/fc/7685fcbc627883fcf6d573d4654db08c.jpg",
+       "Bingöl":"https://bingolkenthabercom.teimg.com/bingolkenthaber-com/uploads/2025/12/bingol-kent-meydani-acildi-5.jpg",
        "Kars":"https://commons.wikimedia.org/wiki/Special:FilePath/Kars_Panorama.JPG",
-       "Bitlis":"https://i.pinimg.com/736x/76/85/fc/7685fcbc627883fcf6d573d4654db08c.jpg",
+       "Bitlis":"https://cdn.gezelim.com/2022/12/bitlis-1-1.jpg",
        "Sinop":"https://i.gazeteoksijen.com/storage/files/images/2023/04/20/ysk-sinop-milletvekili-kesin-aday-listesi-XTCc.jpg",
        "Yozgat":"https://sehirgazetesicomtr.teimg.com/crop/1280x720/sehirgazetesi-com-tr/uploads/2023/10/usakta-en-cok-nereli-var-sehirgazetesi-30102023-1-manset.png",
        "Amasya":"https://commons.wikimedia.org/wiki/Special:FilePath/Amasya_city_view.jpg",
