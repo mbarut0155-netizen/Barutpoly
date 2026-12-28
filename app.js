@@ -21,7 +21,7 @@ function buildBoard(){
  tileOrder.forEach((spaceIndex,slot)=>{
    const s=spaces[spaceIndex];
    const tile=document.createElement("div");
-   tile.className="tile "+(s[2]||"")+(s[3]?" property":"")+(s[0]==="TARLA"?" wheat-field-tile":"");
+   tile.className="tile "+(s[2]||"")+(s[3]?" property":"")+(s[0]==="TARLA"?" wheat-field-tile":"")+(s[3]?" city-tile":"");
    tile.dataset.slot=String(slot);
    tile.style.gridRow=String(positions[slot][0]);
    tile.style.gridColumn=String(positions[slot][1]);
@@ -34,7 +34,32 @@ function buildBoard(){
      tile.innerHTML="";
    } else if(s[3]){
      tile.style.setProperty("--group-color",s[3]);
-     tile.innerHTML=`<div class="band"></div><span class="tile-name">${s[0]}</span><span class="price">${s[1]} ₺</span>`;
+     const cityPhotos={
+       "Bayburt":"https://commons.wikimedia.org/wiki/Special:FilePath/Bayburt%2C_69000_Bayburt_Merkez-Bayburt%2C_Turkey_-_panoramio.jpg",
+       "Ardahan":"https://i.pinimg.com/736x/76/85/fc/7685fcbc627883fcf6d573d4654db08c.jpg",
+       "Bingöl":"https://i.pinimg.com/736x/76/85/fc/7685fcbc627883fcf6d573d4654db08c.jpg",
+       "Kars":"https://i.pinimg.com/736x/76/85/fc/7685fcbc627883fcf6d573d4654db08c.jpg",
+       "Bitlis":"https://i.pinimg.com/736x/76/85/fc/7685fcbc627883fcf6d573d4654db08c.jpg",
+       "Sinop":"https://i.gazeteoksijen.com/storage/files/images/2023/04/20/ysk-sinop-milletvekili-kesin-aday-listesi-XTCc.jpg",
+       "Yozgat":"https://sehirgazetesicomtr.teimg.com/crop/1280x720/sehirgazetesi-com-tr/uploads/2023/10/usakta-en-cok-nereli-var-sehirgazetesi-30102023-1-manset.png",
+       "Amasya":"https://commons.wikimedia.org/wiki/Special:FilePath/Amasya_city_view.jpg",
+       "Uşak":"https://sehirgazetesicomtr.teimg.com/crop/1280x720/sehirgazetesi-com-tr/uploads/2023/10/usakta-en-cok-nereli-var-sehirgazetesi-30102023-1-manset.png",
+       "Kütahya":"https://sehirgazetesicomtr.teimg.com/crop/1280x720/sehirgazetesi-com-tr/uploads/2023/10/usakta-en-cok-nereli-var-sehirgazetesi-30102023-1-manset.png",
+       "Çorum":"https://www.konyayadayatirim.gov.tr/assets/upload/slider/slider99.jpg",
+       "Konya":"https://idsb.tmgrup.com.tr/ly/uploads/images/2026/01/16/thumbs/1200x675/422077.jpg",
+       "Kayseri":"https://assets.fis-ski.com/f/252177/fe9eedfca6/82431.jpg",
+       "Gaziantep":"https://gaziantepdoguscom.teimg.com/gaziantep-dogus-com/uploads/2026/03/gaziantep-tarihh.png",
+       "Samsun":"https://static.faroutturkey.com/admin/destinations/1278/Gallery/samsun%20%283%29.webp",
+       "Trabzon":"https://q-xx.bstatic.com/xdata/images/hotel/max1024x768/204841294.jpg?k=c7ae9939d49abc6faa703be0c56836ac66b9fbc4cacad5b558c22863ff2ef959&o=",
+       "Diyarbakır":"https://bismilhabercomtr.teimg.com/bismilhaber-com-tr/uploads/2023/08/diyarbakir-efsaneleri.webp",
+       "Bursa":"https://commons.wikimedia.org/wiki/Special:FilePath/Panoramic_view_of_Bursa_city_from_Uludag_04.jpg",
+       "Antalya":"https://turk.estate/en/uploads/images/2022-04/1200-aerial-view-antalya-downtown.jpg",
+       "İzmir":"https://cdn.gazeteilksayfa.com/other/2023/06/29/ankara.jpg",
+       "Ankara":"https://cdn.gazeteilksayfa.com/other/2023/06/29/ankara.jpg",
+       "İstanbul":"https://turk.estate/en/uploads/images/2022-04/1200-aerial-view-antalya-downtown.jpg"
+     };
+     tile.style.setProperty("--city-photo",'url("'+(cityPhotos[s[0]]||"")+'")');
+     tile.innerHTML='<span class="tile-name">'+s[0]+'</span><span class="price">'+s[1]+' ₺</span>';
    } else {
      const symbols={"BAŞLANGIÇ":"🏁","HAPİSHANE\nZİYARETÇİ":"🏛️","TARLA":"🌾","HAPSE GİR":"🚔","Vergi":"₺","Şans":"✦","Kamu Fonu":"🏛️","Liman":"⚓","Elektrik":"⚡","Su Deposu":"💧","Tren Garı":"🚆","Havalimanı":"✈️","Otobüs Terminali":"🚌"};
      const symbol=symbols[s[0]]||"◆";
