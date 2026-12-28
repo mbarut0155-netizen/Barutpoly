@@ -164,7 +164,25 @@ $("rollDice").onclick=async()=>{
    dice.innerHTML="<span>"+faces[Math.floor(Math.random()*6)]+"</span><span>"+faces[Math.floor(Math.random()*6)]+"</span>";
    await new Promise(resolve=>setTimeout(resolve,75));
  }
- const a=1+Math.floor(Math.random()*6),b=1+Math.floor(Math.random()*6),steps=a+b;
+ // Ağırlıklı zar dağılımı: çift %10, toplam 2–7 %50, toplam 8–12 %40.
+ // 7 iki aralıkta geçtiği için alt aralığa dahil edildi; yüksek aralık 8–12.
+ let a,b;
+ const chance=Math.random();
+ if(chance<0.10){
+   const doubles=[1,2,3,4,5,6];
+   a=b=doubles[Math.floor(Math.random()*doubles.length)];
+ }else{
+   const low=chance<0.60;
+   const sums=[];
+   for(let total=low?2:8;total<=(low?7:12);total++){
+     for(let first=1;first<=6;first++){
+       const second=total-first;
+       if(second>=1&&second<=6&&first!==second)sums.push([first,second]);
+     }
+   }
+   [a,b]=sums[Math.floor(Math.random()*sums.length)];
+ }
+ const steps=a+b;
  const rollingPlayer=currentPlayer;
  dice.innerHTML="<span>"+faces[a-1]+"</span><span>"+faces[b-1]+"</span>";
  result.textContent=a+" + "+b+" = "+steps+" adım";
