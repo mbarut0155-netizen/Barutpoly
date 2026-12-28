@@ -45,7 +45,7 @@ function buildBoard(){
        "Amasya":"https://blog.obilet.com/wp-content/uploads/2019/05/Amasya-25.jpg",
        "Uşak":"https://img.habererk.com/haber/2023/12/usak-hangi-bolgede-pahali-bir-sehir-mi-deniz-var-mi-iklimi-nasil-181752.jpg",
        "Kütahya":"https://univerlist.com/media/images/blog/anadolu-nun-ozeti-kutahya-1.jpg",
-       "Çorum":"https://www.konyayadayatirim.gov.tr/assets/upload/slider/slider99.jpg",
+       "Çorum":"https://yaylahabercomtr.teimg.com/yaylahaber-com-tr/uploads/2025/06/corumfoto-5.jpg",
        "Konya":"https://idsb.tmgrup.com.tr/ly/uploads/images/2026/01/16/thumbs/1200x675/422077.jpg",
        "Kayseri":"https://assets.fis-ski.com/f/252177/fe9eedfca6/82431.jpg",
        "Gaziantep":"https://gaziantepdoguscom.teimg.com/gaziantep-dogus-com/uploads/2026/03/gaziantep-tarihh.png",
@@ -53,7 +53,7 @@ function buildBoard(){
        "Trabzon":"https://q-xx.bstatic.com/xdata/images/hotel/max1024x768/204841294.jpg?k=c7ae9939d49abc6faa703be0c56836ac66b9fbc4cacad5b558c22863ff2ef959&o=",
        "Diyarbakır":"https://bismilhabercomtr.teimg.com/bismilhaber-com-tr/uploads/2023/08/diyarbakir-efsaneleri.webp",
        "Bursa":"https://commons.wikimedia.org/wiki/Special:FilePath/Panoramic_view_of_Bursa_city_from_Uludag_04.jpg",
-       "Antalya":"https://turk.estate/en/uploads/images/2022-04/1200-aerial-view-antalya-downtown.jpg",
+       "Antalya":"https://antalyahakkindacom.teimg.com/crop/1280x720/antalyahakkinda-com/sites/2025/12/06/luks-semtler-antalya.jpg",
        "İzmir":"https://cdn.gazeteilksayfa.com/other/2023/06/29/ankara.jpg",
        "Ankara":"https://cdn.gazeteilksayfa.com/other/2023/06/29/ankara.jpg",
        "İstanbul":"https://turk.estate/en/uploads/images/2022-04/1200-aerial-view-antalya-downtown.jpg"
