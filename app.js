@@ -186,6 +186,39 @@ function showTransportCard(spaceIndex){
   pass.addEventListener("click",close);
  });
 }
+const energyModal=document.createElement("div");
+energyModal.id="energyModal";
+energyModal.className="deed-overlay hidden";
+energyModal.innerHTML=`
+ <section class="deed-card energy-card" role="dialog" aria-modal="true" aria-labelledby="energyTitle">
+  <div class="deed-photo" id="energyPhoto"></div>
+  <div class="deed-content">
+   <div class="deed-kicker">BARUTPOLY • ENERJİ ŞİRKETİ</div>
+   <h2 id="energyTitle"></h2>
+   <div class="deed-section-title">KİRA KURALI</div>
+   <div class="energy-description">
+    <p>Enerji kartlarından <strong>birine</strong> sahipsen kira, atılan zarın <strong>40 katıdır.</strong></p>
+    <p>Enerji kartlarının <strong>ikisine de</strong> sahipsen kira, atılan zarın <strong>100 katıdır.</strong></p>
+   </div>
+   <div class="deed-costs"><div><span>İpotek bedeli</span><b>— ₺</b></div></div>
+   <div class="deed-actions"><button class="deed-pass" id="energyClose">KAPAT</button></div>
+   <p class="deed-note">İpotek bedeli daha sonra belirlenecek.</p>
+  </div>
+ </section>`;
+document.body.appendChild(energyModal);
+function showEnergyCard(spaceIndex){
+ const s=spaces[spaceIndex];
+ const tile=document.querySelector('.tile[data-slot="'+pawnPositions[currentPlayer]+'"]');
+ const photo=tile?getComputedStyle(tile).backgroundImage:"";
+ $("energyTitle").textContent=s[0];
+ $("energyPhoto").style.backgroundImage=photo||"linear-gradient(135deg,#596b73,#171b22)";
+ energyModal.classList.remove("hidden");
+ return new Promise(resolve=>{
+  const closeButton=$("energyClose");
+  const close=()=>{energyModal.classList.add("hidden");closeButton.removeEventListener("click",close);resolve();};
+  closeButton.addEventListener("click",close);
+ });
+}
 
 
 const pawnPositions=[0,0,0,0];
@@ -330,6 +363,9 @@ $("rollDice").onclick=async()=>{
  }else if(landedSpace && ["Liman","Tren Garı","Havalimanı","Otobüs Terminali"].includes(landedSpace[0])){
    result.textContent+=" • "+landedSpace[0]+" ulaşım kartı";
    await showTransportCard(landedSpaceIndex);
+ }else if(landedSpace && ["Elektrik Santrali","Su Deposu"].includes(landedSpace[0])){
+   result.textContent+=" • "+landedSpace[0]+" enerji kartı";
+   await showEnergyCard(landedSpaceIndex);
  }
  if(a===b){
    result.textContent+=" • ÇİFT ZAR! "+pawnNames[rollingPlayer]+" tekrar oynayacak.";
