@@ -611,3 +611,26 @@ body{background:radial-gradient(ellipse at 50% 8%,#3a2b20 0,#15151c 42%,#07080c 
  .tile.power-plant-tile .tile-name,.tile.dam-tile .tile-name{font-size:clamp(6px,1.5vw,8px);padding:1px}
  .tile.power-plant-tile .price,.tile.dam-tile .price{font-size:6px;padding:1px 0}
 }
+
+
+/* v57 - meslek kazanan oyuncunun piyonu mesleğine uygun hacimli simgeye dönüşür */
+.profession-pawn{
+ display:grid!important;place-items:center!important;
+ width:clamp(15px,2.5vw,23px)!important;height:clamp(17px,2.8vw,25px)!important;
+ border-radius:7px!important;font-size:clamp(10px,1.7vw,16px)!important;
+ line-height:1!important;text-shadow:0 1px 2px #0009;
+ background:linear-gradient(145deg,#fff8d8,#b78a42 48%,#4b321b)!important;
+ border:1px solid #ffe5a1!important;
+ box-shadow:inset 1px 1px 3px #fff9,inset -2px -3px 4px #0007,0 3px 7px #000b!important;
+}
+.board-pawn.profession-pawn{
+ width:clamp(10px,1.6vw,16px)!important;height:clamp(11px,1.8vw,18px)!important;
+ font-size:clamp(7px,1.15vw,11px)!important;border-radius:4px!important;
+}
+.profession-pawn.farmer{background:linear-gradient(145deg,#e9f6b0,#6d9c37 55%,#29451d)!important}
+.profession-pawn.logistics{background:linear-gradient(145deg,#d7edff,#398bc8 55%,#153b68)!important}
+.profession-pawn.industry{background:linear-gradient(145deg,#e4e4e4,#777d87 55%,#30343b)!important}
+.profession-pawn.finance{background:linear-gradient(145deg,#fff0bd,#d3a43c 55%,#684515)!important}
+.profession-pawn.energy{background:linear-gradient(145deg,#fff7a8,#e4a928 55%,#8a4c10)!important}
+.profession-pawn.construction{background:linear-gradient(145deg,#ffe0a6,#bd7134 55%,#633519)!important}
+.player-profession{display:block;margin-top:2px;color:#e9cc8b;font-size:9px;font-style:normal;font-weight:800;line-height:1.1}
