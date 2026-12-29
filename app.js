@@ -560,6 +560,7 @@ function showRoom(create){
 $("backLobby").onclick=()=>{$("roomPanel").classList.add("hidden");};
 $("rollDice").onclick=async()=>{
  if(moving||gameFinished||currentPlayer<0||!playerAlive[currentPlayer])return;
+ await checkRealEstateKingOffer(currentPlayer);
  moving=true;
  const button=$("rollDice");button.disabled=true;
  const faces=["⚀","⚁","⚂","⚃","⚄","⚅"];
