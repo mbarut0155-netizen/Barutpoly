@@ -296,6 +296,7 @@ function bankruptCurrentPlayer(){
  const eliminated=currentPlayer;
  if(!confirm(pawnNames[eliminated]+" iflas edecek. Tüm tapuları ve mal varlığı bankaya dönecek. Bu işlem geri alınamaz. Onaylıyor musun?"))return;
  Object.keys(propertyOwnership).forEach(key=>{if(propertyOwnership[key]&&propertyOwnership[key].owner===eliminated)delete propertyOwnership[key];});
+ refreshBoardDevelopment();
  pawnBalances[eliminated]=0;
  pawnProfessions[eliminated]=null;
  playerAlive[eliminated]=false;
