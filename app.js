@@ -354,7 +354,7 @@ function forcedBankruptcyNotice(playerIndex){
 }
 function forcedAssetValue(i,own){
  const s=spaces[i];
- const base=transportNames.includes(s[0])||["Elektrik Santrali","Su Deposu"].includes(s[0])?(Number(String(s[1]).replace(/\\./g,""))||0):deedCurrentPrice(i,own);
+ const base=transportNames.includes(s[0])||["Elektrik Santrali","Su Deposu"].includes(s[0])?(Number(String(s[1]).replace(/\./g,""))||0):deedCurrentPrice(i,own);
  const mortgage=own.mortgaged?0:Math.round(base*.6);
  const houseCost=houseBuildCost(s[0]);
  const houses=(s[3]&&houseCost!==null)?Math.max(0,own.houses||0)*Math.floor(houseCost/2):0;
