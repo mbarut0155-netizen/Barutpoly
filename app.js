@@ -261,8 +261,8 @@ function refreshBoardDevelopment(){
  });
 }
 function getPropertyOwner(i){return propertyOwnership[i]||null;}
-function deedCurrentPrice(i,owner){const base=Number(String(spaces[i][1]).replaceAll('.',''))||0;const earned=Math.max(0,Math.floor((owner?.totalRentEarned||0)/5000));const value=base+earned*200-(owner?.valuePenalty||0);if(owner&&owner.houses>=5&&base>0&&value>=base*2)owner.houses=6;return value;}
-function countDeedLap(i,playerIndex){const own=propertyOwnership[i];if(!own||own.owner!==playerIndex)return;own.lapProgress=(own.lapProgress||0)+1;if(own.lapProgress<2)return;own.lapProgress=0;const required=Math.round(deedCurrentPrice(i,own)*0.1);if((own.rentSinceReview||0)<required)own.valuePenalty=(own.valuePenalty||0)+500;own.rentSinceReview=0;if(deedCurrentPrice(i,own)<0){delete propertyOwnership[i];}}
+function deedCurrentPrice(i,owner){const base=Number(String(spaces[i][1]).replaceAll('.',''))||0;const earned=Math.max(0,Math.floor((owner?.totalRentEarned||0)/5000));const value=base+earned*200-(owner?.valuePenalty||0);if(owner&&owner.houses>=5&&owner.houses<6&&base>0&&value>=base*2){owner.houses=6;if(typeof refreshBoardDevelopment==="function")refreshBoardDevelopment();}return value;}
+function countDeedLap(i,playerIndex){const own=propertyOwnership[i];if(!own||own.owner!==playerIndex)return;own.lapProgress=(own.lapProgress||0)+1;if(own.lapProgress<2)return;own.lapProgress=0;const required=Math.round(deedCurrentPrice(i,own)*0.1);if((own.rentSinceReview||0)<required)own.valuePenalty=(own.valuePenalty||0)+500;own.rentSinceReview=0;if(deedCurrentPrice(i,own)<0){delete propertyOwnership[i];refreshBoardDevelopment();}}
 
 function countOwned(owner,predicate){return Object.keys(propertyOwnership).filter(k=>propertyOwnership[k]&&propertyOwnership[k].owner===owner&&!propertyOwnership[k].mortgaged&&predicate(Number(k),spaces[Number(k)])).length;}
 function cityRentFor(i,owner){const s=spaces[i];const rents=(s[0]==='Adana'||s[0]==='Şanlıurfa')?[20,40,150,300,800,1600,3500,7000]:(['Bingöl','Kars','Bitlis'].includes(s[0])?[50,100,300,600,1400,2800,5000,10000]:(['Sinop','Yozgat','Amasya'].includes(s[0])?[100,200,500,1000,2300,4600,6500,13000]:(['Çorum','Uşak','Kütahya'].includes(s[0])?[150,300,700,1400,2700,5400,7300,14600]:(['Gaziantep','Konya','Kayseri'].includes(s[0])?[200,400,1000,2000,3400,6000,8900,17800]:(['Samsun','Trabzon','Diyarbakır'].includes(s[0])?[250,500,1300,2600,3800,6500,9800,19600]:(['Bursa','Antalya','İzmir','Ankara','İstanbul'].includes(s[0])?[500,1000,2500,5000,7000,9000,16000,32000]:[0,0,0,0,0,0,0,0]))))));const own=propertyOwnership[i];if(own&&own.houses>0)return rents[Math.min(own.houses+1,7)];const group=spaces.map((x,n)=>({x,n})).filter(x=>x.x[3]===s[3]&&x.x[3]);const complete=group.length>0&&group.every(x=>propertyOwnership[x.n]&&propertyOwnership[x.n].owner===owner&&!propertyOwnership[x.n].mortgaged);return rents[complete?1:0];}
@@ -443,12 +443,8 @@ function renderSelectedAsset(){
  $("sellAssetHouse").addEventListener("click",()=>{
   if(!canSellHouse(i,assetsPlayerIndex))return;
   const refund=Math.floor(houseCost/2);
-  if(houses>=5){
-   cityColorGroup(i).forEach(x=>{
-    const deed=propertyOwnership[x.n];
-    if(deed&&deed.owner===assetsPlayerIndex)deed.houses=4;
-   });
-  }else{own.houses=Math.max(0,(own.houses||0)-1);}
+  if(houses>=5){own.houses=4;}
+  else{own.houses=Math.max(0,(own.houses||0)-1);}
   pawnBalances[assetsPlayerIndex]+=refund;
   updatePlayerPanels();$("playerAssetsBalance").textContent=pawnBalances[assetsPlayerIndex].toLocaleString("tr-TR")+" ₺";
   refreshBoardDevelopment();renderSelectedAsset();
