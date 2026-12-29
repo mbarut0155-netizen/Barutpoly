@@ -612,6 +612,11 @@ let currentPlayer=0;
 
 /* Şans kartları: her kart destede bir kez çıkar, deste bitince yeniden karıştırılır. */
 const chanceCards=[
+ {id:1,title:"Güzellik yarışmasında 1. oldun!",amount:100},
+ {id:2,title:"Bugün doğum günün! Her oyuncudan 200₺ al.",birthday:true},
+ {id:3,title:"Bir çekilişten küçük ikramiye kazandın.",amount:500},
+ {id:4,title:"Eski bir yatırımın değer kazandı.",amount:1500},
+ {id:5,title:"İş yerinde başarı primi aldın.",amount:1000},
  {id:6,title:"Unuttuğun bir banka hesabında para buldun.",amount:300},
  {id:7,title:"Bir yarışmada ikinci oldun.",amount:700},
  {id:8,title:"Ektiğin ürünlerden beklenenden fazla verim aldın.",amount:1200},
@@ -620,8 +625,7 @@ const chanceCards=[
  {id:11,title:"Devletin verdiği başarı ödülünü kazandın.",amount:1800},
  {id:12,title:"Eski bir alacağını tahsil ettin.",amount:900},
  {id:13,title:"Bir bilgi yarışmasında dereceye girdin.",amount:1400},
- {id:14,title:"Kiraya verdiğin mülk için peşin ödeme aldın.",amount:1600},
- {id:15,title:"Doğum günün kutlu olsun!",birthday:true}
+ {id:14,title:"Kiraya verdiğin mülk için peşin ödeme aldın.",amount:1600}
 ];
 let chanceDeck=[];
 function drawChanceCard(){
