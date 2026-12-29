@@ -372,11 +372,13 @@ function houseBuildStatus(i,playerIndex){
  if(!own||own.owner!==playerIndex||own.mortgaged||!s[3]||cost===null)return {ok:false,reason:"Bu tapuya ev dikilemez.",cost};
  const group=cityColorGroup(i);
  if(!group.length||!group.every(x=>propertyOwnership[x.n]&&propertyOwnership[x.n].owner===playerIndex&&!propertyOwnership[x.n].mortgaged))return {ok:false,reason:"Önce aynı renk grubundaki tüm şehirleri almalısın.",cost};
- const levels=group.map(x=>propertyOwnership[x.n].houses||0);
- if((own.houses||0)>=4)return {ok:false,reason:"Bu tapuda 4 ev sınırına ulaşıldı.",cost};
- if((own.houses||0)>Math.min(...levels))return {ok:false,reason:"Evleri renk grubuna dengeli dağıtmalısın.",cost};
+ const levels=group.map(x=>propertyOwnership[x.n].houses||0),level=own.houses||0;
+ if(level>=5)return {ok:false,reason:level===5?"Bu setin oteli var; daha fazla ev dikilemez.":"Bu tapu gökdelene yükseltilmiş.",cost};
+ if(Math.max(...levels)-Math.min(...levels)>1||level>Math.min(...levels))return {ok:false,reason:"Evleri tüm set üzerinde eşit dağıtmalısın.",cost};
+ const hotelReady=levels.every(n=>n===4);
+ if(level===4&&!hotelReady)return {ok:false,reason:"Önce setteki diğer tüm tapuları 4 eve tamamlamalısın.",cost};
  if(pawnBalances[playerIndex]<cost)return {ok:false,reason:"Ev dikmek için bakiyen yetersiz.",cost};
- return {ok:true,reason:"Ev dikmeye hazırsın.",cost};
+ return {ok:true,reason:hotelReady?"Setin tüm tapuları 4 evde. Bu işlem bütün seti otele dönüştürecek.":"Evleri dengeli şekilde dikmeye hazırsın.",cost,hotelReady,group};
 }
 function openPlayerAssets(playerIndex){
  assetsPlayerIndex=playerIndex;selectedAssetIndex=null;
@@ -421,7 +423,8 @@ function renderSelectedAsset(){
   const status=houseBuildStatus(i,assetsPlayerIndex);
   if(!status.ok||assetsPlayerIndex!==currentPlayer||!playerAlive[assetsPlayerIndex])return;
   pawnBalances[assetsPlayerIndex]-=status.cost;
-  own.houses=(own.houses||0)+1;
+  if(status.hotelReady){status.group.forEach(x=>{propertyOwnership[x.n].houses=5;});}
+  else{own.houses=(own.houses||0)+1;}
   updatePlayerPanels();$("playerAssetsBalance").textContent=pawnBalances[assetsPlayerIndex].toLocaleString("tr-TR")+" ₺";renderSelectedAsset();
  });
 }
