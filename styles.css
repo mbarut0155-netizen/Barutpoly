@@ -847,3 +847,25 @@ body{background:radial-gradient(ellipse at 50% 8%,#3a2b20 0,#15151c 42%,#07080c 
 .installment-approval-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
 .installment-approval-actions button{min-height:48px;border-radius:10px;font-weight:950;letter-spacing:1px;border:1px solid #d7ad58;background:linear-gradient(135deg,#f0ce82,#b9822e);color:#1a1208}
 .installment-approval-actions button:last-child{background:linear-gradient(135deg,#493c39,#28201f);border-color:#8d7770;color:#f0ded4}
+
+/* v117 - zorunlu taksit tahsilatı */
+.forced-installment-overlay{z-index:12000}
+.forced-installment-card{width:min(560px,95vw);max-height:92dvh;overflow:auto;padding:20px;border:1px solid #d7ad58;border-radius:18px;background:linear-gradient(155deg,#29231b,#111116 70%);color:#f7edda;box-shadow:0 24px 80px #000d}
+.forced-installment-card h2{text-align:center;color:#ffe2a0;margin:6px 0 4px;font:900 25px Georgia,serif}
+.forced-installment-kicker{text-align:center;color:#d7b875;font-size:10px;font-weight:950;letter-spacing:2px}
+.forced-installment-player{text-align:center;color:#fff;font-weight:850;margin:0 0 14px}
+.forced-installment-amount{padding:13px;border:1px solid #d7ad58;border-radius:10px;background:#d7ad5818;text-align:center;font-size:16px}
+.forced-installment-amount b{color:#ffe39d;font-size:22px}
+.forced-installment-instruction{font-size:13px;line-height:1.55;color:#e6dac6;text-align:center}
+.forced-installment-assets{display:grid;gap:9px;margin:14px 0}
+.forced-installment-asset{padding:11px;border:1px solid #ffffff28;border-radius:10px;background:#ffffff09}
+.forced-installment-asset>b{display:block;color:#ffe3a0}
+.forced-installment-asset>small{display:block;margin:4px 0 8px;color:#bfb5a5}
+.forced-installment-asset>div{display:flex;gap:8px;flex-wrap:wrap}
+.forced-installment-asset button{flex:1;min-height:40px;padding:7px;border:1px solid #d7ad58;border-radius:8px;background:linear-gradient(135deg,#f0ce82,#b9822e);color:#211606;font-size:11px;font-weight:950}
+.forced-installment-footer{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;padding-top:12px;border-top:1px solid #ffffff28;font-size:12px;color:#ddd0b6}
+.forced-installment-footer b{color:#fff}
+.forced-bankruptcy-notice{position:fixed;inset:0;z-index:13000;display:grid;place-items:center;padding:20px;background:#080000dd;backdrop-filter:blur(5px)}
+.forced-bankruptcy-notice>div{width:min(440px,95vw);padding:28px 20px;border:2px solid #ff3d48;border-radius:16px;background:linear-gradient(145deg,#650d16,#17090c);box-shadow:0 0 35px #ff1d2d55;text-align:center;color:#fff}
+.forced-bankruptcy-notice strong{display:block;color:#ff454f;font-size:clamp(32px,9vw,48px);font-weight:1000;letter-spacing:4px;text-shadow:0 3px 10px #000}
+.forced-bankruptcy-notice p{margin:12px 0 0;font-size:16px;font-weight:900;line-height:1.5}
