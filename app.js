@@ -416,8 +416,10 @@ async function processInstallments(playerIndex){
   if(!paid){
    bankruptCurrentPlayer(true);forcedBankruptcyNotice(playerIndex);updatePlayerPanels();return false;
   }
-  if(!debt.remaining.length)debts.splice(d,1);else d++;
+  if(!debt.remaining.length)debts.splice(d,1);
   updatePlayerPanels();
+  // Zorunlu tahsilat ekranında borç kapandıysa bu oyuncunun turu hemen biter.
+  return "turn-ended";
  }
  $("rollResult").textContent+=" • Vadesi gelen taksitler ödendi.";
  return playerAlive[playerIndex];
@@ -800,6 +802,12 @@ $("rollDice").onclick=async()=>{
    const installmentsPaid=await processInstallments(rollingPlayer);
    updatePlayerPanels();
    if(!installmentsPaid){moving=false;button.disabled=false;syncTurnUI();return;}
+   if(installmentsPaid==="turn-ended"){
+    currentPlayer=nextActivePlayer(rollingPlayer);
+    result.textContent+=" • Borç tahsil edildi. Sıra: "+(currentPlayer>=0?pawnNames[currentPlayer]:"Oyun bitti");
+    if(currentPlayer<0)gameFinished=true;
+    updatePlayerPanels();syncTurnUI();moving=false;button.disabled=false;return;
+   }
    result.textContent+=" • Başlangıçtan geçtin: +2.000 ₺";
    await checkRealEstateKingOffer(rollingPlayer);
  }
