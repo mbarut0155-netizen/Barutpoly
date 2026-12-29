@@ -242,6 +242,25 @@ function showEnergyCard(spaceIndex){
 
 
 const pawnPositions=[0,0,0,0];
+const jailedPlayers=[false,false,false,false];
+const jailTurns=[0,0,0,0];
+const jailSpaceIndex=spaces.findIndex(s=>s[0]==="HAPİSHANE\\nZİYARETÇİ");
+const jailChoiceModal=document.createElement("div");
+jailChoiceModal.className="chance-card-overlay hidden";
+jailChoiceModal.innerHTML='<section class="chance-card-panel" role="dialog" aria-modal="true"><div class="chance-card-art">🔒</div><div class="chance-card-kicker">BARUTPOLY • HAPİSHANE</div><h2>HAPİSHANEDE BEKLİYORSUN</h2><p id="jailChoiceText"></p><div class="jail-choice-actions"><button type="button" id="payJailFee">500 ₺ ÖDE VE ÇIK</button><button type="button" id="rollForJail">ZAR AT</button></div></section>';
+document.body.appendChild(jailChoiceModal);
+function showJailChoice(player){
+ $("jailChoiceText").textContent=jailTurns[player]>=2?"Bu üçüncü hakkın. Zar atınca 500 ₺ zorunlu olarak tahsil edilecek ve zar kadar ilerleyeceksin.":"500 ₺ ödeyerek hemen çıkabilir veya çift zar atarak çıkmayı deneyebilirsin. Çift gelmezse hapishanede kalırsın.";
+ jailChoiceModal.classList.remove("hidden");
+ return new Promise(resolve=>{const done=value=>{jailChoiceModal.classList.add("hidden");resolve(value);};$("payJailFee").style.display=jailTurns[player]>=2?"none":"";$("payJailFee").onclick=()=>done("pay");$("rollForJail").onclick=()=>done("roll");});
+}
+async function collectJailFee(player){
+ const debt={recipient:null,spaceIndex:null,propertyName:"Hapishane çıkış ücreti",remaining:[500]};
+ if(pawnBalances[player]<500){const paid=await openForcedInstallmentCollection(player,debt,500);if(!paid)return false;}
+ else pawnBalances[player]-=500;
+ addFieldTax(500);updatePlayerPanels();return true;
+}
+
 const pawnColors=["blue","red","green","gold"];
 const pawnNames=["Barut","Oyuncu 2","Oyuncu 3","Oyuncu 4"];
 const pawnBalances=[15000,15000,15000,15000];
@@ -1409,6 +1428,16 @@ $("backLobby").onclick=()=>{$("roomPanel").classList.add("hidden");};
 $("rollDice").onclick=async()=>{
  if(moving||gameFinished||currentPlayer<0||!playerAlive[currentPlayer])return;
  await checkRealEstateKingOffer(currentPlayer);
+ const jailPlayer=currentPlayer;
+ let jailAttempt=false;
+ if(jailedPlayers[jailPlayer]){
+  const choice=await showJailChoice(jailPlayer);
+  if(choice==="pay"){
+   const paid=await collectJailFee(jailPlayer);if(!paid)return;
+   jailedPlayers[jailPlayer]=false;jailTurns[jailPlayer]=0;
+   $("rollResult").textContent=pawnNames[jailPlayer]+" 500 ₺ ödeyerek hapishaneden çıktı.";
+  }else jailAttempt=true;
+ }
  moving=true;
  const button=$("rollDice");button.disabled=true;
  const faces=["⚀","⚁","⚂","⚃","⚄","⚅"];
