@@ -817,3 +817,15 @@ body{background:radial-gradient(ellipse at 50% 8%,#3a2b20 0,#15151c 42%,#07080c 
 .transport-card-starred .deed-photo{border-bottom-color:#ffd65c;box-shadow:inset 0 0 0 5px #d9a82e;background-image:linear-gradient(135deg,#d9a82e55,#fff0a855),var(--transport-photo)}
 
 .transport-card-starred .deed-photo:after{background:linear-gradient(135deg,#d9a82e55,#fff0a855,transparent 70%);border:4px solid #e6bb48;box-sizing:border-box}
+
+
+/* v113 - arsa gelisim simgelerini kucult; sehir adi ve fiyat gorunur kalsin */
+.development-marker{
+  top:2px!important;right:2px!important;bottom:auto!important;left:auto!important;
+  transform:none!important;max-width:none!important;width:auto!important;
+  padding:1px 3px!important;border-radius:4px!important;
+  font-size:clamp(6px,.85vw,8px)!important;line-height:1!important;
+  gap:1px!important;opacity:.94;
+}
+.development-hotel{font-size:clamp(7px,1vw,9px)!important}
+.development-skyscraper{font-size:clamp(7px,1vw,9px)!important}
