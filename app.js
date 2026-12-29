@@ -685,7 +685,7 @@ function showChanceCard(playerIndex){
  if(card.special==="energyApprentice"){
   let returnedToDeck=false,paidTotal=0;
   $("chanceCardTitle").textContent="ENERJİ BARONUNUN ÇIRAĞI";
-  $("chanceCardDescription").textContent="Enerji Baronunun Çırağı seçildiniz! Diğer bütün oyuncular, sahip oldukları arsalar için 2 puan ve evleri için 1 puan sayılacak şekilde toplam puanlarının 50 katını sana ödeyecek. Kart kullanıldıktan sonra Şans destesine geri döner.";
+  $("chanceCardDescription").textContent="Enerji Baronunun Çırağı seçildiniz! Kartı çeken oyuncunun arsaları ve evleri hesaba katılmaz. Diğer her oyuncu için yalnızca kendi sahip olduğu arsalar 2 puan, evler 1 puan sayılır. Her oyuncu kendi puan toplamının 50 katını kartı çeken oyuncuya öder. Kart kullanıldıktan sonra Şans destesine geri döner.";
   $("chanceCardArt").classList.add("energy-apprentice-card-art");
   $("chanceCardArt").setAttribute("aria-label","Enerji Baronunun çırağı, elektrik santrali ve altın enerji şimşekleri");
   $("chanceCardArt").innerHTML=[
