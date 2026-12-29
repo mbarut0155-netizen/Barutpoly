@@ -578,7 +578,7 @@ async function processInstallments(playerIndex){
  const debts=installmentDebts[playerIndex]||[];
  for(let d=0;d<debts.length&&playerAlive[playerIndex];){
   const debt=debts[d],amount=debt.remaining[0]||0;
-  if(financeApprenticeActive[playerIndex]&&amount>0){if(!applyFinanceApprenticePayment(playerIndex,amount,Array.isArray(debt.recipients)?debt.recipients:(debt.recipient===null||debt.recipient===undefined?null:debt.recipient),debt.spaceIndex)){const first=Math.ceil(amount/2);if(pawnBalances[playerIndex]<first)return false;}debt.remaining.shift();if(!debt.remaining.length)debts.splice(d,1);else d++;continue;}
+  if(financeApprenticeActive[playerIndex]&&amount>0){if(!applyFinanceApprenticePayment(playerIndex,amount,Array.isArray(debt.recipients)?debt.recipients:(debt.recipient===null||debt.recipient===undefined?null:debt.recipient),debt.spaceIndex)){const first=Math.ceil(amount/2);if(pawnBalances[playerIndex]<first)return false;}debt.remaining.shift();if(!debt.remaining.length)debts.splice(d,1);else d++;return "turn-ended";}
   const available=Math.min(pawnBalances[playerIndex],amount);
   if(available>0){pawnBalances[playerIndex]-=available;debt.remaining[0]-=available;creditInstallment(debt,available);}
   if(debt.remaining[0]<=0){debt.remaining.shift();if(!debt.remaining.length)debts.splice(d,1);else d++;continue;}
