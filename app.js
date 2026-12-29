@@ -1030,7 +1030,25 @@ function showChanceCard(playerIndex){
    ? "Doğum günü hediyesi olarak diğer "+others.length+" oyuncunun her birinden 200 ₺ aldın. Toplam "+(others.length*200).toLocaleString("tr-TR")+" ₺ hesabına aktarıldı."
    : "Oyunda senden başka aktif oyuncu kalmadığı için ödeme yapılmadı.";
  }else if(card.loss){
-  if(financeApprenticeActive[playerIndex]){if(applyFinanceApprenticePayment(playerIndex,card.amount)){description=card.amount.toLocaleString("tr-TR")+" ₺ gider iki taksite bölündü.";}else{financeApprenticeActive[playerIndex]=false;pawnBalances[playerIndex]-=card.amount;description=card.amount.toLocaleString("tr-TR")+" ₺ beklenmedik gider olarak bakiyenden düşüldü.";}}else{pawnBalances[playerIndex]-=card.amount;description=card.amount.toLocaleString("tr-TR")+" ₺ beklenmedik gider olarak bakiyenden düşüldü."; }
+  if(pawnProfessions[playerIndex]==="Tarla Kralı"){
+   description="Tarla Kralı olduğunuz için bu ödemeden muafsınız. Herhangi bir ücret ödemeyeceksiniz.";
+   $("chanceCardTitle").textContent="VERGİ MUAFİYETİ";
+   $("chanceCardDescription").textContent="Tarla Kralı olduğunuz için vergiden muafsınız. Bu ödemeyi yapmanız gerekmiyor.";
+   $("chanceCardArt").classList.add("field-king-art");
+   $("chanceCardArt").innerHTML="<span>🌾</span>";
+   $("chanceCardChoices").innerHTML="";
+   $("closeChanceCard").textContent="KAPAT";
+   chanceCardModal.classList.remove("hidden");
+   return new Promise(resolve=>{const close=()=>{chanceCardModal.classList.add("hidden");$("chanceCardArt").classList.remove("field-king-art");$("chanceCardArt").innerHTML="";$("closeChanceCard").removeEventListener("click",close);resolve();};$("closeChanceCard").addEventListener("click",close,{once:true});});
+  }else if(financeApprenticeActive[playerIndex]&&pawnBalances[playerIndex]>=Math.ceil(card.amount/2)){
+   const first=Math.ceil(card.amount/2),second=card.amount-first;
+   financeApprenticeActive[playerIndex]=false;pawnBalances[playerIndex]-=first;addFieldTax(first);
+   if(second>0)installmentDebts[playerIndex].push({recipient:null,spaceIndex:null,propertyName:"Şans kartı ödemesi",remaining:[second],taxPool:true});
+   description=card.amount.toLocaleString("tr-TR")+" ₺ ödeme iki taksite bölündü. İlk taksit tarlalara aktarıldı.";
+  }else{
+   pawnBalances[playerIndex]-=card.amount;addFieldTax(card.amount);
+   description=card.amount.toLocaleString("tr-TR")+" ₺ ödeme bakiyenden düşüldü ve tarla kasasına eklendi.";
+  }
  }else{
   pawnBalances[playerIndex]+=card.amount;
   description=card.amount.toLocaleString("tr-TR")+" ₺ kasadan hesabına aktarıldı.";
