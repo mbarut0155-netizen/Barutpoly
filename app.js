@@ -280,6 +280,7 @@ const professionIcons={
 const pawnProfessions=[null,null,null,null];
 const startPassCounts=[0,0,0,0];
 const professionOfferShown=[false,false,false,false];
+let realEstateKingClaimed=false;
 let moving=false;
 let currentPlayer=0;
 function nextActivePlayer(from){
@@ -387,7 +388,14 @@ function cityColorGroup(i){return spaces.map((s,n)=>({s,n})).filter(x=>x.s[3]&&x
 function houseBuildStatus(i,playerIndex){
  const s=spaces[i],own=propertyOwnership[i],cost=houseBuildCost(s[0]);
  if(!own||own.owner!==playerIndex||own.mortgaged||!s[3]||cost===null)return {ok:false,reason:"Bu tapuya ev dikilemez.",cost};
+ const isRealEstateKing=pawnProfessions[playerIndex]==="Gayrimenkul Kralı";
  const group=cityColorGroup(i);
+ if(isRealEstateKing){
+  const level=own.houses||0;
+  if(level>=5)return {ok:false,reason:level===5?"Bu tapuda otel var; gökdelen için tapu değerinin başlangıç değerinin iki katına ulaşması gerekiyor.":"Bu tapu gökdelene yükseltilmiş.",cost};
+  if(pawnBalances[playerIndex]<cost)return {ok:false,reason:"Ev dikmek için bakiyen yetersiz.",cost};
+  return {ok:true,reason:level===4?"Dört ev tamamlandı. Bu işlem yalnızca bu tapuyu otele dönüştürecek.":"Gayrimenkul Kralı avantajı: renk grubu ve eşit dağıtım şartı aranmaz.",cost,hotelReady:level===4,group:[{n:i}]};
+ }
  if(!group.length||!group.every(x=>propertyOwnership[x.n]&&propertyOwnership[x.n].owner===playerIndex&&!propertyOwnership[x.n].mortgaged))return {ok:false,reason:"Önce aynı renk grubundaki tüm şehirleri almalısın.",cost};
  const levels=group.map(x=>propertyOwnership[x.n].houses||0),level=own.houses||0;
  if(level>=5)return {ok:false,reason:level===5?"Bu setin oteli var; daha fazla ev dikilemez.":"Bu tapu gökdelene yükseltilmiş.",cost};
@@ -400,8 +408,8 @@ function houseBuildStatus(i,playerIndex){
 function canSellHouse(i,playerIndex){
  const own=propertyOwnership[i],level=own?.houses||0,s=spaces[i];
  if(!own||own.owner!==playerIndex||own.mortgaged||!s[3]||!playerAlive[playerIndex]||playerIndex!==currentPlayer||level<=0)return false;
+ if(level>=5||own.realEstateKingBuilt)return true;
  const levels=cityColorGroup(i).map(x=>propertyOwnership[x.n]?.owner===playerIndex&&!propertyOwnership[x.n]?.mortgaged?(propertyOwnership[x.n].houses||0):0);
- if(level>=5)return true;
  return level===Math.max(...levels)&&Math.max(...levels)-Math.min(...levels)<=1;
 }
 function openPlayerAssets(playerIndex){
@@ -456,8 +464,8 @@ function renderSelectedAsset(){
   const status=houseBuildStatus(i,assetsPlayerIndex);
   if(!status.ok||assetsPlayerIndex!==currentPlayer||!playerAlive[assetsPlayerIndex])return;
   pawnBalances[assetsPlayerIndex]-=status.cost;
-  if(status.hotelReady){status.group.forEach(x=>{propertyOwnership[x.n].houses=5;});}
-  else{own.houses=(own.houses||0)+1;}
+  if(status.hotelReady){status.group.forEach(x=>{propertyOwnership[x.n].houses=5;if(pawnProfessions[assetsPlayerIndex]==="Gayrimenkul Kralı")propertyOwnership[x.n].realEstateKingBuilt=true;});}
+  else{own.houses=(own.houses||0)+1;if(pawnProfessions[assetsPlayerIndex]==="Gayrimenkul Kralı")own.realEstateKingBuilt=true;}
   deedCurrentPrice(i,own);
   updatePlayerPanels();$("playerAssetsBalance").textContent=pawnBalances[assetsPlayerIndex].toLocaleString("tr-TR")+" ₺";refreshBoardDevelopment();renderSelectedAsset();
  });
@@ -502,7 +510,7 @@ professionOfferModal.innerHTML=`
    <div class="profession-offer-kicker">ÖZEL MESLEK TEKLİFİ</div><h2 id="professionOfferTitle">GAYRİMENKUL KRALI</h2>
    <p class="profession-offer-player" id="professionOfferPlayer"></p><div class="profession-offer-divider"></div>
    <h3>MESLEK AVANTAJI</h3>
-   <p class="profession-offer-description">Renk grubundaki bütün arsaları satın alma şartı olmadan, sahip olduğun bir arsaya ev dikebilirsin. Diğer ev dikme, eşit dağıtım, otel ve kira kuralları aynen geçerlidir.</p>
+   <p class="profession-offer-description">Sahibi olduğun her tapuya, renk grubunun tamamına sahip olma ve evleri eşit dağıtma şartı olmadan dilediğin kadar geliştirme yapabilirsin. Dört evden sonra otel yapabilir, tapu değeri başlangıç değerinin iki katına ulaştığında gökdelene yükseltebilirsin. Gökdelen şartı değişmez.</p>
    <p class="profession-offer-note" id="professionOfferNote"></p>
    <div class="profession-offer-actions"><button type="button" class="profession-accept" id="acceptProfessionOffer">KABUL ET</button><button type="button" class="profession-reject" id="rejectProfessionOffer">REDDET</button></div>
   </div>
@@ -520,7 +528,7 @@ function showProfessionOffer(playerIndex){
 }
 
 async function checkRealEstateKingOffer(playerIndex){
- if(!Number.isInteger(playerIndex)||playerIndex<0||playerIndex>=pawnNames.length||!playerAlive[playerIndex]||professionOfferShown[playerIndex])return;
+ if(realEstateKingClaimed||!Number.isInteger(playerIndex)||playerIndex<0||playerIndex>=pawnNames.length||!playerAlive[playerIndex]||professionOfferShown[playerIndex])return;
  if(pawnProfessions.some((held,index)=>index!==playerIndex&&held==="Gayrimenkul Kralı"))return;
  const groups=new Set();
  Object.keys(propertyOwnership).forEach(key=>{
@@ -533,7 +541,8 @@ async function checkRealEstateKingOffer(playerIndex){
  professionOfferShown[playerIndex]=true;
  const accepted=await showProfessionOffer(playerIndex);
  if(accepted&&setPlayerProfession(playerIndex,"Gayrimenkul Kralı")){
-  $("rollResult").textContent=pawnNames[playerIndex]+" artık Gayrimenkul Kralı!";
+  realEstateKingClaimed=true;
+  $("rollResult").textContent=pawnNames[playerIndex]+" artık Gayrimenkul Kralı! Bu meslek artık başka oyunculara sunulmayacak.";
  }
 }
 renderPawns();
