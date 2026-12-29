@@ -429,20 +429,24 @@ function openPlayerAssets(playerIndex){
  $("playerAssetsBalance").textContent=playerAlive[playerIndex]?pawnBalances[playerIndex].toLocaleString("tr-TR")+" ₺":"İFLAS ETTİ";
  const list=$("playerAssetsList");
  const owned=Object.keys(propertyOwnership).map(Number).filter(i=>propertyOwnership[i]&&propertyOwnership[i].owner===playerIndex);
- list.innerHTML=owned.length?owned.map(i=>'<label class="player-asset-option" tabindex="0"><input type="checkbox" data-asset="'+i+'"><span>'+spaces[i][0]+'</span><small>'+(propertyOwnership[i].mortgaged?'İPOTEKTE':'İPOTEKSİZ')+'</small></label>').join(""):'<p class="player-assets-empty">Bu oyuncunun henüz tapusu yok.</p>';
- list.querySelectorAll('.player-asset-option').forEach(option=>{
-  const input=option.matches('input')?option:option.querySelector('input[data-asset]');
-  const select=()=>{list.querySelectorAll('input[data-asset]').forEach(other=>{other.checked=other===input;});selectedAssetIndex=Number(input.dataset.asset);renderSelectedAsset();};
-  option.addEventListener("mouseenter",select);
-  option.addEventListener("focusin",select);
-  input.addEventListener("change",()=>{selectedAssetIndex=input.checked?Number(input.dataset.asset):null;renderSelectedAsset();});
+ list.innerHTML=owned.length?owned.map(i=>'<button type="button" class="player-asset-option" data-asset="'+i+'" aria-pressed="false"><span>'+spaces[i][0]+'</span><small>'+(propertyOwnership[i].mortgaged?'İPOTEKTE':'İPOTEKSİZ')+'</small></button>').join(""):'<p class="player-assets-empty">Bu oyuncunun henüz tapusu yok.</p>';
+ list.querySelectorAll('button[data-asset]').forEach(option=>{
+  option.addEventListener("click",()=>{
+   selectedAssetIndex=Number(option.dataset.asset);
+   list.querySelectorAll('button[data-asset]').forEach(other=>{
+    const active=other===option;
+    other.classList.toggle("is-selected",active);
+    other.setAttribute("aria-pressed",String(active));
+   });
+   renderSelectedAsset();
+  });
  });
- $("playerAssetPreview").innerHTML='<p>Bir tapunun üzerine gelerek kartını görüntüle.</p>';
+ $("playerAssetPreview").innerHTML='<p>Görüntülemek istediğin tapuya dokun.</p>';
  playerAssetsModal.classList.remove("hidden");
 }
 function renderSelectedAsset(){
  const preview=$("playerAssetPreview"),i=selectedAssetIndex,own=i===null?null:propertyOwnership[i];
- if(!own||own.owner!==assetsPlayerIndex){preview.innerHTML='<p>Bir tapunun üzerine gelerek kartını görüntüle.</p>';return;}
+ if(!own||own.owner!==assetsPlayerIndex){preview.innerHTML='<p>Görüntülemek istediğin tapuya dokun.</p>';return;}
  const s=spaces[i],price=transportNames.includes(s[0])?(Number(String(s[1]).replace(/\./g,""))||2000):deedCurrentPrice(i,own),mortgage=Math.round(price*.6),houseCost=houseBuildCost(s[0]);
  const tile=document.querySelector('.tile[data-slot="'+tileOrder.indexOf(i)+'"]');
  const photo=tile?(tile.style.getPropertyValue("--city-photo")||tile.style.getPropertyValue("--transport-photo")||getComputedStyle(tile).backgroundImage):"";
