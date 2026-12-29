@@ -250,7 +250,7 @@ function getPropertyOwner(i){return propertyOwnership[i]||null;}
 function countOwned(owner,predicate){return Object.keys(propertyOwnership).filter(k=>propertyOwnership[k]&&propertyOwnership[k].owner===owner&&!propertyOwnership[k].mortgaged&&predicate(Number(k),spaces[Number(k)])).length;}
 function cityRentFor(i,owner){const s=spaces[i];const rents=(s[0]==='Adana'||s[0]==='Şanlıurfa')?[20,40,150,300,800,1600,3500]:(['Bingöl','Kars','Bitlis'].includes(s[0])?[50,100,300,600,1400,2800,5000]:(['Sinop','Yozgat','Amasya'].includes(s[0])?[100,200,500,1000,2300,4600,6500]:(['Çorum','Uşak','Kütahya'].includes(s[0])?[150,300,700,1400,2700,5400,7300]:(['Gaziantep','Konya','Kayseri'].includes(s[0])?[200,400,1000,2000,3400,6000,8900]:(['Samsun','Trabzon','Diyarbakır'].includes(s[0])?[250,500,1300,2600,3800,6500,9800]:(['Bursa','Antalya','İzmir','Ankara','İstanbul'].includes(s[0])?[500,1000,2500,5000,7000,9000,16000]:[0,0,0,0,0,0,0]))))));const own=propertyOwnership[i];if(own&&own.houses>0)return rents[Math.min(own.houses+1,6)];const group=spaces.map((x,n)=>({x,n})).filter(x=>x.x[3]===s[3]&&x.x[3]);const complete=group.length>0&&group.every(x=>propertyOwnership[x.n]&&propertyOwnership[x.n].owner===owner&&!propertyOwnership[x.n].mortgaged);return rents[complete?1:0];}
 function setPropertyCardVisual(element,photo,owner){if(owner&&owner.mortgaged){element.style.backgroundImage='none';element.innerHTML='<div class="mortgage-banner">İPOTEKTE</div><div class="mortgage-owner">İpoteğe veren: '+(pawnNames[owner.mortgagedBy??owner.owner]||'Bilinmiyor')+'</div>';}else{element.innerHTML='';element.style.backgroundImage=photo||"linear-gradient(135deg,#6b5945,#25232a)";}}
-function configurePropertyAction(i,price,rent,kind){const modal=kind==='city'?deedModal:kind==='transport'?transportModal:energyModal;const buy=modal.querySelector('.deed-buy');const agreement=modal.querySelector('.deed-pass');const owner=getPropertyOwner(i);const own=!!owner&&owner.owner===currentPlayer;const owes=!!owner&&!own&&!owner.mortgaged;const canRelease=own&&owner.mortgaged;const canMortgage=own&&!owner.mortgaged;const mortgage=Math.round(price*0.6);buy.classList.toggle('rent-due',owes);buy.classList.toggle('mortgage-release',canRelease);buy.disabled=owes?pawnBalances[currentPlayer]<rent:canRelease?pawnBalances[currentPlayer]<mortgage:canMortgage?false:owner&&!owner.mortgaged?true:pawnBalances[currentPlayer]<price;buy.innerHTML=owes?(rent.toLocaleString('tr-TR')+' ₺ <small>ÖDE</small>'):canRelease?(mortgage.toLocaleString('tr-TR')+' ₺ <small>İPOTEĞİ KALDIR</small>'):canMortgage?(mortgage.toLocaleString('tr-TR')+' ₺ <small>İPOTEK ET</small>'):(!owner||(!own&&owner.mortgaged)?(price.toLocaleString('tr-TR')+' ₺ <small>SATIN AL</small>'):'İŞLEM YOK');agreement.textContent=owes?'ANLAŞ':'PAS GEÇ';agreement.disabled=false;agreement.onclick=()=>{modal.classList.add('hidden');const done=window.__barutpolyResolveCard;window.__barutpolyResolveCard=null;if(done)done();};const note=modal.querySelector('.deed-note');note.textContent=owes?(pawnNames[owner.owner]+' oyuncusuna '+rent.toLocaleString('tr-TR')+' ₺ kira ödeyeceksin.'):canRelease?'Bu tapunun ipoteğini '+mortgage.toLocaleString('tr-TR')+' ₺ ödeyerek kaldırabilirsin.':canMortgage?'Tapunu ipotek ederek '+mortgage.toLocaleString('tr-TR')+' ₺ alabilirsin.':owner&&owner.mortgaged?(pawnNames[owner.mortgagedBy??owner.owner]+' tarafından ipotek edilmiş. İpotekli tapu normal satış bedeliyle satın alınabilir.'):owner?'Bu kart sana ait.':'Bu kart henüz satılmadı. Satın alma bedeli: '+price.toLocaleString('tr-TR')+' ₺.';buy.onclick=()=>{if(owes){if(pawnBalances[currentPlayer]<rent)return;pawnBalances[currentPlayer]-=rent;pawnBalances[owner.owner]+=rent;}else if(canRelease){if(pawnBalances[currentPlayer]<mortgage)return;pawnBalances[currentPlayer]-=mortgage;owner.mortgaged=false;delete owner.mortgagedBy;}else if(canMortgage){pawnBalances[currentPlayer]+=mortgage;owner.mortgaged=true;owner.mortgagedBy=currentPlayer;}else if(!owner||(!own&&owner.mortgaged)){if(pawnBalances[currentPlayer]<price)return;pawnBalances[currentPlayer]-=price;propertyOwnership[i]={...(owner||{}),owner:currentPlayer,houses:owner?.houses||0,mortgaged:false};delete propertyOwnership[i].mortgagedBy;}else return;updatePlayerPanels();modal.classList.add('hidden');const done=window.__barutpolyResolveCard;window.__barutpolyResolveCard=null;if(done)done();};}
+function configurePropertyAction(i,price,rent,kind){const modal=kind==='city'?deedModal:kind==='transport'?transportModal:energyModal;const buy=modal.querySelector('.deed-buy');const agreement=modal.querySelector('.deed-pass');const owner=getPropertyOwner(i);const own=!!owner&&owner.owner===currentPlayer;const owes=!!owner&&!own&&!owner.mortgaged;const canRelease=own&&owner.mortgaged;const canMortgage=own&&!owner.mortgaged;const mortgage=Math.round(price*0.6);buy.classList.toggle('rent-due',owes);buy.classList.toggle('mortgage-release',canRelease);buy.disabled=owes?pawnBalances[currentPlayer]<rent:canRelease?pawnBalances[currentPlayer]<price:canMortgage?false:owner&&!owner.mortgaged?true:pawnBalances[currentPlayer]<price;buy.innerHTML=owes?(rent.toLocaleString('tr-TR')+' ₺ <small>ÖDE</small>'):canRelease?(price.toLocaleString('tr-TR')+' ₺ <small>İPOTEĞİ KALDIR</small>'):canMortgage?(mortgage.toLocaleString('tr-TR')+' ₺ <small>İPOTEK ET</small>'):(!owner||(!own&&owner.mortgaged)?(price.toLocaleString('tr-TR')+' ₺ <small>SATIN AL</small>'):'İŞLEM YOK');agreement.textContent=owes?'ANLAŞ':'PAS GEÇ';agreement.disabled=false;agreement.onclick=()=>{modal.classList.add('hidden');const done=window.__barutpolyResolveCard;window.__barutpolyResolveCard=null;if(done)done();};const note=modal.querySelector('.deed-note');note.textContent=owes?(pawnNames[owner.owner]+' oyuncusuna '+rent.toLocaleString('tr-TR')+' ₺ kira ödeyeceksin.'):canRelease?'Bu tapunun ipoteğini '+price.toLocaleString('tr-TR')+' ₺ ödeyerek kaldırabilirsin.':canMortgage?'Tapunu ipotek ederek '+mortgage.toLocaleString('tr-TR')+' ₺ alabilirsin.':owner&&owner.mortgaged?(pawnNames[owner.mortgagedBy??owner.owner]+' tarafından ipotek edilmiş. İpotekli tapu normal satış bedeliyle satın alınabilir.'):owner?'Bu kart sana ait.':'Bu kart henüz satılmadı. Satın alma bedeli: '+price.toLocaleString('tr-TR')+' ₺.';buy.onclick=()=>{if(owes){if(pawnBalances[currentPlayer]<rent)return;pawnBalances[currentPlayer]-=rent;pawnBalances[owner.owner]+=rent;}else if(canRelease){if(pawnBalances[currentPlayer]<price)return;pawnBalances[currentPlayer]-=price;owner.mortgaged=false;delete owner.mortgagedBy;}else if(canMortgage){pawnBalances[currentPlayer]+=mortgage;owner.mortgaged=true;owner.mortgagedBy=currentPlayer;}else if(!owner||(!own&&owner.mortgaged)){if(pawnBalances[currentPlayer]<price)return;pawnBalances[currentPlayer]-=price;propertyOwnership[i]={...(owner||{}),owner:currentPlayer,houses:owner?.houses||0,mortgaged:false};delete propertyOwnership[i].mortgagedBy;}else return;updatePlayerPanels();modal.classList.add('hidden');const done=window.__barutpolyResolveCard;window.__barutpolyResolveCard=null;if(done)done();};}
 // Meslek kazanan oyuncunun piyonu, mesleğine ait simgeye dönüşür.
 const professionIcons={
  "Gayrimenkul Kralı":{icon:"🏰",className:"realestate"},
@@ -345,6 +345,59 @@ function updatePlayerPanels(){
  });
 }
 // Meslek edinme kuralı eklendiğinde bu fonksiyon çağrılır.
+
+const playerAssetsModal=document.createElement("div");
+playerAssetsModal.id="playerAssetsModal";
+playerAssetsModal.className="deed-overlay hidden";
+playerAssetsModal.innerHTML=`
+<section class="player-assets-card" role="dialog" aria-modal="true" aria-labelledby="playerAssetsTitle">
+<header class="player-assets-head"><div><h2 id="playerAssetsTitle">Oyuncu bilgileri</h2><p id="playerAssetsBalance"></p></div><button type="button" id="closePlayerAssets">✕</button></header>
+<div class="player-assets-layout"><div class="player-assets-list" id="playerAssetsList"></div><div class="player-asset-preview" id="playerAssetPreview"><p>Bir tapu seçerek kartını görüntüle.</p></div></div>
+</section>`;
+document.body.appendChild(playerAssetsModal);
+let assetsPlayerIndex=0,selectedAssetIndex=null;
+function openPlayerAssets(playerIndex){
+ assetsPlayerIndex=playerIndex;selectedAssetIndex=null;
+ $("playerAssetsTitle").textContent=pawnNames[playerIndex]+" • Tapular";
+ $("playerAssetsBalance").textContent=playerAlive[playerIndex]?pawnBalances[playerIndex].toLocaleString("tr-TR")+" ₺":"İFLAS ETTİ";
+ const list=$("playerAssetsList");
+ const owned=Object.keys(propertyOwnership).map(Number).filter(i=>propertyOwnership[i]&&propertyOwnership[i].owner===playerIndex);
+ list.innerHTML=owned.length?owned.map(i=>'<label class="player-asset-option"><input type="checkbox" data-asset="'+i+'"><span>'+spaces[i][0]+'</span><small>'+(propertyOwnership[i].mortgaged?'İPOTEKTE':'İPOTEKSİZ')+'</small></label>').join(""):'<p class="player-assets-empty">Bu oyuncunun henüz tapusu yok.</p>';
+ list.querySelectorAll('input[data-asset]').forEach(input=>input.addEventListener("change",()=>{
+  list.querySelectorAll('input[data-asset]').forEach(other=>{if(other!==input)other.checked=false;});
+  selectedAssetIndex=input.checked?Number(input.dataset.asset):null;renderSelectedAsset();
+ }));
+ $("playerAssetPreview").innerHTML='<p>Bir tapunun yanındaki kutucuğu işaretleyerek kartını görüntüle.</p>';
+ playerAssetsModal.classList.remove("hidden");
+}
+function renderSelectedAsset(){
+ const preview=$("playerAssetPreview"),i=selectedAssetIndex,own=i===null?null:propertyOwnership[i];
+ if(!own||own.owner!==assetsPlayerIndex){preview.innerHTML='<p>Bir tapu seç.</p>';return;}
+ const s=spaces[i],price=Number(String(s[1]).replace(/\./g,""))||0,mortgage=Math.round(price*.6);
+ const tile=document.querySelector('.tile[data-slot="'+tileOrder.indexOf(i)+'"]');
+ const photo=tile?(tile.style.getPropertyValue("--city-photo")||tile.style.getPropertyValue("--transport-photo")||getComputedStyle(tile).backgroundImage):"";
+ preview.innerHTML='<div class="player-asset-card"><div class="player-asset-photo"></div><h3>'+s[0]+'</h3><p>Tapu bedeli: '+price.toLocaleString("tr-TR")+' ₺</p><p>İpotek bedeli: '+mortgage.toLocaleString("tr-TR")+' ₺</p><p class="player-asset-status">'+(own.mortgaged?'İPOTEKTE':'İPOTEKSİZ')+'</p><button type="button" id="toggleAssetMortgage" class="player-asset-action">'+(own.mortgaged?'İPOTEĞİ KALDIR • '+price.toLocaleString("tr-TR")+' ₺':'İPOTEK ET • '+mortgage.toLocaleString("tr-TR")+' ₺')+'</button></div>';
+ const photoEl=preview.querySelector(".player-asset-photo");
+ if(own.mortgaged){photoEl.innerHTML='<div class="mortgage-banner">İPOTEKTE</div><div class="mortgage-owner">İpoteğe veren: '+pawnNames[own.mortgagedBy??own.owner]+'</div>';}
+ else photoEl.style.backgroundImage=photo||"linear-gradient(135deg,#6b5945,#25232a)";
+ const action=$("toggleAssetMortgage");
+ action.disabled=!playerAlive[assetsPlayerIndex]||(own.mortgaged&&pawnBalances[assetsPlayerIndex]<price);
+ action.addEventListener("click",()=>{
+  if(own.mortgaged){if(pawnBalances[assetsPlayerIndex]<price)return;pawnBalances[assetsPlayerIndex]-=price;own.mortgaged=false;delete own.mortgagedBy;}
+  else{pawnBalances[assetsPlayerIndex]+=mortgage;own.mortgaged=true;own.mortgagedBy=assetsPlayerIndex;}
+  updatePlayerPanels();openPlayerAssets(assetsPlayerIndex);
+  const again=$("playerAssetsList").querySelector('input[data-asset="'+i+'"]');
+  if(again){again.checked=true;selectedAssetIndex=i;renderSelectedAsset();}
+ });
+}
+$("closePlayerAssets").addEventListener("click",()=>playerAssetsModal.classList.add("hidden"));
+playerAssetsModal.addEventListener("click",e=>{if(e.target===playerAssetsModal)playerAssetsModal.classList.add("hidden");});
+document.querySelectorAll(".player").forEach((panel,i)=>{
+ panel.setAttribute("role","button");panel.setAttribute("tabindex","0");
+ panel.addEventListener("click",()=>openPlayerAssets(i));
+ panel.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openPlayerAssets(i);}});
+});
+
 function setPlayerProfession(playerIndex,profession){
  if(!Number.isInteger(playerIndex)||playerIndex<0||playerIndex>=pawnNames.length)return false;
  if(profession!==null&&!Object.prototype.hasOwnProperty.call(professionIcons,profession))return false;
