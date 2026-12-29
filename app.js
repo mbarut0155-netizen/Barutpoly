@@ -246,6 +246,20 @@ const pawnBalances=[15000,15000,15000,15000];
 const playerAlive=[true,true,true,true];
 let gameFinished=false;
 const propertyOwnership={};let lastDiceTotal=0;
+function refreshBoardDevelopment(){
+ document.querySelectorAll(".tile .development-marker").forEach(el=>el.remove());
+ Object.keys(propertyOwnership).forEach(key=>{
+  const own=propertyOwnership[key],level=own?.houses||0;
+  if(!own||level<=0)return;
+  const slot=tileOrder.indexOf(Number(key)),tile=document.querySelector('.tile[data-slot="'+slot+'"]');
+  if(!tile)return;
+  const marker=document.createElement("span");
+  marker.className="development-marker "+(level>=6?"development-skyscraper":level===5?"development-hotel":"development-houses");
+  marker.textContent=level>=6?"🏙️":level===5?"🏨":"🏠"+(level>1?" ×"+level:"");
+  marker.setAttribute("aria-label",level>=6?"Gökdelen":level===5?"Otel":level+" ev");
+  tile.appendChild(marker);
+ });
+}
 function getPropertyOwner(i){return propertyOwnership[i]||null;}
 function deedCurrentPrice(i,owner){const base=Number(String(spaces[i][1]).replaceAll('.',''))||0;const earned=Math.max(0,Math.floor((owner?.totalRentEarned||0)/5000));const value=base+earned*200-(owner?.valuePenalty||0);if(owner&&owner.houses>=5&&base>0&&value>=base*2)owner.houses=6;return value;}
 function countDeedLap(i,playerIndex){const own=propertyOwnership[i];if(!own||own.owner!==playerIndex)return;own.lapProgress=(own.lapProgress||0)+1;if(own.lapProgress<2)return;own.lapProgress=0;const required=Math.round(deedCurrentPrice(i,own)*0.1);if((own.rentSinceReview||0)<required)own.valuePenalty=(own.valuePenalty||0)+500;own.rentSinceReview=0;if(deedCurrentPrice(i,own)<0){delete propertyOwnership[i];}}
@@ -380,6 +394,13 @@ function houseBuildStatus(i,playerIndex){
  if(pawnBalances[playerIndex]<cost)return {ok:false,reason:"Ev dikmek için bakiyen yetersiz.",cost};
  return {ok:true,reason:hotelReady?"Setin tüm tapuları 4 evde. Bu işlem bütün seti otele dönüştürecek.":"Evleri dengeli şekilde dikmeye hazırsın.",cost,hotelReady,group};
 }
+function canSellHouse(i,playerIndex){
+ const own=propertyOwnership[i],level=own?.houses||0,s=spaces[i];
+ if(!own||own.owner!==playerIndex||own.mortgaged||!s[3]||!playerAlive[playerIndex]||playerIndex!==currentPlayer||level<=0)return false;
+ const levels=cityColorGroup(i).map(x=>propertyOwnership[x.n]?.owner===playerIndex&&!propertyOwnership[x.n]?.mortgaged?(propertyOwnership[x.n].houses||0):0);
+ if(level>=5)return true;
+ return level===Math.max(...levels)&&Math.max(...levels)-Math.min(...levels)<=1;
+}
 function openPlayerAssets(playerIndex){
  assetsPlayerIndex=playerIndex;selectedAssetIndex=null;
  $("playerAssetsTitle").textContent=pawnNames[playerIndex]+" • Tapular";
@@ -409,7 +430,7 @@ function renderSelectedAsset(){
  const canRelease=own.mortgaged&&playerAlive[assetsPlayerIndex]&&assetsPlayerIndex===currentPlayer&&pawnBalances[assetsPlayerIndex]>=price;
  const cardRent=cityRentFor(i,assetsPlayerIndex);
  const rentLabel=s[3]?"Taban kira: "+cardRent.toLocaleString("tr-TR")+" ₺":"";const income=(own.income||0).toLocaleString("tr-TR");
- preview.innerHTML='<div class="player-asset-card deed-card"><div class="player-asset-photo deed-photo"></div><div class="player-asset-details"><div class="deed-kicker">BARUTPOLY • TAPU KARTI</div><h3>'+s[0]+'</h3><p>Tapu bedeli: '+price.toLocaleString("tr-TR")+' ₺</p>'+(rentLabel?'<p>'+rentLabel+'</p>':'')+'<p>Bu tapunun sağladığı toplam kira geliri: '+income+' ₺</p>'+(s[3]?'<p>Yapı seviyesi: '+(houses>=6?'Gökdelen':houses===5?'Otel':houses+' / 4 ev')+'</p><p>Ev dikme bedeli: '+houseCost.toLocaleString("tr-TR")+' ₺</p>':'')+'<p>İpotek bedeli: '+mortgage.toLocaleString("tr-TR")+' ₺</p><p class="player-asset-status">'+(own.mortgaged?'İPOTEKTE':'İPOTEKSİZ')+'</p><div class="player-asset-buttons"><button type="button" id="toggleAssetMortgage" class="player-asset-action" '+(!canMortgage&&!canRelease?'disabled':'')+'>'+(own.mortgaged?'İPOTEĞİ KALDIR • '+price.toLocaleString("tr-TR")+' ₺':'İPOTEK ET • '+mortgage.toLocaleString("tr-TR")+' ₺')+'</button><button type="button" id="buildAssetHouse" class="player-asset-action house-build-action" '+(!build.ok||assetsPlayerIndex!==currentPlayer||!playerAlive[assetsPlayerIndex]?'disabled':'')+'>EV DİK • '+(houseCost===null?'—':houseCost.toLocaleString("tr-TR")+' ₺')+'</button></div><p class="house-build-note">'+(build.ok?build.reason:build.reason)+'</p></div></div>';
+ preview.innerHTML='<div class="player-asset-card deed-card"><div class="player-asset-photo deed-photo"></div><div class="player-asset-details"><div class="deed-kicker">BARUTPOLY • TAPU KARTI</div><h3>'+s[0]+'</h3><p>Tapu bedeli: '+price.toLocaleString("tr-TR")+' ₺</p>'+(rentLabel?'<p>'+rentLabel+'</p>':'')+'<p>Bu tapunun sağladığı toplam kira geliri: '+income+' ₺</p>'+(s[3]?'<p>Yapı seviyesi: '+(houses>=6?'Gökdelen':houses===5?'Otel':houses+' / 4 ev')+'</p><p>Ev dikme bedeli: '+houseCost.toLocaleString("tr-TR")+' ₺</p>':'')+'<p>İpotek bedeli: '+mortgage.toLocaleString("tr-TR")+' ₺</p><p class="player-asset-status">'+(own.mortgaged?'İPOTEKTE':'İPOTEKSİZ')+'</p><div class="player-asset-buttons"><button type="button" id="toggleAssetMortgage" class="player-asset-action" '+(!canMortgage&&!canRelease?'disabled':'')+'>'+(own.mortgaged?'İPOTEĞİ KALDIR • '+price.toLocaleString("tr-TR")+' ₺':'İPOTEK ET • '+mortgage.toLocaleString("tr-TR")+' ₺')+'</button><button type="button" id="buildAssetHouse" class="player-asset-action house-build-action" '+(!build.ok||assetsPlayerIndex!==currentPlayer||!playerAlive[assetsPlayerIndex]?'disabled':'')+'>EV DİK • '+(houseCost===null?'—':houseCost.toLocaleString("tr-TR")+' ₺')+'</button><button type="button" id="sellAssetHouse" class="player-asset-action house-sell-action" '+(!canSellHouse(i,assetsPlayerIndex)?'disabled':'')+'>EV SAT • '+(houseCost===null?'—':Math.floor(houseCost/2).toLocaleString("tr-TR")+' ₺')+'</button></div><p class="house-build-note">'+(build.ok?build.reason:build.reason)+'</p></div></div>';
  const photoEl=preview.querySelector(".player-asset-photo");
  if(own.mortgaged){photoEl.innerHTML='<div class="mortgage-banner">İPOTEKTE</div><div class="mortgage-owner">İpoteğe veren: '+pawnNames[own.mortgagedBy??own.owner]+'</div>';}
  else photoEl.style.backgroundImage=photo||"linear-gradient(135deg,#6b5945,#25232a)";
@@ -419,13 +440,27 @@ function renderSelectedAsset(){
   else{pawnBalances[assetsPlayerIndex]+=mortgage;own.mortgaged=true;own.mortgagedBy=assetsPlayerIndex;}
   updatePlayerPanels();openPlayerAssets(assetsPlayerIndex);const again=$("playerAssetsList").querySelector('input[data-asset="'+i+'"]');if(again){again.checked=true;selectedAssetIndex=i;renderSelectedAsset();}
  });
+ $("sellAssetHouse").addEventListener("click",()=>{
+  if(!canSellHouse(i,assetsPlayerIndex))return;
+  const refund=Math.floor(houseCost/2);
+  if(houses>=5){
+   cityColorGroup(i).forEach(x=>{
+    const deed=propertyOwnership[x.n];
+    if(deed&&deed.owner===assetsPlayerIndex)deed.houses=4;
+   });
+  }else{own.houses=Math.max(0,(own.houses||0)-1);}
+  pawnBalances[assetsPlayerIndex]+=refund;
+  updatePlayerPanels();$("playerAssetsBalance").textContent=pawnBalances[assetsPlayerIndex].toLocaleString("tr-TR")+" ₺";
+  refreshBoardDevelopment();renderSelectedAsset();
+ });
  $("buildAssetHouse").addEventListener("click",()=>{
   const status=houseBuildStatus(i,assetsPlayerIndex);
   if(!status.ok||assetsPlayerIndex!==currentPlayer||!playerAlive[assetsPlayerIndex])return;
   pawnBalances[assetsPlayerIndex]-=status.cost;
   if(status.hotelReady){status.group.forEach(x=>{propertyOwnership[x.n].houses=5;});}
   else{own.houses=(own.houses||0)+1;}
-  updatePlayerPanels();$("playerAssetsBalance").textContent=pawnBalances[assetsPlayerIndex].toLocaleString("tr-TR")+" ₺";renderSelectedAsset();
+  deedCurrentPrice(i,own);
+  updatePlayerPanels();$("playerAssetsBalance").textContent=pawnBalances[assetsPlayerIndex].toLocaleString("tr-TR")+" ₺";refreshBoardDevelopment();renderSelectedAsset();
  });
 }
 $("closePlayerAssets").addEventListener("click",()=>playerAssetsModal.classList.add("hidden"));
@@ -447,6 +482,7 @@ function setPlayerProfession(playerIndex,profession){
 }
 renderPawns();
 updatePlayerPanels();
+refreshBoardDevelopment();
 syncTurnUI();
 $("createRoom").onclick=()=>showRoom(true);
 $("joinRoom").onclick=()=>showRoom(false);
