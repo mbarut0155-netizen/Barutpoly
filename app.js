@@ -635,7 +635,8 @@ const chanceCards=[
  {id:21,title:"Yanlış bir yatırım yaptın.",amount:800,loss:true},
  {id:22,title:"Evinde büyük bir tadilat gerekti.",amount:1000,loss:true},
  {id:23,title:"Ticaret yaptığın kişi borcunu ödemedi.",amount:1200,loss:true},
- {id:24,title:"Beklenmedik büyük bir hukuki masraf çıktı.",amount:1500,loss:true}
+ {id:24,title:"Beklenmedik büyük bir hukuki masraf çıktı.",amount:1500,loss:true},
+ {id:25,title:"GAYRİMENKUL ÇIRAĞI",special:"realEstateApprentice"}
 ];
 let chanceDeck=[];
 function drawChanceCard(){
@@ -650,16 +651,70 @@ chanceCardModal.id="chanceCardModal";
 chanceCardModal.className="chance-card-overlay hidden";
 chanceCardModal.innerHTML=`
  <section class="chance-card-panel" role="dialog" aria-modal="true" aria-labelledby="chanceCardTitle">
-  <div class="chance-card-art" role="img" aria-label="Altın hazine sandığı"></div>
+  <div class="chance-card-art" id="chanceCardArt" role="img" aria-label="Altın hazine sandığı"></div>
   <div class="chance-card-kicker">BARUTPOLY • ŞANS KARTI</div>
   <h2 id="chanceCardTitle"></h2>
   <p id="chanceCardDescription"></p>
+  <div id="chanceCardChoices" class="chance-card-choices"></div>
   <button type="button" id="closeChanceCard">KAPAT</button>
  </section>`;
 document.body.appendChild(chanceCardModal);
 function showChanceCard(playerIndex){
  const card=drawChanceCard();
  let description="";
+ if(card.special==="realEstateApprentice"){
+  const eligible=Object.keys(propertyOwnership).map(Number).filter(i=>{
+   const own=propertyOwnership[i],space=spaces[i];
+   return own&&own.owner===playerIndex&&!own.coOwner&&!own.mortgaged&&space&&space[3]&&(own.houses||0)<4;
+  });
+  $("chanceCardTitle").textContent="GAYRİMENKUL ÇIRAĞI";
+  $("chanceCardDescription").textContent="Tebrikler! Gayrimenkul Kralı'nın yanında çırak olarak işe kabul edildin! Sahip olduğun arsaların arasından birini seç ve üzerine ücretsiz bir ev inşa et. Renk grubunun tamamına sahip olman gerekmez. Tek kullanımlıktır.";
+  $("chanceCardArt").classList.add("apprentice-card-art");
+  $("chanceCardArt").setAttribute("aria-label","Gayrimenkul Kralı'nın yanında çalışan çırak, şehir ve ev görseli");
+  $("chanceCardArt").innerHTML=[
+   '<svg viewBox="0 0 640 330" role="img" aria-hidden="true">',
+   '<defs><linearGradient id="apSky" x2="0" y2="1"><stop stop-color="#263e48"/><stop offset="1" stop-color="#111c25"/></linearGradient><linearGradient id="apGold" x2="0" y2="1"><stop stop-color="#ffe8a8"/><stop offset="1" stop-color="#a87932"/></linearGradient></defs>',
+   '<rect width="640" height="330" fill="url(#apSky)"/><circle cx="510" cy="66" r="42" fill="#f4d995" opacity=".2"/>',
+   '<path d="M0 270 85 200 155 245 245 155 330 230 420 145 520 230 590 180 640 220V330H0Z" fill="#172b2d"/>',
+   '<g fill="#344d48" stroke="#cda75d" stroke-width="4"><path d="M60 275V145l65-48 65 48v130Z"/><path d="M185 275V115l80-58 80 58v160Z"/><path d="M355 275V155l65-45 65 45v120Z"/></g>',
+   '<g fill="#f5d995"><path d="M82 174h18v28H82zm43 0h18v28h-18zm43 0h18v28h-18zM220 145h22v32h-22zm48 0h22v32h-22zm-48 62h22v32h-22zm48 0h22v32h-22zM385 180h18v27h-18zm42 0h18v27h-18z"/></g>',
+   '<g transform="translate(455 120)"><path d="M0 75 75 12l75 63v100H0Z" fill="#b88742" stroke="#f6dda0" stroke-width="5"/><path d="M-12 78 75 0l87 78" fill="none" stroke="#ffe8ae" stroke-width="13"/><rect x="58" y="105" width="35" height="70" rx="15" fill="#30251a"/><path d="M24 95h28v28H24zm75 0h28v28H99z" fill="#f6dfa5"/></g>',
+   '<g transform="translate(285 190)"><circle cx="0" cy="-35" r="25" fill="#d5a06f"/><path d="M-27-39q27-38 54 0v-18q-27-30-54 0Z" fill="#35251e"/><path d="M-42 75q2-76 42-76t42 76Z" fill="#b77b36" stroke="#f1d18b" stroke-width="4"/><path d="M-22 5h44l-22 35Z" fill="#f3d89b"/><path d="M-16 75v-31h32v31" fill="#17242b"/></g>',
+   '<path d="M30 300H610" stroke="url(#apGold)" stroke-width="5"/><text x="320" y="28" fill="#f6dda0" font-size="17" font-family="Georgia,serif" text-anchor="middle" letter-spacing="5">GAYRİMENKUL ÇIRAĞI</text></svg>'
+  ].join("");
+  const choices=$("chanceCardChoices");choices.innerHTML="";
+  if(!eligible.length){
+   $("chanceCardDescription").textContent+=" Uygun bir arsan olmadığı için kart Şans destesine geri döndü.";
+   chanceDeck.push(card);
+  }else{
+   const label=document.createElement("div");label.className="chance-choice-label";label.textContent="Ücretsiz ev koyacağın arsayı seç:";choices.appendChild(label);
+   eligible.forEach(i=>{
+    const own=propertyOwnership[i],button=document.createElement("button");button.type="button";button.className="chance-property-choice";
+    button.textContent=spaces[i][0]+" • "+(own.houses||0)+" ev";
+    button.addEventListener("click",()=>{
+     if(!propertyOwnership[i]||propertyOwnership[i].owner!==playerIndex||propertyOwnership[i].mortgaged||(propertyOwnership[i].houses||0)>=4)return;
+     propertyOwnership[i].houses=(propertyOwnership[i].houses||0)+1;
+     deedCurrentPrice(i,propertyOwnership[i]);refreshBoardDevelopment();updatePlayerPanels();
+     chanceDeck.push(card);
+     $("chanceCardDescription").textContent="Tebrikler! "+spaces[i][0]+" arsana ücretsiz 1 ev inşa edildi. Kart kullanıldı ve Şans destesine geri döndü.";
+     choices.innerHTML="";
+     $("closeChanceCard").focus();
+    });
+    choices.appendChild(button);
+   });
+  }
+  updatePlayerPanels();
+  $("closeChanceCard").textContent="KAPAT";
+  chanceCardModal.classList.remove("hidden");
+  return new Promise(resolve=>{
+   const close=()=>{chanceCardModal.classList.add("hidden");$("chanceCardArt").classList.remove("apprentice-card-art");$("chanceCardArt").innerHTML="";$("chanceCardChoices").innerHTML="";$("closeChanceCard").textContent="KAPAT";$("closeChanceCard").removeEventListener("click",close);resolve();};
+   $("closeChanceCard").addEventListener("click",close,{once:true});
+  });
+ }
+ $("chanceCardArt").classList.remove("apprentice-card-art");
+ $("chanceCardArt").innerHTML="";
+ $("chanceCardChoices").innerHTML="";
+ $("closeChanceCard").textContent="KAPAT";
  if(card.birthday){
   const others=playerAlive.map((alive,index)=>alive&&index!==playerIndex?index:-1).filter(index=>index>=0);
   others.forEach(index=>{pawnBalances[index]-=200;pawnBalances[playerIndex]+=200;});
