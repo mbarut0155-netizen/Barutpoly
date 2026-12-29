@@ -823,7 +823,7 @@ function showChanceCard(playerIndex){
    ? "Doğum günü hediyesi olarak diğer "+others.length+" oyuncunun her birinden 200 ₺ aldın. Toplam "+(others.length*200).toLocaleString("tr-TR")+" ₺ hesabına aktarıldı."
    : "Oyunda senden başka aktif oyuncu kalmadığı için ödeme yapılmadı.";
  }else if(card.loss){
-  if(financeApprenticeActive[playerIndex]&&applyFinanceApprenticePayment(playerIndex,card.amount)){description=card.amount.toLocaleString("tr-TR")+" ₺ gider iki taksite bölündü.";}else{pawnBalances[playerIndex]-=card.amount;description=card.amount.toLocaleString("tr-TR")+" ₺ beklenmedik gider olarak bakiyenden düşüldü."; }
+  if(financeApprenticeActive[playerIndex]){if(applyFinanceApprenticePayment(playerIndex,card.amount)){description=card.amount.toLocaleString("tr-TR")+" ₺ gider iki taksite bölündü.";}else{financeApprenticeActive[playerIndex]=false;pawnBalances[playerIndex]-=card.amount;description=card.amount.toLocaleString("tr-TR")+" ₺ beklenmedik gider olarak bakiyenden düşüldü.";}}else{pawnBalances[playerIndex]-=card.amount;description=card.amount.toLocaleString("tr-TR")+" ₺ beklenmedik gider olarak bakiyenden düşüldü."; }
  }else{
   pawnBalances[playerIndex]+=card.amount;
   description=card.amount.toLocaleString("tr-TR")+" ₺ kasadan hesabına aktarıldı.";
