@@ -1531,7 +1531,9 @@ $("rollDice").onclick=async()=>{
    result.textContent+=" • "+landedSpace[0]+" enerji kartı";
    await showEnergyCard(landedSpaceIndex);
  }
- if(a===b){
+ if(jailedPlayers[rollingPlayer]){
+   currentPlayer=nextActivePlayer(rollingPlayer);
+ }else if(a===b){
    result.textContent+=" • ÇİFT ZAR! "+pawnNames[rollingPlayer]+" tekrar oynayacak.";
    currentPlayer=rollingPlayer;
  }else{
