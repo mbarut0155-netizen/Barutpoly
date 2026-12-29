@@ -614,7 +614,7 @@ const professionIcons={
  "Verilmiş Sadakası Olan":{icon:"🛟",className:"charity"}
 };
 const pawnProfessions=[null,null,null,null];
-const startPassCounts=[0,0,0,0];
+const startPassCounts=[0,0,0,0];\nconst farmApprenticeBonus=[false,false,false,false];
 const professionOfferShown=[false,false,false,false];
 let realEstateKingClaimed=false;
 let logisticsKingClaimed=false;
@@ -656,7 +656,8 @@ const chanceCards=[
  {id:25,title:"GAYRİMENKUL ÇIRAĞI",special:"realEstateApprentice"},
  {id:26,title:"LOJİSTİK KRALININ ÇIRAĞI",special:"logisticsApprentice"},
  {id:27,title:"FİNANS BARONUNUN ÇIRAĞI",special:"financeApprentice"},
- {id:28,title:"ENERJİ BARONUNUN ÇIRAĞI",special:"energyApprentice"}
+ {id:28,title:"ENERJİ BARONUNUN ÇIRAĞI",special:"energyApprentice"},
+ {id:29,title:"TARLA KRALININ ÇIRAĞI",special:"farmApprentice"}
 ];
 let chanceDeck=[];
 function drawChanceCard(){
@@ -682,6 +683,34 @@ document.body.appendChild(chanceCardModal);
 function showChanceCard(playerIndex){
  const card=drawChanceCard();
  let description="";
+ if(card.special==="farmApprentice"){
+  let returnedToDeck=false;
+  $("chanceCardTitle").textContent="TARLA KRALININ ÇIRAĞI";
+  $("chanceCardDescription").textContent="Tarla Kralı'nın Çırağı seçildiniz! İstediğiniz herhangi bir TARLA kutusuna ışınlanabilirsiniz. Bir sonraki Başlangıç çizgisi geçişinizde normal 2.000 ₺ yerine 3.000 ₺ alacaksınız. Bu bonus yalnızca bir sonraki geçişte geçerlidir; sonrasında Başlangıç geçişlerinde yeniden sabit 2.000 ₺ kazanırsınız. Kart kullanıldıktan sonra Şans destesine geri döner.";
+  $("chanceCardArt").classList.add("farm-apprentice-card-art");
+  $("chanceCardArt").setAttribute("aria-label","Tarla Kralının çırağı, altın buğday tarlası ve çiftlik görseli");
+  $("chanceCardArt").innerHTML='<svg viewBox="0 0 640 330" role="img" aria-hidden="true"><defs><linearGradient id="farmSky" x2="0" y2="1"><stop stop-color="#34452b"/><stop offset="1" stop-color="#121b18"/></linearGradient><linearGradient id="farmGold" x2="0" y2="1"><stop stop-color="#fff0a6"/><stop offset="1" stop-color="#b18a32"/></linearGradient></defs><rect width="640" height="330" fill="url(#farmSky)"/><circle cx="510" cy="65" r="48" fill="#f6d994" opacity=".2"/><path d="M0 210 120 170 220 205 340 145 460 205 560 155 640 190V330H0Z" fill="#253d27"/><path d="M0 250Q160 190 320 250T640 230V330H0Z" fill="#425b2d"/><g stroke="url(#farmGold)" stroke-width="9" stroke-linecap="round" fill="none"><path d="M80 315Q130 245 115 175M140 315Q185 250 175 165M205 315Q245 240 230 170M280 315Q320 245 305 160M355 315Q390 240 380 165M430 315Q465 245 450 170M505 315Q540 240 525 165"/></g><g fill="#f6dda0"><path d="M110 180l-35-20 30 45zM115 170l35-25-25 48zM170 170l-35-20 30 45zM175 160l35-25-25 48zM230 175l-35-20 30 45zM305 165l-35-20 30 45zM380 170l-35-20 30 45zM450 175l-35-20 30 45zM525 170l-35-20 30 45z"/></g><path d="M70 292H570" stroke="url(#farmGold)" stroke-width="5"/><text x="320" y="34" fill="#f6dda0" font-size="18" font-family="Georgia,serif" text-anchor="middle" letter-spacing="4">TARLA KRALININ ÇIRAĞI</text></svg>';
+  const choices=$("chanceCardChoices");choices.innerHTML="";
+  const fields=spaces.map((s,i)=>s[0]==="TARLA"?i:-1).filter(i=>i>=0);
+  const label=document.createElement("div");label.className="chance-choice-label";label.textContent="Işınlanacağın tarla kutusunu seç:";choices.appendChild(label);
+  fields.forEach(i=>{
+   const button=document.createElement("button");button.type="button";button.className="chance-property-choice";button.textContent="🌾 Tarla kutusu "+(i+1);
+   button.addEventListener("click",()=>{
+    pawnPositions[playerIndex]=tileOrder.indexOf(i);renderPawns();
+    farmApprenticeBonus[playerIndex]=true;
+    chanceDeck.push(card);returnedToDeck=true;
+    $("chanceCardDescription").textContent="Tarla kutusuna ışınlandın. Bir sonraki Başlangıç geçişinde 3.000 ₺ kazanacaksın; sonraki geçişlerden itibaren normal 2.000 ₺ alacaksın. Kart Şans destesine geri döndü.";
+    choices.innerHTML="";$("closeChanceCard").focus();
+   });
+   choices.appendChild(button);
+  });
+  $("closeChanceCard").textContent="KAPAT";
+  chanceCardModal.classList.remove("hidden");
+  return new Promise(resolve=>{
+   const close=()=>{if(!returnedToDeck){chanceDeck.push(card);returnedToDeck=true;}chanceCardModal.classList.add("hidden");$("chanceCardArt").classList.remove("farm-apprentice-card-art");$("chanceCardArt").innerHTML="";$("chanceCardChoices").innerHTML="";$("closeChanceCard").textContent="KAPAT";$("closeChanceCard").removeEventListener("click",close);resolve();};
+   $("closeChanceCard").addEventListener("click",close,{once:true});
+  });
+ }
  if(card.special==="energyApprentice"){
   let returnedToDeck=false,paidTotal=0;
   $("chanceCardTitle").textContent="ENERJİ BARONUNUN ÇIRAĞI";
@@ -1257,7 +1286,7 @@ $("rollDice").onclick=async()=>{
  }
  if(passedStart){
    startPassCounts[rollingPlayer]++;
-   pawnBalances[rollingPlayer]+=2000;
+   const startReward=farmApprenticeBonus[rollingPlayer]?3000:2000;\n   farmApprenticeBonus[rollingPlayer]=false;\n   pawnBalances[rollingPlayer]+=startReward;
    const installmentsPaid=await processInstallments(rollingPlayer);
    updatePlayerPanels();
    if(!installmentsPaid){moving=false;button.disabled=false;syncTurnUI();return;}
@@ -1267,7 +1296,7 @@ $("rollDice").onclick=async()=>{
     if(currentPlayer<0)gameFinished=true;
     updatePlayerPanels();syncTurnUI();moving=false;button.disabled=false;return;
    }
-   result.textContent+=" • Başlangıçtan geçtin: +2.000 ₺";
+   result.textContent+=" • Başlangıçtan geçtin: +"+startReward.toLocaleString("tr-TR")+" ₺";
    await checkRealEstateKingOffer(rollingPlayer);
  }
  const landedSpaceIndex=tileOrder[pawnPositions[rollingPlayer]];
