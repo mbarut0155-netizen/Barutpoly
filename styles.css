@@ -737,3 +737,10 @@ body{background:radial-gradient(ellipse at 50% 8%,#3a2b20 0,#15151c 42%,#07080c 
 .bankrupt-button{border:1px solid #ff7777!important;background:linear-gradient(135deg,#e94343,#8f101b)!important;color:#fff!important;font-weight:950!important;box-shadow:0 3px 12px #0008!important}
 .player.player-eliminated{opacity:.42;filter:grayscale(1)}
 .player.player-eliminated::after{content:"ELENDİ";display:block;color:#ff7777;font-size:9px;font-weight:950;letter-spacing:1px}
+
+
+/* v84 - ipotekli tapu görseli ve ipoteği kaldırma butonu */
+.deed-photo:has(.mortgage-banner){display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;padding:16px;background:#171014!important;border-bottom-color:#b52b36}
+.mortgage-banner{display:flex;align-items:center;justify-content:center;width:min(88%,330px);min-height:78px;padding:12px 18px;background:linear-gradient(135deg,#ef4444,#9f101b);border:2px solid #ffb0b0;border-radius:8px;color:#fff;font-size:clamp(24px,7vw,38px);font-weight:1000;letter-spacing:3px;text-shadow:0 2px 5px #57000a;box-shadow:0 8px 24px #0009,inset 0 1px #ffffff66}
+.mortgage-owner{color:#ffe4e4;font-size:13px;font-weight:850;text-align:center;text-shadow:0 2px 4px #000;padding:4px 8px}
+.deed-buy.mortgage-release{background:linear-gradient(135deg,#a8e5bd,#38865a)!important;border-color:#8de1a9!important;color:#082b17!important}
