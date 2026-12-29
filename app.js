@@ -655,7 +655,8 @@ const chanceCards=[
  {id:24,title:"Beklenmedik büyük bir hukuki masraf çıktı.",amount:1500,loss:true},
  {id:25,title:"GAYRİMENKUL ÇIRAĞI",special:"realEstateApprentice"},
  {id:26,title:"LOJİSTİK KRALININ ÇIRAĞI",special:"logisticsApprentice"},
- {id:27,title:"FİNANS BARONUNUN ÇIRAĞI",special:"financeApprentice"}
+ {id:27,title:"FİNANS BARONUNUN ÇIRAĞI",special:"financeApprentice"},
+ {id:28,title:"ENERJİ BARONUNUN ÇIRAĞI",special:"energyApprentice"}
 ];
 let chanceDeck=[];
 function drawChanceCard(){
@@ -681,6 +682,60 @@ document.body.appendChild(chanceCardModal);
 function showChanceCard(playerIndex){
  const card=drawChanceCard();
  let description="";
+ if(card.special==="energyApprentice"){
+  let returnedToDeck=false,paidTotal=0;
+  $("chanceCardTitle").textContent="ENERJİ BARONUNUN ÇIRAĞI";
+  $("chanceCardDescription").textContent="Enerji Baronunun Çırağı seçildiniz! Diğer bütün oyuncular, sahip oldukları arsalar için 2 puan ve evleri için 1 puan sayılacak şekilde toplam puanlarının 50 katını sana ödeyecek. Kart kullanıldıktan sonra Şans destesine geri döner.";
+  $("chanceCardArt").classList.add("energy-apprentice-card-art");
+  $("chanceCardArt").setAttribute("aria-label","Enerji Baronunun çırağı, elektrik santrali ve altın enerji şimşekleri");
+  $("chanceCardArt").innerHTML=[
+   '<svg viewBox="0 0 640 330" role="img" aria-hidden="true">',
+   '<defs><linearGradient id="enSky" x2="0" y2="1"><stop stop-color="#183b48"/><stop offset="1" stop-color="#101820"/></linearGradient><linearGradient id="enGold" x2="0" y2="1"><stop stop-color="#fff2a8"/><stop offset="1" stop-color="#bb8028"/></linearGradient></defs>',
+   '<rect width="640" height="330" fill="url(#enSky)"/><circle cx="500" cy="65" r="55" fill="#f6d994" opacity=".16"/>',
+   '<path d="M0 260 105 215 205 245 320 170 430 240 535 185 640 230V330H0Z" fill="#172c34"/>',
+   '<g transform="translate(100 85)"><path d="M0 185V65L70 20 140 65V185Z" fill="#304a50" stroke="url(#enGold)" stroke-width="6"/><path d="M30 90h80M30 125h80M30 160h80" stroke="#d9c08a" stroke-width="7"/><path d="M155 185V35h95v150Z" fill="#233c45" stroke="url(#enGold)" stroke-width="6"/><path d="M175 65h55M175 100h55M175 135h55" stroke="#d9c08a" stroke-width="7"/></g>',
+   '<path d="M420 55 350 175h65l-35 105 125-155h-72l42-70Z" fill="url(#enGold)" stroke="#fff1b5" stroke-width="7" stroke-linejoin="round"/>',
+   '<path d="M45 295H595" stroke="url(#enGold)" stroke-width="5"/><text x="320" y="30" fill="#f6dda0" font-size="18" font-family="Georgia,serif" text-anchor="middle" letter-spacing="4">ENERJİ BARONUNUN ÇIRAĞI</text></svg>'
+  ].join("");
+  $("chanceCardChoices").innerHTML="";
+  $("closeChanceCard").textContent="ÖDEMELERİ AL";
+  chanceCardModal.classList.remove("hidden");
+  return new Promise(resolve=>{
+   const close=()=>{
+    if(!returnedToDeck){
+     playerAlive.forEach((alive,opponent)=>{
+      if(!alive||opponent===playerIndex)return;
+      let points=0;
+      Object.keys(propertyOwnership).forEach(key=>{
+       const deed=propertyOwnership[key],space=spaces[Number(key)];
+       if(!deed||!space||!space[3])return;
+       if(deed.owner===opponent||deed.coOwner===opponent)points+=2;
+       if(deed.owner===opponent)points+=(deed.houses||0);
+      });
+      const amount=points*50;
+      if(amount<=0)return;
+      const paid=Math.min(pawnBalances[opponent],amount);
+      pawnBalances[opponent]-=paid;
+      pawnBalances[playerIndex]+=paid;
+      paidTotal+=paid;
+      const unpaid=amount-paid;
+      if(unpaid>0)installmentDebts[opponent].push({recipient:playerIndex,propertyName:"Enerji Baronunun Çırağı",remaining:[unpaid]});
+     });
+     chanceDeck.push(card);returnedToDeck=true;
+     updatePlayerPanels();
+     $("chanceCardDescription").textContent="Enerji Baronunun Çırağı etkisi tamamlandı. Diğer oyunculardan "+paidTotal.toLocaleString("tr-TR")+" ₺ tahsil edildi; eksik kalan tutarlar borç olarak kaydedildi. Kart Şans destesine geri döndü.";
+    }
+    $("chanceCardArt").classList.remove("energy-apprentice-card-art");
+    $("chanceCardArt").innerHTML="";
+    $("chanceCardChoices").innerHTML="";
+    $("closeChanceCard").textContent="KAPAT";
+    $("closeChanceCard").removeEventListener("click",close);
+    chanceCardModal.classList.add("hidden");
+    resolve();
+   };
+   $("closeChanceCard").addEventListener("click",close,{once:true});
+  });
+ }
  if(card.special==="financeApprentice"){
   let returnedToDeck=false;
   $("chanceCardTitle").textContent="FİNANS BARONUNUN ÇIRAĞI";
