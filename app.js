@@ -614,7 +614,8 @@ const professionIcons={
  "Verilmiş Sadakası Olan":{icon:"🛟",className:"charity"}
 };
 const pawnProfessions=[null,null,null,null];
-const startPassCounts=[0,0,0,0];\nconst farmApprenticeBonus=[false,false,false,false];
+const startPassCounts=[0,0,0,0];
+const farmApprenticeBonus=[false,false,false,false];
 const professionOfferShown=[false,false,false,false];
 let realEstateKingClaimed=false;
 let logisticsKingClaimed=false;
