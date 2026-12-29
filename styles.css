@@ -803,3 +803,15 @@ body{background:radial-gradient(ellipse at 50% 8%,#3a2b20 0,#15151c 42%,#07080c 
 .profession-accept{border:1px solid #e7c77e;background:linear-gradient(135deg,#f3d995,#b78234);color:#271b08}
 .profession-reject{border:1px solid #8d7770;background:linear-gradient(135deg,#493c39,#28201f);color:#f0ded4}
 @media(max-width:420px){.profession-offer-art{height:155px}.profession-offer-content{padding:17px}.profession-offer-description{font-size:13px}}
+
+/* v107 - Lojistik Kralı yıldızlı ulaşım kartları */
+.tile.transport-tile .transport-star-button{position:absolute;z-index:8;top:3px;right:3px;width:24px;height:24px;padding:0;border:1px solid #f6d77e;border-radius:50%;background:#15120bdc;color:#ffe18a;font-size:17px;line-height:1;box-shadow:0 1px 5px #000b;cursor:pointer}
+.tile.transport-tile .transport-star-button:disabled{opacity:.42;cursor:not-allowed}
+.tile.transport-tile .transport-star-button.is-starred{background:linear-gradient(135deg,#fff0a8,#b87917);color:#4a2b00;box-shadow:0 0 10px #ffdc66}
+.tile.transport-tile.transport-starred{outline:3px solid #f4cf62;outline-offset:-3px;box-shadow:0 0 18px #f4cf62}
+.transport-star-action{width:100%;min-height:42px;margin-top:9px;border:1px solid #e7c77e;border-radius:9px;background:linear-gradient(135deg,#f3d995,#b78234);color:#271b08;font-weight:950}
+.transport-star-action:disabled{opacity:.45;filter:grayscale(1)}
+.logistics-offer-art{display:grid;place-items:center;background:radial-gradient(circle at 50% 45%,#41677c,#132432 72%);border-bottom-color:#e1bd70}
+.logistics-truck-art{font-size:112px;filter:drop-shadow(0 10px 10px #0009)}
+.logistics-offer-card{border-color:#d7b56d}
+.transport-card-starred .deed-photo{border-bottom-color:#ffd65c;box-shadow:inset 0 0 0 5px #d9a82e;background-image:linear-gradient(135deg,#d9a82e55,#fff0a855),var(--transport-photo)}
