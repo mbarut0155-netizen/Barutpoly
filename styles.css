@@ -808,7 +808,7 @@ body{background:radial-gradient(ellipse at 50% 8%,#3a2b20 0,#15151c 42%,#07080c 
 .tile.transport-tile .transport-star-button{position:absolute;z-index:8;top:3px;right:3px;width:24px;height:24px;padding:0;border:1px solid #f6d77e;border-radius:50%;background:#15120bdc;color:#ffe18a;font-size:17px;line-height:1;box-shadow:0 1px 5px #000b;cursor:pointer}
 .tile.transport-tile .transport-star-button:disabled{opacity:.42;cursor:not-allowed}
 .tile.transport-tile .transport-star-button.is-starred{background:linear-gradient(135deg,#fff0a8,#b87917);color:#4a2b00;box-shadow:0 0 10px #ffdc66}
-.tile.transport-tile.transport-starred{outline:3px solid #f4cf62;outline-offset:-3px;box-shadow:0 0 18px #f4cf62}
+
 .transport-star-action{width:100%;min-height:42px;margin-top:9px;border:1px solid #e7c77e;border-radius:9px;background:linear-gradient(135deg,#f3d995,#b78234);color:#271b08;font-weight:950}
 .transport-star-action:disabled{opacity:.45;filter:grayscale(1)}
 .logistics-offer-art{display:grid;place-items:center;background:radial-gradient(circle at 50% 45%,#41677c,#132432 72%);border-bottom-color:#e1bd70}
