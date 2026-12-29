@@ -381,8 +381,9 @@ function renderSelectedAsset(){
  if(own.mortgaged){photoEl.innerHTML='<div class="mortgage-banner">İPOTEKTE</div><div class="mortgage-owner">İpoteğe veren: '+pawnNames[own.mortgagedBy??own.owner]+'</div>';}
  else photoEl.style.backgroundImage=photo||"linear-gradient(135deg,#6b5945,#25232a)";
  const action=$("toggleAssetMortgage");
- action.disabled=!playerAlive[assetsPlayerIndex]||(own.mortgaged&&pawnBalances[assetsPlayerIndex]<price);
+ action.disabled=!playerAlive[assetsPlayerIndex]||assetsPlayerIndex!==currentPlayer||(own.mortgaged&&pawnBalances[assetsPlayerIndex]<price);
  action.addEventListener("click",()=>{
+  if(assetsPlayerIndex!==currentPlayer||!playerAlive[assetsPlayerIndex])return;
   if(own.mortgaged){if(pawnBalances[assetsPlayerIndex]<price)return;pawnBalances[assetsPlayerIndex]-=price;own.mortgaged=false;delete own.mortgagedBy;}
   else{pawnBalances[assetsPlayerIndex]+=mortgage;own.mortgaged=true;own.mortgagedBy=assetsPlayerIndex;}
   updatePlayerPanels();openPlayerAssets(assetsPlayerIndex);
