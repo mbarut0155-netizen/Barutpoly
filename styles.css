@@ -906,3 +906,5 @@ body{background:radial-gradient(ellipse at 50% 8%,#3a2b20 0,#15151c 42%,#07080c 
 .field-king-teleport-panel{border-color:#d8b75f;background:linear-gradient(155deg,#344328f5,#111914f5)}
 .field-king-teleport-panel .farm-destination-choice{width:100%;margin-bottom:9px}
 .field-king-teleport-panel .farm-destination-cancel{margin-top:0}
+
+.jail-choice-actions{display:grid;gap:10px;margin-top:18px}.jail-choice-actions button{border:1px solid #d7ad58;background:linear-gradient(135deg,#d8b25f,#8b6228);color:#17120a;border-radius:12px;padding:13px;font-weight:900}.jail-choice-actions button+button{background:#202630;color:#f8f4eb;border-color:#ffffff35}
