@@ -1288,7 +1288,8 @@ $("rollDice").onclick=async()=>{
  if(passedStart){
    startPassCounts[rollingPlayer]++;
    const startReward=farmApprenticeBonus[rollingPlayer]?3000:2000;
-   farmApprenticeBonus[rollingPlayer]=false;\n   pawnBalances[rollingPlayer]+=startReward;
+   farmApprenticeBonus[rollingPlayer]=false;
+   pawnBalances[rollingPlayer]+=startReward;
    const installmentsPaid=await processInstallments(rollingPlayer);
    updatePlayerPanels();
    if(!installmentsPaid){moving=false;button.disabled=false;syncTurnUI();return;}
