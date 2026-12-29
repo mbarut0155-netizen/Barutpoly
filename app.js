@@ -244,7 +244,14 @@ function showEnergyCard(spaceIndex){
 const pawnPositions=[0,0,0,0];
 const jailedPlayers=[false,false,false,false];
 const jailTurns=[0,0,0,0];
-const jailSpaceIndex=spaces.findIndex(s=>s[0]==="HAPİSHANE\\nZİYARETÇİ");
+const jailSpaceIndex=spaces.findIndex(s=>s[0]==="HAPİSHANE\nZİYARETÇİ");
+
+const jailExemptionModal=document.createElement("div");
+jailExemptionModal.className="chance-card-overlay hidden";
+jailExemptionModal.innerHTML='<section class="chance-card-panel" role="dialog" aria-modal="true"><div class="chance-card-art field-king-art"><span>🌾</span></div><div class="chance-card-kicker">BARUTPOLY • TARLA KRALI</div><h2>HAPİSHANE MUAFİYETİ</h2><p>Tarla Kralı olduğunuz için hapishaneden muafsınız. Hapse gönderilmeyeceksiniz.</p><button type="button" id="closeJailExemption">KAPAT</button></section>';
+document.body.appendChild(jailExemptionModal);
+function showJailExemption(){jailExemptionModal.classList.remove("hidden");return new Promise(resolve=>{$("closeJailExemption").onclick=()=>{jailExemptionModal.classList.add("hidden");resolve();};});}
+
 const jailChoiceModal=document.createElement("div");
 jailChoiceModal.className="chance-card-overlay hidden";
 jailChoiceModal.innerHTML='<section class="chance-card-panel" role="dialog" aria-modal="true"><div class="chance-card-art">🔒</div><div class="chance-card-kicker">BARUTPOLY • HAPİSHANE</div><h2>HAPİSHANEDE BEKLİYORSUN</h2><p id="jailChoiceText"></p><div class="jail-choice-actions"><button type="button" id="payJailFee">500 ₺ ÖDE VE ÇIK</button><button type="button" id="rollForJail">ZAR AT</button></div></section>';
