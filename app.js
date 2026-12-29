@@ -245,6 +245,18 @@ const pawnPositions=[0,0,0,0];
 const pawnColors=["blue","red","green","gold"];
 const pawnNames=["Barut","Oyuncu 2","Oyuncu 3","Oyuncu 4"];
 const pawnBalances=[15000,15000,15000,15000];
+const financeApprenticeActive=[false,false,false,false];
+function applyFinanceApprenticePayment(player,amount,recipient=null,spaceIndex=null){
+ if(!financeApprenticeActive[player]||amount<=0)return false;
+ const first=Math.ceil(amount/2),second=amount-first;
+ if(pawnBalances[player]<first)return false;
+ financeApprenticeActive[player]=false;
+ pawnBalances[player]-=first;
+ if(recipient!==null&&spaceIndex!==null)creditInstallment({recipient,spaceIndex},first);
+ if(second>0)installmentDebts[player].push({recipient,spaceIndex,propertyName:spaceIndex===null?"Para işlemi":spaces[spaceIndex][0],remaining:[second]});
+ $("rollResult").textContent="Finans Baronunun Çırağı: "+first.toLocaleString("tr-TR")+" ₺ hemen ödendi; "+second.toLocaleString("tr-TR")+" ₺ sonraki Başlangıç geçişinde ödenecek.";
+ return true;
+}
 const playerAlive=[true,true,true,true];
 let gameFinished=false;
 const propertyOwnership={};const installmentDebts=[[],[],[],[]];let lastDiceTotal=0;
@@ -586,7 +598,7 @@ async function processInstallments(playerIndex){
  $("rollResult").textContent+=" • Vadesi gelen taksitler ödendi.";
  return playerAlive[playerIndex];
 }
-function configurePropertyAction(i,price,rent,kind,mortgageBasePrice=price){const modal=kind==='city'?deedModal:kind==='transport'?transportModal:energyModal;const buy=modal.querySelector('.deed-buy');const agreement=modal.querySelector('.deed-pass');const owner=getPropertyOwner(i);const own=!!owner&&isDeedOwner(owner,currentPlayer);const owes=!!owner&&!owner.mortgaged&&(!own||owner.coOwner!==undefined&&owner.coOwner!==null);const due=own?Math.ceil(rent/2):rent;const canRelease=own&&owner.owner===currentPlayer&&!owner.coOwner&&owner.mortgaged;const canMortgage=own&&owner.owner===currentPlayer&&!owner.coOwner&&!owner.mortgaged;const mortgage=Math.round(mortgageBasePrice*0.6);buy.classList.toggle('rent-due',owes);buy.classList.toggle('mortgage-release',canRelease);buy.disabled=owes?pawnBalances[currentPlayer]<due:canRelease?pawnBalances[currentPlayer]<mortgageBasePrice:canMortgage?false:owner&&!owner.mortgaged?true:pawnBalances[currentPlayer]<price;buy.innerHTML=owes?(due.toLocaleString('tr-TR')+' ₺ <small>ÖDE</small>'):canRelease?(mortgageBasePrice.toLocaleString('tr-TR')+' ₺ <small>İPOTEĞİ KALDIR</small>'):canMortgage?(mortgage.toLocaleString('tr-TR')+' ₺ <small>İPOTEK ET</small>'):(!owner||(!own&&owner.mortgaged)?(price.toLocaleString('tr-TR')+' ₺ <small>SATIN AL</small>'):'İŞLEM YOK');agreement.textContent=owes?'ANLAŞ':'PAS GEÇ';agreement.disabled=false;agreement.onclick=()=>{if(owes){if(kind==="transport"&&owner.nextRentDouble)delete owner.nextRentDouble;activeAgreement={payer:currentPlayer,recipient:own?(owner.owner===currentPlayer?owner.coOwner:owner.owner):owner.owner,amount:due,spaceIndex:i,propertyName:spaces[i][0],modal};$("agreementMenuDescription").textContent=spaces[i][0]+" için normal kira "+rent.toLocaleString("tr-TR")+" ₺. Taksitli ödeme seçilirse toplam "+(rent*2).toLocaleString("tr-TR")+" ₺, üç taksite bölünür.";agreementMenu.classList.remove("hidden");}else{modal.classList.add('hidden');const done=window.__barutpolyResolveCard;window.__barutpolyResolveCard=null;if(done)done();}};const note=modal.querySelector('.deed-note');note.textContent=owes?(pawnNames[owner.owner]+' oyuncusuna '+rent.toLocaleString('tr-TR')+' ₺ kira ödeyeceksin.'):canRelease?'Bu tapunun ipoteğini '+mortgageBasePrice.toLocaleString('tr-TR')+' ₺ ödeyerek kaldırabilirsin.':canMortgage?'Tapunu ipotek ederek '+mortgage.toLocaleString('tr-TR')+' ₺ alabilirsin.':owner&&owner.mortgaged?(pawnNames[owner.mortgagedBy??owner.owner]+' tarafından ipotek edilmiş. İpotekli tapu normal satış bedeliyle satın alınabilir.'):owner?'Bu kart sana ait.':'Bu kart henüz satılmadı. Satın alma bedeli: '+price.toLocaleString('tr-TR')+' ₺.';buy.onclick=async()=>{if(owes){if(pawnBalances[currentPlayer]<due)return;pawnBalances[currentPlayer]-=due;collectDeedRent(i,currentPlayer,due);if(kind==="transport"&&owner.nextRentDouble)delete owner.nextRentDouble;}else if(canRelease){if(pawnBalances[currentPlayer]<mortgageBasePrice)return;pawnBalances[currentPlayer]-=mortgageBasePrice;owner.mortgaged=false;delete owner.mortgagedBy;}else if(canMortgage){pawnBalances[currentPlayer]+=mortgage;owner.mortgaged=true;owner.mortgagedBy=currentPlayer;}else if(!owner||(!own&&owner.mortgaged)){if(pawnBalances[currentPlayer]<price)return;pawnBalances[currentPlayer]-=price;propertyOwnership[i]={...(owner||{}),owner:currentPlayer,houses:owner?.houses||0,mortgaged:false,income:0,totalRentEarned:owner?.totalRentEarned||0,valuePenalty:owner?.valuePenalty||0,rentSinceReview:owner?.rentSinceReview||0,lapProgress:owner?.lapProgress||0};delete propertyOwnership[i].mortgagedBy;}else return;updatePlayerPanels();refreshTransportStars();modal.classList.add('hidden');const done=window.__barutpolyResolveCard;window.__barutpolyResolveCard=null;const offerPlayer=currentPlayer;await checkRealEstateKingOffer(offerPlayer);if(done)done();};}
+function configurePropertyAction(i,price,rent,kind,mortgageBasePrice=price){const modal=kind==='city'?deedModal:kind==='transport'?transportModal:energyModal;const buy=modal.querySelector('.deed-buy');const agreement=modal.querySelector('.deed-pass');const owner=getPropertyOwner(i);const own=!!owner&&isDeedOwner(owner,currentPlayer);const owes=!!owner&&!owner.mortgaged&&(!own||owner.coOwner!==undefined&&owner.coOwner!==null);const due=own?Math.ceil(rent/2):rent;const canRelease=own&&owner.owner===currentPlayer&&!owner.coOwner&&owner.mortgaged;const canMortgage=own&&owner.owner===currentPlayer&&!owner.coOwner&&!owner.mortgaged;const mortgage=Math.round(mortgageBasePrice*0.6);buy.classList.toggle('rent-due',owes);buy.classList.toggle('mortgage-release',canRelease);buy.disabled=owes?pawnBalances[currentPlayer]<due:canRelease?pawnBalances[currentPlayer]<mortgageBasePrice:canMortgage?false:owner&&!owner.mortgaged?true:pawnBalances[currentPlayer]<price;buy.innerHTML=owes?(due.toLocaleString('tr-TR')+' ₺ <small>ÖDE</small>'):canRelease?(mortgageBasePrice.toLocaleString('tr-TR')+' ₺ <small>İPOTEĞİ KALDIR</small>'):canMortgage?(mortgage.toLocaleString('tr-TR')+' ₺ <small>İPOTEK ET</small>'):(!owner||(!own&&owner.mortgaged)?(price.toLocaleString('tr-TR')+' ₺ <small>SATIN AL</small>'):'İŞLEM YOK');agreement.textContent=owes?'ANLAŞ':'PAS GEÇ';agreement.disabled=false;agreement.onclick=()=>{if(owes){if(kind==="transport"&&owner.nextRentDouble)delete owner.nextRentDouble;activeAgreement={payer:currentPlayer,recipient:own?(owner.owner===currentPlayer?owner.coOwner:owner.owner):owner.owner,amount:due,spaceIndex:i,propertyName:spaces[i][0],modal};$("agreementMenuDescription").textContent=spaces[i][0]+" için normal kira "+rent.toLocaleString("tr-TR")+" ₺. Taksitli ödeme seçilirse toplam "+(rent*2).toLocaleString("tr-TR")+" ₺, üç taksite bölünür.";agreementMenu.classList.remove("hidden");}else{modal.classList.add('hidden');const done=window.__barutpolyResolveCard;window.__barutpolyResolveCard=null;if(done)done();}};const note=modal.querySelector('.deed-note');note.textContent=owes?(pawnNames[owner.owner]+' oyuncusuna '+rent.toLocaleString('tr-TR')+' ₺ kira ödeyeceksin.'):canRelease?'Bu tapunun ipoteğini '+mortgageBasePrice.toLocaleString('tr-TR')+' ₺ ödeyerek kaldırabilirsin.':canMortgage?'Tapunu ipotek ederek '+mortgage.toLocaleString('tr-TR')+' ₺ alabilirsin.':owner&&owner.mortgaged?(pawnNames[owner.mortgagedBy??owner.owner]+' tarafından ipotek edilmiş. İpotekli tapu normal satış bedeliyle satın alınabilir.'):owner?'Bu kart sana ait.':'Bu kart henüz satılmadı. Satın alma bedeli: '+price.toLocaleString('tr-TR')+' ₺.';buy.onclick=async()=>{if(owes){if(financeApprenticeActive[currentPlayer]){if(!applyFinanceApprenticePayment(currentPlayer,due,owner.coOwner!==undefined&&owner.coOwner!==null?(owner.owner===currentPlayer?owner.coOwner:owner.owner):owner.owner,i))return;}else{if(pawnBalances[currentPlayer]<due)return;pawnBalances[currentPlayer]-=due;collectDeedRent(i,currentPlayer,due);}if(kind==="transport"&&owner.nextRentDouble)delete owner.nextRentDouble;}else if(canRelease){if(financeApprenticeActive[currentPlayer]){if(!applyFinanceApprenticePayment(currentPlayer,mortgageBasePrice))return;}else{if(pawnBalances[currentPlayer]<mortgageBasePrice)return;pawnBalances[currentPlayer]-=mortgageBasePrice;}owner.mortgaged=false;delete owner.mortgagedBy;}else if(canMortgage){pawnBalances[currentPlayer]+=mortgage;owner.mortgaged=true;owner.mortgagedBy=currentPlayer;}else if(!owner||(!own&&owner.mortgaged)){if(financeApprenticeActive[currentPlayer]){if(!applyFinanceApprenticePayment(currentPlayer,price))return;}else{if(pawnBalances[currentPlayer]<price)return;pawnBalances[currentPlayer]-=price;}propertyOwnership[i]={...(owner||{}),owner:currentPlayer,houses:owner?.houses||0,mortgaged:false,income:0,totalRentEarned:owner?.totalRentEarned||0,valuePenalty:owner?.valuePenalty||0,rentSinceReview:owner?.rentSinceReview||0,lapProgress:owner?.lapProgress||0};delete propertyOwnership[i].mortgagedBy;}else return;updatePlayerPanels();refreshTransportStars();modal.classList.add('hidden');const done=window.__barutpolyResolveCard;window.__barutpolyResolveCard=null;const offerPlayer=currentPlayer;await checkRealEstateKingOffer(offerPlayer);if(done)done();};}
 // Meslek kazanan oyuncunun piyonu, mesleğine ait simgeye dönüşür.
 const professionIcons={
  "Gayrimenkul Kralı":{icon:"🏰",className:"realestate"},
@@ -637,7 +649,8 @@ const chanceCards=[
  {id:23,title:"Ticaret yaptığın kişi borcunu ödemedi.",amount:1200,loss:true},
  {id:24,title:"Beklenmedik büyük bir hukuki masraf çıktı.",amount:1500,loss:true},
  {id:25,title:"GAYRİMENKUL ÇIRAĞI",special:"realEstateApprentice"},
- {id:26,title:"LOJİSTİK KRALININ ÇIRAĞI",special:"logisticsApprentice"}
+ {id:26,title:"LOJİSTİK KRALININ ÇIRAĞI",special:"logisticsApprentice"},
+ {id:27,title:"FİNANS BARONUNUN ÇIRAĞI",special:"financeApprentice"}
 ];
 let chanceDeck=[];
 function drawChanceCard(){
@@ -663,6 +676,40 @@ document.body.appendChild(chanceCardModal);
 function showChanceCard(playerIndex){
  const card=drawChanceCard();
  let description="";
+ if(card.special==="financeApprentice"){
+  let returnedToDeck=false;
+  $("chanceCardTitle").textContent="FİNANS BARONUNUN ÇIRAĞI";
+  $("chanceCardDescription").textContent="Tebrikler! Finans Baronunun yanında çırak olarak işe kabul edildin! Yapacağın bir sonraki para işlemi iki eşit taksite bölünecek. İlk yarısını hemen, ikinci yarısını başlangıç çizgisini bir sonraki geçişinde ödeyeceksin. Mülk alımı, kira, vergi, ceza ve diğer ödemeler dahildir. Tek kullanımlıktır.";
+  $("chanceCardArt").classList.add("finance-apprentice-card-art");
+  $("chanceCardArt").setAttribute("aria-label","Finans Baronunun çırağı, altın para ve finans belgeleri görseli");
+  $("chanceCardArt").innerHTML=[
+   '<svg viewBox="0 0 640 330" role="img" aria-hidden="true">',
+   '<defs><linearGradient id="finSky" x2="0" y2="1"><stop stop-color="#243b4b"/><stop offset="1" stop-color="#121a24"/></linearGradient><linearGradient id="finGold" x2="0" y2="1"><stop stop-color="#fff0b3"/><stop offset="1" stop-color="#b17b2d"/></linearGradient></defs>',
+   '<rect width="640" height="330" fill="url(#finSky)"/><circle cx="510" cy="70" r="48" fill="#f7d994" opacity=".16"/>',
+   '<path d="M0 270 110 220 220 250 330 185 450 245 550 190 640 235V330H0Z" fill="#172a32"/>',
+   '<g transform="translate(90 80)"><rect x="0" y="20" width="280" height="180" rx="12" fill="#e5d4ad" stroke="url(#finGold)" stroke-width="7"/><path d="M35 65h205M35 105h205M35 145h130" stroke="#7b6848" stroke-width="9" stroke-linecap="round"/><path d="M195 145h45" stroke="#7b6848" stroke-width="9" stroke-linecap="round"/></g>',
+   '<g transform="translate(420 160)"><circle r="92" fill="url(#finGold)" stroke="#fff0c4" stroke-width="7"/><circle r="70" fill="none" stroke="#8f6229" stroke-width="5"/><text y="27" text-anchor="middle" font-size="92" font-family="Georgia,serif" font-weight="bold" fill="#76501f">₺</text></g>',
+   '<path d="M55 292H585" stroke="url(#finGold)" stroke-width="5"/><text x="320" y="34" fill="#f6dda0" font-size="18" font-family="Georgia,serif" text-anchor="middle" letter-spacing="4">FİNANS BARONUNUN ÇIRAĞI</text></svg>'
+  ].join("");
+  $("chanceCardChoices").innerHTML="";
+  $("closeChanceCard").textContent="KAPAT";
+  chanceCardModal.classList.remove("hidden");
+  return new Promise(resolve=>{
+   const close=()=>{
+    if(!returnedToDeck){chanceDeck.push(card);returnedToDeck=true;}
+    financeApprenticeActive[playerIndex]=true;
+    $("chanceCardDescription").textContent="Kartın etkisi aktif! Yapacağın ilk para ödemesi iki eşit taksite bölünecek.";
+    $("chanceCardArt").classList.remove("finance-apprentice-card-art");
+    $("chanceCardArt").innerHTML="";
+    $("chanceCardChoices").innerHTML="";
+    chanceCardModal.classList.add("hidden");
+    $("closeChanceCard").textContent="KAPAT";
+    $("closeChanceCard").removeEventListener("click",close);
+    resolve();
+   };
+   $("closeChanceCard").addEventListener("click",close,{once:true});
+  });
+ }
  if(card.special==="logisticsApprentice"){
   let returnedToDeck=false;
   const eligible=Object.keys(propertyOwnership).map(Number).filter(i=>{
@@ -812,6 +859,7 @@ function bankruptCurrentPlayer(force=false){
  Object.keys(propertyOwnership).forEach(key=>{const deed=propertyOwnership[key];if(!deed)return;if(deed.owner===eliminated){if(deed.coOwner!==undefined&&deed.coOwner!==null){deed.owner=deed.coOwner;delete deed.coOwner;if(deed.mortgaged)deed.mortgagedBy=deed.owner;}else delete propertyOwnership[key];}else if(deed.coOwner===eliminated)delete deed.coOwner;});
  refreshBoardDevelopment();
  pawnBalances[eliminated]=0;
+ financeApprenticeActive[eliminated]=false;
  if(pawnProfessions[eliminated]==="Lojistik Kralı"){logisticsStarredCard=null;refreshTransportStars();}
  pawnProfessions[eliminated]=null;
  refreshTransportStars();
@@ -965,7 +1013,7 @@ function renderSelectedAsset(){
  else photoEl.style.backgroundImage=photo||"linear-gradient(135deg,#6b5945,#25232a)";
  $("toggleAssetMortgage").addEventListener("click",()=>{
   if(assetsPlayerIndex!==currentPlayer||!playerAlive[assetsPlayerIndex])return;
-  if(own.mortgaged){if(pawnBalances[assetsPlayerIndex]<price)return;pawnBalances[assetsPlayerIndex]-=price;own.mortgaged=false;delete own.mortgagedBy;}
+  if(own.mortgaged){if(financeApprenticeActive[assetsPlayerIndex]){if(!applyFinanceApprenticePayment(assetsPlayerIndex,price))return;}else{if(pawnBalances[assetsPlayerIndex]<price)return;pawnBalances[assetsPlayerIndex]-=price;}own.mortgaged=false;delete own.mortgagedBy;}
   else{pawnBalances[assetsPlayerIndex]+=mortgage;own.mortgaged=true;own.mortgagedBy=assetsPlayerIndex;}
   updatePlayerPanels();openPlayerAssets(assetsPlayerIndex);const again=$("playerAssetsList").querySelector('input[data-asset="'+i+'"]');if(again){again.checked=true;selectedAssetIndex=i;renderSelectedAsset();}
  });
@@ -981,7 +1029,7 @@ function renderSelectedAsset(){
  $("buildAssetHouse").addEventListener("click",()=>{
   const status=houseBuildStatus(i,assetsPlayerIndex);
   if(!status.ok||assetsPlayerIndex!==currentPlayer||!playerAlive[assetsPlayerIndex])return;
-  pawnBalances[assetsPlayerIndex]-=status.cost;
+  if(financeApprenticeActive[assetsPlayerIndex]){if(!applyFinanceApprenticePayment(assetsPlayerIndex,status.cost))return;}else pawnBalances[assetsPlayerIndex]-=status.cost;
   if(status.hotelReady){status.group.forEach(x=>{propertyOwnership[x.n].houses=5;if(pawnProfessions[assetsPlayerIndex]==="Gayrimenkul Kralı")propertyOwnership[x.n].realEstateKingBuilt=true;});}
   else{own.houses=(own.houses||0)+1;if(pawnProfessions[assetsPlayerIndex]==="Gayrimenkul Kralı")own.realEstateKingBuilt=true;}
   deedCurrentPrice(i,own);
