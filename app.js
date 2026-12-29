@@ -341,24 +341,92 @@ $("rejectInstallments").addEventListener("click",()=>{
  }
  activeAgreement=null;
 });
-function processInstallments(playerIndex){
+function creditInstallment(debt,amount){
+ if(playerAlive[debt.recipient])pawnBalances[debt.recipient]+=amount;
+ const own=propertyOwnership[debt.spaceIndex];
+ if(own&&own.owner===debt.recipient){own.income=(own.income||0)+amount;own.totalRentEarned=(own.totalRentEarned||0)+amount;own.rentSinceReview=(own.rentSinceReview||0)+amount;deedCurrentPrice(debt.spaceIndex,own);}
+}
+function forcedBankruptcyNotice(playerIndex){
+ const notice=document.createElement("div");notice.className="forced-bankruptcy-notice";
+ notice.innerHTML='<div><strong>İFLAS</strong><p>Taksitlerinizi ödeyemediğiniz için iflas ettiniz.</p></div>';
+ document.body.appendChild(notice);
+ setTimeout(()=>notice.remove(),4500);
+}
+function forcedAssetValue(i,own){
+ const s=spaces[i];
+ const base=transportNames.includes(s[0])||["Elektrik Santrali","Su Deposu"].includes(s[0])?(Number(String(s[1]).replace(/\\./g,""))||0):deedCurrentPrice(i,own);
+ const mortgage=own.mortgaged?0:Math.round(base*.6);
+ const houseCost=houseBuildCost(s[0]);
+ const houses=(s[3]&&houseCost!==null)?Math.max(0,own.houses||0)*Math.floor(houseCost/2):0;
+ return {mortgage,houseCost,houseRefund:houseCost===null?0:Math.floor(houseCost/2),houses};
+}
+function openForcedInstallmentCollection(playerIndex,debt,shortfall){
+ const overlay=document.createElement("div");overlay.className="deed-overlay forced-installment-overlay";
+ const card=document.createElement("section");card.className="forced-installment-card";card.setAttribute("role","dialog");card.setAttribute("aria-modal","true");
+ overlay.appendChild(card);document.body.appendChild(overlay);
+ return new Promise(resolve=>{
+  const render=()=>{
+   const owned=Object.keys(propertyOwnership).map(Number).filter(i=>propertyOwnership[i]?.owner===playerIndex);
+   let potential=0;
+   const rows=owned.map(i=>{
+    const own=propertyOwnership[i],v=forcedAssetValue(i,own);potential+=v.mortgage+v.houses;
+    return {i,own,v};
+   });
+   const remaining=debt.remaining[0];
+   card.innerHTML='<div class="forced-installment-kicker">BARUTPOLY • ZORUNLU TAHSİLAT</div><h2>TAKSİT ÖDEMESİ</h2><p class="forced-installment-player">'+pawnNames[playerIndex]+'</p><div class="forced-installment-amount">Kalan borç: <b>'+remaining.toLocaleString("tr-TR")+' ₺</b></div><p class="forced-installment-instruction">Borç kapanmadan oyuna devam edemezsin. Tapularını ipotek et veya evlerini sat. İşlemden gelen para otomatik olarak takside aktarılır.</p><div class="forced-installment-assets">'+(rows.length?rows.map(({i,own,v})=>'<article class="forced-installment-asset"><b>'+spaces[i][0]+'</b><small>'+(own.mortgaged?'İPOTEKTE':'İPOTEKSİZ')+' • '+(own.houses||0)+' ev/seviye</small><div>'+(v.mortgage?'<button data-mortgage="'+i+'">İPOTEK ET · '+v.mortgage.toLocaleString("tr-TR")+' ₺</button>':'')+(v.houses?'<button data-sell-house="'+i+'">EV SAT · '+v.houseRefund.toLocaleString("tr-TR")+' ₺</button>':'')+((!v.mortgage&&!v.houses)?'<small>Satılabilir varlık yok</small>':'')+'</div></article>').join(""):'<p>Satılabilir varlık bulunamadı.</p>')+'</div><div class="forced-installment-footer"><span>Mevcut bakiye: <b>'+pawnBalances[playerIndex].toLocaleString("tr-TR")+' ₺</b></span><span>Karşılanabilir varlık: <b>'+potential.toLocaleString("tr-TR")+' ₺</b></span></div>';
+   if(potential<remaining){
+    overlay.remove();
+    resolve(false);
+    return;
+   }
+   card.querySelectorAll("[data-mortgage]").forEach(button=>button.onclick=()=>{
+    const i=Number(button.dataset.mortgage),own=propertyOwnership[i];if(!own||own.owner!==playerIndex||own.mortgaged)return;
+    const value=forcedAssetValue(i,own).mortgage;if(!value)return;
+    own.mortgaged=true;own.mortgagedBy=playerIndex;pawnBalances[playerIndex]+=value;
+    const paid=Math.min(pawnBalances[playerIndex],debt.remaining[0]);pawnBalances[playerIndex]-=paid;debt.remaining[0]-=paid;if(debt.remaining[0]<=0){creditInstallment(debt,paid);debt.remaining.shift();overlay.remove();resolve(true);return;}
+    creditInstallment(debt,paid);refreshBoardDevelopment();updatePlayerPanels();render();
+   });
+   card.querySelectorAll("[data-sell-house]").forEach(button=>button.onclick=()=>{
+    const i=Number(button.dataset.sellHouse),own=propertyOwnership[i];if(!own||own.owner!==playerIndex||(own.houses||0)<=0)return;
+    const v=forcedAssetValue(i,own),refund=v.houseRefund;if(!refund)return;
+    own.houses=Math.max(0,(own.houses||0)-1);pawnBalances[playerIndex]+=refund;
+    const paid=Math.min(pawnBalances[playerIndex],debt.remaining[0]);pawnBalances[playerIndex]-=paid;debt.remaining[0]-=paid;
+    creditInstallment(debt,paid);
+    if(debt.remaining[0]<=0){debt.remaining.shift();overlay.remove();refreshBoardDevelopment();updatePlayerPanels();resolve(true);return;}
+    refreshBoardDevelopment();updatePlayerPanels();render();
+   });
+  };
+  render();
+ });
+}
+async function processInstallments(playerIndex){
  const debts=installmentDebts[playerIndex]||[];
- const messages=[];
- for(let d=0;d<debts.length;){
-  const debt=debts[d],amount=debt.remaining[0];
-  if(pawnBalances[playerIndex]<amount){
-   messages.push(debt.propertyName+" için "+amount.toLocaleString("tr-TR")+" ₺ taksit ödenemedi; sonraki Başlangıç geçişinde tekrar denenecek.");
-   d++;continue;
+ while(debts.length&&playerAlive[playerIndex]){
+  const debt=debts[0],amount=debt.remaining[0]||0;
+  const available=Math.min(pawnBalances[playerIndex],amount);
+  if(available>0){pawnBalances[playerIndex]-=available;debt.remaining[0]-=available;creditInstallment(debt,available);}
+  if(debt.remaining[0]<=0){debt.remaining.shift();if(!debt.remaining.length)debts.shift();continue;}
+  const shortfall=debt.remaining[0];
+  let potential=0;
+  Object.keys(propertyOwnership).map(Number).filter(i=>propertyOwnership[i]?.owner===playerIndex).forEach(i=>{const v=forcedAssetValue(i,propertyOwnership[i]);potential+=v.mortgage+v.houses;});
+  if(potential<shortfall){
+   bankruptCurrentPlayer(true);
+   forcedBankruptcyNotice(playerIndex);
+   updatePlayerPanels();
+   return false;
   }
-  pawnBalances[playerIndex]-=amount;
-  if(playerAlive[debt.recipient])pawnBalances[debt.recipient]+=amount;
-  const own=propertyOwnership[debt.spaceIndex];
-  if(own&&own.owner===debt.recipient){own.income=(own.income||0)+amount;own.totalRentEarned=(own.totalRentEarned||0)+amount;own.rentSinceReview=(own.rentSinceReview||0)+amount;deedCurrentPrice(debt.spaceIndex,own);}
-  debt.remaining.shift();
-  messages.push(debt.propertyName+" taksiti ödendi: "+amount.toLocaleString("tr-TR")+" ₺.");
-  if(!debt.remaining.length)debts.splice(d,1);else d++;
+  const paid=await openForcedInstallmentCollection(playerIndex,debt,shortfall);
+  if(!paid){
+   bankruptCurrentPlayer(true);
+   forcedBankruptcyNotice(playerIndex);
+   updatePlayerPanels();
+   return false;
+  }
+  if(!debt.remaining.length)debts.shift();
+  updatePlayerPanels();
  }
- if(messages.length)$("rollResult").textContent+=" • "+messages.join(" ");
+ $("rollResult").textContent+=" • Vadesi gelen taksitler ödendi.";
+ return playerAlive[playerIndex];
 }
 function configurePropertyAction(i,price,rent,kind,mortgageBasePrice=price){const modal=kind==='city'?deedModal:kind==='transport'?transportModal:energyModal;const buy=modal.querySelector('.deed-buy');const agreement=modal.querySelector('.deed-pass');const owner=getPropertyOwner(i);const own=!!owner&&owner.owner===currentPlayer;const owes=!!owner&&!own&&!owner.mortgaged;const canRelease=own&&owner.mortgaged;const canMortgage=own&&!owner.mortgaged;const mortgage=Math.round(mortgageBasePrice*0.6);buy.classList.toggle('rent-due',owes);buy.classList.toggle('mortgage-release',canRelease);buy.disabled=owes?pawnBalances[currentPlayer]<rent:canRelease?pawnBalances[currentPlayer]<mortgageBasePrice:canMortgage?false:owner&&!owner.mortgaged?true:pawnBalances[currentPlayer]<price;buy.innerHTML=owes?(rent.toLocaleString('tr-TR')+' ₺ <small>ÖDE</small>'):canRelease?(mortgageBasePrice.toLocaleString('tr-TR')+' ₺ <small>İPOTEĞİ KALDIR</small>'):canMortgage?(mortgage.toLocaleString('tr-TR')+' ₺ <small>İPOTEK ET</small>'):(!owner||(!own&&owner.mortgaged)?(price.toLocaleString('tr-TR')+' ₺ <small>SATIN AL</small>'):'İŞLEM YOK');agreement.textContent=owes?'ANLAŞ':'PAS GEÇ';agreement.disabled=false;agreement.onclick=()=>{if(owes){activeAgreement={payer:currentPlayer,recipient:owner.owner,amount:rent,spaceIndex:i,propertyName:spaces[i][0],modal};$("agreementMenuDescription").textContent=spaces[i][0]+" için normal kira "+rent.toLocaleString("tr-TR")+" ₺. Taksitli ödeme seçilirse toplam "+(rent*2).toLocaleString("tr-TR")+" ₺, üç taksite bölünür.";agreementMenu.classList.remove("hidden");}else{modal.classList.add('hidden');const done=window.__barutpolyResolveCard;window.__barutpolyResolveCard=null;if(done)done();}};const note=modal.querySelector('.deed-note');note.textContent=owes?(pawnNames[owner.owner]+' oyuncusuna '+rent.toLocaleString('tr-TR')+' ₺ kira ödeyeceksin.'):canRelease?'Bu tapunun ipoteğini '+mortgageBasePrice.toLocaleString('tr-TR')+' ₺ ödeyerek kaldırabilirsin.':canMortgage?'Tapunu ipotek ederek '+mortgage.toLocaleString('tr-TR')+' ₺ alabilirsin.':owner&&owner.mortgaged?(pawnNames[owner.mortgagedBy??owner.owner]+' tarafından ipotek edilmiş. İpotekli tapu normal satış bedeliyle satın alınabilir.'):owner?'Bu kart sana ait.':'Bu kart henüz satılmadı. Satın alma bedeli: '+price.toLocaleString('tr-TR')+' ₺.';buy.onclick=async()=>{if(owes){if(pawnBalances[currentPlayer]<rent)return;pawnBalances[currentPlayer]-=rent;pawnBalances[owner.owner]+=rent;owner.income=(owner.income||0)+rent;owner.totalRentEarned=(owner.totalRentEarned||0)+rent;owner.rentSinceReview=(owner.rentSinceReview||0)+rent;deedCurrentPrice(i,owner);}else if(canRelease){if(pawnBalances[currentPlayer]<mortgageBasePrice)return;pawnBalances[currentPlayer]-=mortgageBasePrice;owner.mortgaged=false;delete owner.mortgagedBy;}else if(canMortgage){pawnBalances[currentPlayer]+=mortgage;owner.mortgaged=true;owner.mortgagedBy=currentPlayer;}else if(!owner||(!own&&owner.mortgaged)){if(pawnBalances[currentPlayer]<price)return;pawnBalances[currentPlayer]-=price;propertyOwnership[i]={...(owner||{}),owner:currentPlayer,houses:owner?.houses||0,mortgaged:false,income:0,totalRentEarned:owner?.totalRentEarned||0,valuePenalty:owner?.valuePenalty||0,rentSinceReview:owner?.rentSinceReview||0,lapProgress:owner?.lapProgress||0};delete propertyOwnership[i].mortgagedBy;}else return;updatePlayerPanels();refreshTransportStars();modal.classList.add('hidden');const done=window.__barutpolyResolveCard;window.__barutpolyResolveCard=null;const offerPlayer=currentPlayer;await checkRealEstateKingOffer(offerPlayer);if(done)done();};}
 // Meslek kazanan oyuncunun piyonu, mesleğine ait simgeye dönüşür.
@@ -394,10 +462,14 @@ function syncTurnUI(){
  $("rollDice").disabled=finished;
  document.querySelectorAll(".player").forEach((panel,i)=>panel.classList.toggle("active",!finished&&i===currentPlayer));
 }
-function bankruptCurrentPlayer(){
- if(moving||gameFinished||currentPlayer<0||!playerAlive[currentPlayer])return;
+function bankruptCurrentPlayer(force=false){
+ if((moving&&!force)||gameFinished||currentPlayer<0||!playerAlive[currentPlayer])return;
  const eliminated=currentPlayer;
- if(!confirm(pawnNames[eliminated]+" iflas edecek. Tüm tapuları ve mal varlığı bankaya dönecek. Bu işlem geri alınamaz. Onaylıyor musun?"))return;
+ if(!force&&!confirm(pawnNames[eliminated]+" iflas edecek. Tüm tapuları ve mal varlığı bankaya dönecek. Bu işlem geri alınamaz. Onaylıyor musun?"))return;
+ if(force){
+  (installmentDebts[eliminated]||[]).forEach(debt=>{const total=(debt.remaining||[]).reduce((sum,n)=>sum+n,0);if(total>0&&playerAlive[debt.recipient])pawnBalances[debt.recipient]+=total;});
+  installmentDebts[eliminated]=[];
+ }
  Object.keys(propertyOwnership).forEach(key=>{if(propertyOwnership[key]&&propertyOwnership[key].owner===eliminated)delete propertyOwnership[key];});
  refreshBoardDevelopment();
  pawnBalances[eliminated]=0;
@@ -731,8 +803,9 @@ $("rollDice").onclick=async()=>{
  if(passedStart){
    startPassCounts[rollingPlayer]++;
    pawnBalances[rollingPlayer]+=2000;
-   processInstallments(rollingPlayer);
+   const installmentsPaid=await processInstallments(rollingPlayer);
    updatePlayerPanels();
+   if(!installmentsPaid){moving=false;button.disabled=false;syncTurnUI();return;}
    result.textContent+=" • Başlangıçtan geçtin: +2.000 ₺";
    await checkRealEstateKingOffer(rollingPlayer);
  }
