@@ -283,27 +283,63 @@ agreementMenu.innerHTML=`
 document.body.appendChild(agreementMenu);
 let activeAgreement=null;
 $("agreementMenuBack").addEventListener("click",()=>agreementMenu.classList.add("hidden"));
-$("installmentPayment").addEventListener("click",()=>{
+const installmentApproval=document.createElement("div");
+installmentApproval.className="deed-overlay hidden";
+installmentApproval.id="installmentApproval";
+installmentApproval.innerHTML=`
+ <section class="agreement-menu-card" role="dialog" aria-modal="true" aria-labelledby="installmentApprovalTitle">
+  <div class="deed-kicker">BARUTPOLY • ÖDEME ONAYI</div>
+  <h2 id="installmentApprovalTitle">Taksitli ödeme talebi</h2>
+  <p id="installmentApprovalDescription"></p>
+  <div class="installment-approval-actions">
+   <button type="button" id="acceptInstallments">KABUL ET</button>
+   <button type="button" id="rejectInstallments">REDDET</button>
+  </div>
+ </section>`;
+document.body.appendChild(installmentApproval);
+function finishInstallmentAgreement(){
  const a=activeAgreement;
  if(!a||!playerAlive[a.payer]||!playerAlive[a.recipient])return;
  const total=a.amount*2,base=Math.floor(total/3),remainder=total%3;
  const installments=[base+(remainder>0?1:0),base+(remainder>1?1:0),base];
  const first=installments[0];
- if(pawnBalances[a.payer]<first){$("agreementMenuDescription").textContent="İlk taksiti ödemek için bakiyen yetersiz.";return;}
+ if(pawnBalances[a.payer]<first){
+  installmentApproval.classList.add("hidden");
+  agreementMenu.classList.remove("hidden");
+  $("agreementMenuDescription").textContent="İlk taksiti ödemek için bakiyen yetersiz.";
+  return;
+ }
  pawnBalances[a.payer]-=first;
  pawnBalances[a.recipient]+=first;
  const own=propertyOwnership[a.spaceIndex];
  if(own&&own.owner===a.recipient){own.income=(own.income||0)+first;own.totalRentEarned=(own.totalRentEarned||0)+first;own.rentSinceReview=(own.rentSinceReview||0)+first;deedCurrentPrice(a.spaceIndex,own);}
- if(installments[1]+installments[2]>0){
-  installmentDebts[a.payer].push({recipient:a.recipient,spaceIndex:a.spaceIndex,propertyName:a.propertyName,remaining:installments.slice(1)});
- }
+ installmentDebts[a.payer].push({recipient:a.recipient,spaceIndex:a.spaceIndex,propertyName:a.propertyName,remaining:installments.slice(1)});
  updatePlayerPanels();
- agreementMenu.classList.add("hidden");
+ installmentApproval.classList.add("hidden");
  a.modal.classList.add("hidden");
  const done=window.__barutpolyResolveCard;window.__barutpolyResolveCard=null;
- $("rollResult").textContent=pawnNames[a.payer]+" ilk taksiti "+first.toLocaleString("tr-TR")+" ₺ ödedi. Kalan iki taksit, sonraki Başlangıç geçişlerinde tahsil edilecek.";
+ $("rollResult").textContent=pawnNames[a.recipient]+" taksitli ödemeyi kabul etti. "+pawnNames[a.payer]+" ilk taksiti "+first.toLocaleString("tr-TR")+" ₺ ödedi; kalan iki taksit sonraki Başlangıç geçişlerinde tahsil edilecek.";
  activeAgreement=null;
  if(done)done();
+}
+$("installmentPayment").addEventListener("click",()=>{
+ const a=activeAgreement;
+ if(!a||!playerAlive[a.payer]||!playerAlive[a.recipient])return;
+ agreementMenu.classList.add("hidden");
+ $("installmentApprovalDescription").textContent=pawnNames[a.payer]+" oyuncusu, "+a.propertyName+" mülkünün "+a.amount.toLocaleString("tr-TR")+" ₺ kirasını toplam "+(a.amount*2).toLocaleString("tr-TR")+" ₺ olarak üç taksitte ödemek istiyor. Kabul ediyor musun?";
+ installmentApproval.classList.remove("hidden");
+});
+$("acceptInstallments").addEventListener("click",finishInstallmentAgreement);
+$("rejectInstallments").addEventListener("click",()=>{
+ const a=activeAgreement;
+ installmentApproval.classList.add("hidden");
+ if(a){
+  $("rollResult").textContent=pawnNames[a.recipient]+" taksitli ödeme teklifini reddetti. Normal kira ödemesi devam ediyor.";
+  a.modal.classList.remove("hidden");
+  const done=window.__barutpolyResolveCard;
+  // Kart açık kalır; borçlu normal ÖDE seçeneğini kullanabilir.
+ }
+ activeAgreement=null;
 });
 function processInstallments(playerIndex){
  const debts=installmentDebts[playerIndex]||[];
