@@ -401,28 +401,22 @@ function openForcedInstallmentCollection(playerIndex,debt,shortfall){
 }
 async function processInstallments(playerIndex){
  const debts=installmentDebts[playerIndex]||[];
- while(debts.length&&playerAlive[playerIndex]){
-  const debt=debts[0],amount=debt.remaining[0]||0;
+ for(let d=0;d<debts.length&&playerAlive[playerIndex];){
+  const debt=debts[d],amount=debt.remaining[0]||0;
   const available=Math.min(pawnBalances[playerIndex],amount);
   if(available>0){pawnBalances[playerIndex]-=available;debt.remaining[0]-=available;creditInstallment(debt,available);}
-  if(debt.remaining[0]<=0){debt.remaining.shift();if(!debt.remaining.length)debts.shift();continue;}
+  if(debt.remaining[0]<=0){debt.remaining.shift();if(!debt.remaining.length)debts.splice(d,1);else d++;continue;}
   const shortfall=debt.remaining[0];
   let potential=0;
   Object.keys(propertyOwnership).map(Number).filter(i=>propertyOwnership[i]?.owner===playerIndex).forEach(i=>{const v=forcedAssetValue(i,propertyOwnership[i]);potential+=v.mortgage+v.houses;});
   if(potential<shortfall){
-   bankruptCurrentPlayer(true);
-   forcedBankruptcyNotice(playerIndex);
-   updatePlayerPanels();
-   return false;
+   bankruptCurrentPlayer(true);forcedBankruptcyNotice(playerIndex);updatePlayerPanels();return false;
   }
   const paid=await openForcedInstallmentCollection(playerIndex,debt,shortfall);
   if(!paid){
-   bankruptCurrentPlayer(true);
-   forcedBankruptcyNotice(playerIndex);
-   updatePlayerPanels();
-   return false;
+   bankruptCurrentPlayer(true);forcedBankruptcyNotice(playerIndex);updatePlayerPanels();return false;
   }
-  if(!debt.remaining.length)debts.shift();
+  if(!debt.remaining.length)debts.splice(d,1);else d++;
   updatePlayerPanels();
  }
  $("rollResult").textContent+=" • Vadesi gelen taksitler ödendi.";
