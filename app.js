@@ -681,34 +681,58 @@ chanceCardModal.innerHTML=`
   <button type="button" id="closeChanceCard">KAPAT</button>
  </section>`;
 document.body.appendChild(chanceCardModal);
+const farmApprenticeDestinationModal=document.createElement("div");
+farmApprenticeDestinationModal.className="farm-destination-overlay hidden";
+farmApprenticeDestinationModal.innerHTML='<section class="farm-destination-panel" role="dialog" aria-modal="true" aria-labelledby="farmDestinationTitle"><h2 id="farmDestinationTitle">TARLA SEÇ</h2><p>Haritadan gitmek istediğin tarla kutusunu seç. Işınlanmak istemiyorsan iptal edebilirsin.</p><div id="farmDestinationChoices" class="farm-destination-choices"></div><button type="button" id="cancelFarmTeleport" class="farm-destination-cancel">IŞINLANMAKTAN VAZGEÇ / İPTAL</button></section>';
+document.body.appendChild(farmApprenticeDestinationModal);
+function showFarmApprenticeDestination(playerIndex){
+ const choices=$("farmDestinationChoices");choices.innerHTML="";
+ const fields=spaces.map((s,i)=>s[0]==="TARLA"?i:-1).filter(i=>i>=0);
+ fields.forEach(i=>{
+  const button=document.createElement("button");button.type="button";button.className="farm-destination-choice";button.textContent="🌾 Tarla kutusu";
+  button.addEventListener("click",()=>{
+   pawnPositions[playerIndex]=tileOrder.indexOf(i);
+   farmApprenticeBonus[playerIndex]=true;
+   renderPawns();
+   finish();
+  });
+  choices.appendChild(button);
+ });
+ farmApprenticeDestinationModal.classList.remove("hidden");
+ return new Promise(resolve=>{
+  let completed=false;
+  const finish=()=>{
+   if(completed)return;completed=true;
+   farmApprenticeDestinationModal.classList.add("hidden");
+   $("cancelFarmTeleport").removeEventListener("click",cancel);
+   resolve();
+  };
+  const cancel=()=>finish();
+  $("cancelFarmTeleport").addEventListener("click",cancel,{once:true});
+ });
+}
 function showChanceCard(playerIndex){
  const card=drawChanceCard();
  let description="";
  if(card.special==="farmApprentice"){
-  let returnedToDeck=false;
   $("chanceCardTitle").textContent="TARLA KRALININ ÇIRAĞI";
-  $("chanceCardDescription").textContent="Tarla Kralı'nın Çırağı seçildiniz! İstediğiniz herhangi bir TARLA kutusuna ışınlanabilirsiniz. Bir sonraki Başlangıç çizgisi geçişinizde normal 2.000 ₺ yerine 3.000 ₺ alacaksınız. Bu bonus yalnızca bir sonraki geçişte geçerlidir; sonrasında Başlangıç geçişlerinde yeniden sabit 2.000 ₺ kazanırsınız. Kart kullanıldıktan sonra Şans destesine geri döner.";
+  $("chanceCardDescription").textContent="Tarla Kralı'nın Çırağı seçildiniz! İsterseniz herhangi bir TARLA kutusuna ışınlanabilirsiniz. Bir sonraki Başlangıç geçişinizde 2.000 ₺ yerine 3.000 ₺ kazanacaksınız. Işınlanmak zorunlu değildir.";
   $("chanceCardArt").classList.add("farm-apprentice-card-art");
   $("chanceCardArt").setAttribute("aria-label","Tarla Kralının çırağı, altın buğday tarlası ve çiftlik görseli");
   $("chanceCardArt").innerHTML='<svg viewBox="0 0 640 330" role="img" aria-hidden="true"><defs><linearGradient id="farmSky" x2="0" y2="1"><stop stop-color="#34452b"/><stop offset="1" stop-color="#121b18"/></linearGradient><linearGradient id="farmGold" x2="0" y2="1"><stop stop-color="#fff0a6"/><stop offset="1" stop-color="#b18a32"/></linearGradient></defs><rect width="640" height="330" fill="url(#farmSky)"/><circle cx="510" cy="65" r="48" fill="#f6d994" opacity=".2"/><path d="M0 210 120 170 220 205 340 145 460 205 560 155 640 190V330H0Z" fill="#253d27"/><path d="M0 250Q160 190 320 250T640 230V330H0Z" fill="#425b2d"/><g stroke="url(#farmGold)" stroke-width="9" stroke-linecap="round" fill="none"><path d="M80 315Q130 245 115 175M140 315Q185 250 175 165M205 315Q245 240 230 170M280 315Q320 245 305 160M355 315Q390 240 380 165M430 315Q465 245 450 170M505 315Q540 240 525 165"/></g><g fill="#f6dda0"><path d="M110 180l-35-20 30 45zM115 170l35-25-25 48zM170 170l-35-20 30 45zM175 160l35-25-25 48zM230 175l-35-20 30 45zM305 165l-35-20 30 45zM380 170l-35-20 30 45zM450 175l-35-20 30 45zM525 170l-35-20 30 45z"/></g><path d="M70 292H570" stroke="url(#farmGold)" stroke-width="5"/><text x="320" y="34" fill="#f6dda0" font-size="18" font-family="Georgia,serif" text-anchor="middle" letter-spacing="4">TARLA KRALININ ÇIRAĞI</text></svg>';
-  const choices=$("chanceCardChoices");choices.innerHTML="";
-  const fields=spaces.map((s,i)=>s[0]==="TARLA"?i:-1).filter(i=>i>=0);
-  const label=document.createElement("div");label.className="chance-choice-label";label.textContent="Işınlanacağın tarla kutusunu seç:";choices.appendChild(label);
-  fields.forEach(i=>{
-   const button=document.createElement("button");button.type="button";button.className="chance-property-choice";button.textContent="🌾 Tarla kutusu "+(i+1);
-   button.addEventListener("click",()=>{
-    pawnPositions[playerIndex]=tileOrder.indexOf(i);renderPawns();
-    farmApprenticeBonus[playerIndex]=true;
-    chanceDeck.push(card);returnedToDeck=true;
-    $("chanceCardDescription").textContent="Tarla kutusuna ışınlandın. Bir sonraki Başlangıç geçişinde 3.000 ₺ kazanacaksın; sonraki geçişlerden itibaren normal 2.000 ₺ alacaksın. Kart Şans destesine geri döndü.";
-    choices.innerHTML="";$("closeChanceCard").focus();
-   });
-   choices.appendChild(button);
-  });
+  $("chanceCardChoices").innerHTML="";
   $("closeChanceCard").textContent="KAPAT";
   chanceCardModal.classList.remove("hidden");
   return new Promise(resolve=>{
-   const close=()=>{if(!returnedToDeck){chanceDeck.push(card);returnedToDeck=true;}chanceCardModal.classList.add("hidden");$("chanceCardArt").classList.remove("farm-apprentice-card-art");$("chanceCardArt").innerHTML="";$("chanceCardChoices").innerHTML="";$("closeChanceCard").textContent="KAPAT";$("closeChanceCard").removeEventListener("click",close);resolve();};
+   const close=()=>{
+    chanceDeck.push(card);
+    chanceCardModal.classList.add("hidden");
+    $("chanceCardArt").classList.remove("farm-apprentice-card-art");
+    $("chanceCardArt").innerHTML="";
+    $("chanceCardChoices").innerHTML="";
+    $("closeChanceCard").removeEventListener("click",close);
+    showFarmApprenticeDestination(playerIndex).then(resolve);
+   };
    $("closeChanceCard").addEventListener("click",close,{once:true});
   });
  }
