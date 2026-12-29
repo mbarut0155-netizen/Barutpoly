@@ -609,6 +609,63 @@ function selectLogisticsStar(i){const p=pawnProfessions.findIndex(x=>x==="Lojist
 function refreshTransportStars(){transportNames.forEach(name=>{const i=spaces.findIndex(s=>s[0]===name),tile=document.querySelector('.tile[data-slot="'+tileOrder.indexOf(i)+'"]');if(!tile)return;const b=tile.querySelector(".transport-star-button"),p=pawnProfessions.findIndex(x=>x==="Lojistik Kralı"),star=logisticsStarredCard===i&&p>=0;tile.classList.remove("transport-starred");if(b){b.textContent=star?"★":"☆";b.classList.toggle("is-starred",star);b.disabled=p<0||currentPlayer!==p||transportOwnedCount(p)!==4||propertyOwnership[i]?.owner!==p;}});}
 let moving=false;
 let currentPlayer=0;
+
+/* Şans kartları: her kart destede bir kez çıkar, deste bitince yeniden karıştırılır. */
+const chanceCards=[
+ {id:6,title:"Unuttuğun bir banka hesabında para buldun.",amount:300},
+ {id:7,title:"Bir yarışmada ikinci oldun.",amount:700},
+ {id:8,title:"Ektiğin ürünlerden beklenenden fazla verim aldın.",amount:1200},
+ {id:9,title:"Bir yakınından hediye aldın.",amount:400},
+ {id:10,title:"Yaptığın ticaretten güzel kâr ettin.",amount:2000},
+ {id:11,title:"Devletin verdiği başarı ödülünü kazandın.",amount:1800},
+ {id:12,title:"Eski bir alacağını tahsil ettin.",amount:900},
+ {id:13,title:"Bir bilgi yarışmasında dereceye girdin.",amount:1400},
+ {id:14,title:"Kiraya verdiğin mülk için peşin ödeme aldın.",amount:1600},
+ {id:15,title:"Doğum günün kutlu olsun!",birthday:true}
+];
+let chanceDeck=[];
+function drawChanceCard(){
+ if(!chanceDeck.length){
+  chanceDeck=chanceCards.slice();
+  for(let i=chanceDeck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[chanceDeck[i],chanceDeck[j]]=[chanceDeck[j],chanceDeck[i]];}
+ }
+ return chanceDeck.pop();
+}
+const chanceCardModal=document.createElement("div");
+chanceCardModal.id="chanceCardModal";
+chanceCardModal.className="chance-card-overlay hidden";
+chanceCardModal.innerHTML=`
+ <section class="chance-card-panel" role="dialog" aria-modal="true" aria-labelledby="chanceCardTitle">
+  <div class="chance-card-art" role="img" aria-label="Altın hazine sandığı"></div>
+  <div class="chance-card-kicker">BARUTPOLY • ŞANS KARTI</div>
+  <h2 id="chanceCardTitle"></h2>
+  <p id="chanceCardDescription"></p>
+  <button type="button" id="closeChanceCard">KAPAT</button>
+ </section>`;
+document.body.appendChild(chanceCardModal);
+function showChanceCard(playerIndex){
+ const card=drawChanceCard();
+ let description="";
+ if(card.birthday){
+  const others=playerAlive.map((alive,index)=>alive&&index!==playerIndex?index:-1).filter(index=>index>=0);
+  others.forEach(index=>{pawnBalances[index]-=200;pawnBalances[playerIndex]+=200;});
+  description=others.length
+   ? "Doğum günü hediyesi olarak diğer "+others.length+" oyuncunun her birinden 200 ₺ aldın. Toplam "+(others.length*200).toLocaleString("tr-TR")+" ₺ hesabına aktarıldı."
+   : "Oyunda senden başka aktif oyuncu kalmadığı için ödeme yapılmadı.";
+ }else{
+  pawnBalances[playerIndex]+=card.amount;
+  description=card.amount.toLocaleString("tr-TR")+" ₺ kasadan hesabına aktarıldı.";
+ }
+ updatePlayerPanels();
+ $("chanceCardTitle").textContent=card.title;
+ $("chanceCardDescription").textContent=description;
+ chanceCardModal.classList.remove("hidden");
+ return new Promise(resolve=>{
+  const close=()=>{chanceCardModal.classList.add("hidden");$("closeChanceCard").removeEventListener("click",close);resolve();};
+  $("closeChanceCard").addEventListener("click",close,{once:true});
+ });
+}
+
 function nextActivePlayer(from){
  for(let step=1;step<=pawnNames.length;step++){const candidate=(from+step)%pawnNames.length;if(playerAlive[candidate])return candidate;}
  return -1;
@@ -976,6 +1033,7 @@ $("rollDice").onclick=async()=>{
  const landedSpaceIndex=tileOrder[pawnPositions[rollingPlayer]];
  const landedSpace=spaces[landedSpaceIndex];
  if(landedSpace&&transportNames.includes(landedSpace[0]))await checkLogisticsKingOffer(rollingPlayer);
+ if(landedSpace&&landedSpace[0]==="Şans"){result.textContent+=" • Şans kartı";await showChanceCard(rollingPlayer);}
  if(landedSpace && landedSpace[3]){
    result.textContent+=" • "+landedSpace[0]+" tapusu";
    await showDeedCard(landedSpaceIndex);
