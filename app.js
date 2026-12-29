@@ -53,8 +53,7 @@ function buildBoard(){
      };
      tile.style.setProperty("--transport-photo",'url("'+transportPhotos[s[0]]+'")');
      tile.setAttribute("aria-label",s[0]);
-     tile.innerHTML='<span class="tile-name">'+s[0]+'</span><span class="price">'+s[1]+' ₺</span><button type="button" class="transport-star-button" data-transport-space="'+spaceIndex+'">☆</button>';
-     tile.querySelector(".transport-star-button").addEventListener("click",event=>{event.stopPropagation();selectLogisticsStar(spaceIndex);});
+     tile.innerHTML='<span class="tile-name">'+s[0]+'</span><span class="price">'+s[1]+' ₺</span>';
    } else if(s[3]){
      tile.style.setProperty("--group-color",s[3]);
      const cityPhotos={
