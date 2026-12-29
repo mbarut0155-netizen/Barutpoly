@@ -884,3 +884,11 @@ body{background:radial-gradient(ellipse at 50% 8%,#3a2b20 0,#15151c 42%,#07080c 
 .farm-destination-choices{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:12px}
 .farm-destination-choice,.farm-destination-cancel{min-height:44px;padding:9px;border:1px solid #c5a45a;border-radius:9px;background:linear-gradient(135deg,#3d5839,#1d3024);color:#fff0cf;font-weight:850;font-size:12px}
 .farm-destination-cancel{width:100%;border-color:#b98776;background:linear-gradient(135deg,#6c342b,#3b1d1b);color:#fff0e8}
+
+/* v138 - Verilmis Sadikasi Olan karti ve kurtar butonu */
+.chance-card-art.charity-apprentice-card-art{background:#142a31;overflow:hidden;aspect-ratio:16/8.2}
+.chance-card-art.charity-apprentice-card-art svg{display:block;width:100%;height:100%}
+.charity-accept,.charity-reject{width:100%;min-height:46px;border-radius:10px;font-weight:950;letter-spacing:.7px}
+.chance-card-choices .charity-accept{border:1px solid #f0d18a;background:linear-gradient(135deg,#f2d58f,#b27b2d);color:#211707}
+.chance-card-choices .charity-reject{border:1px solid #8d7770;background:linear-gradient(135deg,#493c39,#28201f);color:#f0ded4}
+.charity-rescue-button{display:block;width:100%;margin-top:6px;padding:6px 9px;border:1px solid #f0d18a;border-radius:8px;background:linear-gradient(135deg,#f2d58f,#b27b2d);color:#241707;font-size:10px;font-weight:1000;letter-spacing:.8px;cursor:pointer}
