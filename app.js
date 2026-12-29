@@ -663,6 +663,7 @@ function showChanceCard(playerIndex){
  const card=drawChanceCard();
  let description="";
  if(card.special==="realEstateApprentice"){
+  let returnedToDeck=false;
   const eligible=Object.keys(propertyOwnership).map(Number).filter(i=>{
    const own=propertyOwnership[i],space=spaces[i];
    return own&&own.owner===playerIndex&&!own.coOwner&&!own.mortgaged&&space&&space[3]&&(own.houses||0)<4;
@@ -685,7 +686,7 @@ function showChanceCard(playerIndex){
   const choices=$("chanceCardChoices");choices.innerHTML="";
   if(!eligible.length){
    $("chanceCardDescription").textContent+=" Uygun bir arsan olmadığı için kart Şans destesine geri döndü.";
-   chanceDeck.push(card);
+   chanceDeck.push(card);returnedToDeck=true;
   }else{
    const label=document.createElement("div");label.className="chance-choice-label";label.textContent="Ücretsiz ev koyacağın arsayı seç:";choices.appendChild(label);
    eligible.forEach(i=>{
@@ -695,7 +696,7 @@ function showChanceCard(playerIndex){
      if(!propertyOwnership[i]||propertyOwnership[i].owner!==playerIndex||propertyOwnership[i].mortgaged||(propertyOwnership[i].houses||0)>=4)return;
      propertyOwnership[i].houses=(propertyOwnership[i].houses||0)+1;
      deedCurrentPrice(i,propertyOwnership[i]);refreshBoardDevelopment();updatePlayerPanels();
-     chanceDeck.push(card);
+     chanceDeck.push(card);returnedToDeck=true;
      $("chanceCardDescription").textContent="Tebrikler! "+spaces[i][0]+" arsana ücretsiz 1 ev inşa edildi. Kart kullanıldı ve Şans destesine geri döndü.";
      choices.innerHTML="";
      $("closeChanceCard").focus();
@@ -707,7 +708,7 @@ function showChanceCard(playerIndex){
   $("closeChanceCard").textContent="KAPAT";
   chanceCardModal.classList.remove("hidden");
   return new Promise(resolve=>{
-   const close=()=>{chanceCardModal.classList.add("hidden");$("chanceCardArt").classList.remove("apprentice-card-art");$("chanceCardArt").innerHTML="";$("chanceCardChoices").innerHTML="";$("closeChanceCard").textContent="KAPAT";$("closeChanceCard").removeEventListener("click",close);resolve();};
+   const close=()=>{if(!returnedToDeck){chanceDeck.push(card);returnedToDeck=true;}chanceCardModal.classList.add("hidden");$("chanceCardArt").classList.remove("apprentice-card-art");$("chanceCardArt").innerHTML="";$("chanceCardChoices").innerHTML="";$("closeChanceCard").textContent="KAPAT";$("closeChanceCard").removeEventListener("click",close);resolve();};
    $("closeChanceCard").addEventListener("click",close,{once:true});
   });
  }
