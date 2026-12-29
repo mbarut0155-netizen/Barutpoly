@@ -772,3 +772,13 @@ body{background:radial-gradient(ellipse at 50% 8%,#3a2b20 0,#15151c 42%,#07080c 
 /* v98 - gökdelen kira satırı */
 .deed-rent-grid .deed-skyscraper{grid-column:1/-1;border-color:#d9b5ff88;background:linear-gradient(110deg,#a875d522,#ffffff08);}
 .deed-rent-grid .deed-skyscraper span{color:#e5ccff;font-weight:850}.deed-rent-grid .deed-skyscraper b{color:#f0dfff}
+
+/* v100 - harita arsa gelisimi ve ev satisi */
+.tile{position:relative}
+.development-marker{position:absolute;z-index:5;left:50%;bottom:3px;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;max-width:95%;padding:2px 5px;border:1px solid #ffffff80;border-radius:6px;background:#17130fe8;color:#fff;font-size:clamp(9px,1.25vw,14px);font-weight:950;line-height:1.15;white-space:nowrap;text-shadow:0 1px 2px #000;box-shadow:0 2px 5px #0008}
+.development-houses{border-color:#8fd69b;background:#102d1ceF}
+.development-hotel{border-color:#f2c46b;background:#49300deF;font-size:clamp(13px,1.6vw,18px)}
+.development-skyscraper{border-color:#d6b3ff;background:#29153feF;font-size:clamp(14px,1.7vw,19px)}
+.player-asset-buttons{grid-template-columns:1fr 1fr}
+.player-asset-buttons .house-sell-action{grid-column:1/-1;background:linear-gradient(135deg,#f2d7d7,#a84646)!important;border-color:#e7a0a0!important;color:#3c0909!important}
+.player-asset-buttons .house-sell-action:disabled{background:#555!important;border-color:#666!important;color:#aaa!important}
