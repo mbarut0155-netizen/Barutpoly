@@ -782,3 +782,24 @@ body{background:radial-gradient(ellipse at 50% 8%,#3a2b20 0,#15151c 42%,#07080c 
 .player-asset-buttons{grid-template-columns:1fr 1fr}
 .player-asset-buttons .house-sell-action{grid-column:1/-1;background:linear-gradient(135deg,#f2d7d7,#a84646)!important;border-color:#e7a0a0!important;color:#3c0909!important}
 .player-asset-buttons .house-sell-action:disabled{background:#555!important;border-color:#666!important;color:#aaa!important}
+
+/* v104 - Gayrimenkul Krali meslek teklif karti */
+.profession-offer-overlay{position:fixed;inset:0;z-index:10050;display:flex;align-items:center;justify-content:center;padding:16px;background:#050709e8;backdrop-filter:blur(8px)}
+.profession-offer-overlay.hidden{display:none}
+.profession-offer-card{width:min(440px,100%);max-height:min(92vh,760px);overflow:auto;border:1px solid #c9a65d;border-radius:18px;background:linear-gradient(155deg,#262a25,#101416 72%);box-shadow:0 24px 80px #000c;color:#f7edda}
+.profession-offer-art{height:190px;position:relative;overflow:hidden;background:#172321;border-bottom:2px solid #c9a65d}
+.profession-offer-art svg{display:block;width:100%;height:100%;object-fit:cover}
+.profession-art-badge{position:absolute;right:16px;top:14px;width:52px;height:52px;display:grid;place-items:center;border:1px solid #f3d99a;border-radius:50%;background:#141d1bdc;color:#f2d18b;font-size:31px;box-shadow:0 0 24px #e4bd6a44}
+.profession-offer-content{padding:20px 22px 22px;text-align:center}
+.profession-offer-kicker{font-size:10px;font-weight:900;letter-spacing:3px;color:#d7b875}
+.profession-offer-content h2{margin:9px 0 5px;color:#ffe5a7;font:900 clamp(22px,6vw,29px) Georgia,serif;letter-spacing:1px}
+.profession-offer-player{margin:0;color:#c9c3b6;font-size:13px}
+.profession-offer-divider{height:1px;margin:17px 0;background:linear-gradient(90deg,transparent,#b99350,transparent)}
+.profession-offer-content h3{margin:0 0 8px;color:#e7c985;font-size:12px;letter-spacing:2px}
+.profession-offer-description{margin:0;color:#eee7d8;font-size:14px;line-height:1.65}
+.profession-offer-note{margin:12px 0 0;color:#c5b58e;font-size:11px;line-height:1.5}
+.profession-offer-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:19px}
+.profession-offer-actions button{min-height:48px;border-radius:10px;font-weight:950;letter-spacing:1px}
+.profession-accept{border:1px solid #e7c77e;background:linear-gradient(135deg,#f3d995,#b78234);color:#271b08}
+.profession-reject{border:1px solid #8d7770;background:linear-gradient(135deg,#493c39,#28201f);color:#f0ded4}
+@media(max-width:420px){.profession-offer-art{height:155px}.profession-offer-content{padding:17px}.profession-offer-description{font-size:13px}}
