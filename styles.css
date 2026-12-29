@@ -768,3 +768,7 @@ body{background:radial-gradient(ellipse at 50% 8%,#3a2b20 0,#15151c 42%,#07080c 
 .player-asset-action.house-build-action:not(:disabled){background:linear-gradient(135deg,#5ce28b,#168447)!important;border-color:#83f0aa!important;color:#062b15!important;box-shadow:0 0 0 2px #37d97830}
 .house-build-note{font-size:10px!important;color:#aaa!important;text-align:center;margin-top:8px!important}
 @media(max-width:560px){.player-assets-layout{grid-template-columns:1fr}.player-assets-list{grid-template-columns:1fr 1fr}.player-asset-buttons{grid-template-columns:1fr 1fr}.player-asset-details{padding:10px}}
+
+/* v98 - gökdelen kira satırı */
+.deed-rent-grid .deed-skyscraper{grid-column:1/-1;border-color:#d9b5ff88;background:linear-gradient(110deg,#a875d522,#ffffff08);}
+.deed-rent-grid .deed-skyscraper span{color:#e5ccff;font-weight:850}.deed-rent-grid .deed-skyscraper b{color:#f0dfff}
