@@ -692,7 +692,6 @@ function showFarmApprenticeDestination(playerIndex){
   const button=document.createElement("button");button.type="button";button.className="farm-destination-choice";button.textContent="🌾 Tarla kutusu";
   button.addEventListener("click",()=>{
    pawnPositions[playerIndex]=tileOrder.indexOf(i);
-   farmApprenticeBonus[playerIndex]=true;
    renderPawns();
    finish();
   });
@@ -726,6 +725,7 @@ function showChanceCard(playerIndex){
   return new Promise(resolve=>{
    const close=()=>{
     chanceDeck.push(card);
+    farmApprenticeBonus[playerIndex]=true;
     chanceCardModal.classList.add("hidden");
     $("chanceCardArt").classList.remove("farm-apprentice-card-art");
     $("chanceCardArt").innerHTML="";
