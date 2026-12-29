@@ -752,3 +752,19 @@ body{background:radial-gradient(ellipse at 50% 8%,#3a2b20 0,#15151c 42%,#07080c 
 .player-assets-layout{display:grid;grid-template-columns:minmax(150px,.8fr) minmax(0,1.2fr);gap:12px}.player-assets-list{display:grid;align-content:start;gap:7px}.player-asset-option{display:flex;align-items:center;gap:8px;padding:10px;border:1px solid #ffffff24;border-radius:9px;background:#ffffff09;cursor:pointer}.player-asset-option input{accent-color:#d8ae5d;width:17px;height:17px}.player-asset-option span{flex:1;font-size:13px;font-weight:800}.player-asset-option small{font-size:9px;color:#d9b875}.player-assets-empty,.player-asset-preview>p{color:#bdb4a5;font-size:13px;line-height:1.5}
 .player-asset-card{padding:12px;border:1px solid #c49a4e66;border-radius:12px;background:#ffffff08}.player-asset-photo{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:130px;border-radius:8px;background-size:cover;background-position:center;overflow:hidden}.player-asset-card h3{text-align:center;color:#ffe4a6;margin:12px 0}.player-asset-card p{font-size:12px;color:#ddd0b6;margin:7px 0}.player-asset-status{text-align:center;font-weight:950;color:#e8c77f!important}.player-asset-action{width:100%;min-height:44px;margin-top:8px;border:1px solid #c49a4e;border-radius:9px;background:linear-gradient(135deg,#f4d48e,#a8752c);color:#241707;font-weight:950}.player-asset-action:disabled{opacity:.5}
 @media(max-width:560px){.player-assets-card{padding:13px}.player-assets-layout{grid-template-columns:1fr}.player-assets-list{grid-template-columns:1fr 1fr}.player-asset-option{padding:8px 6px;gap:5px}.player-asset-option span{font-size:11px}.player-asset-option small{font-size:8px}}
+
+/* v89 - tapu kartı üzerine gelince açılır; ipotek ve ev dikme işlemleri */
+.player-assets-layout{grid-template-columns:minmax(135px,.72fr) minmax(0,1.28fr)}
+.player-asset-option{transition:border-color .15s,background .15s}
+.player-asset-option:hover,.player-asset-option:focus-within{border-color:#d7ad58;background:#c49a4e20}
+.player-asset-card.deed-card{width:100%;max-height:none;overflow:hidden;padding:0;border:1px solid #c49a4e;border-radius:14px;background:linear-gradient(155deg,#29231b,#111116 62%)}
+.player-asset-card .deed-photo{aspect-ratio:16/8;min-height:105px;border-bottom-width:3px}
+.player-asset-details{padding:12px}
+.player-asset-details h3{margin:5px 0 10px;font:800 23px Georgia,serif}
+.player-asset-details>p{margin:6px 0;color:#ddd0b6;font-size:12px}
+.player-asset-buttons{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.player-asset-buttons .player-asset-action{margin:0;padding:8px 5px;min-height:48px;font-size:11px}
+.player-asset-action:disabled{background:#555!important;border-color:#666!important;color:#aaa!important;opacity:1;cursor:not-allowed}
+.player-asset-action.house-build-action:not(:disabled){background:linear-gradient(135deg,#5ce28b,#168447)!important;border-color:#83f0aa!important;color:#062b15!important;box-shadow:0 0 0 2px #37d97830}
+.house-build-note{font-size:10px!important;color:#aaa!important;text-align:center;margin-top:8px!important}
+@media(max-width:560px){.player-assets-layout{grid-template-columns:1fr}.player-assets-list{grid-template-columns:1fr 1fr}.player-asset-buttons{grid-template-columns:1fr 1fr}.player-asset-details{padding:10px}}
