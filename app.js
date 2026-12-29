@@ -477,16 +477,19 @@ function finishInstallmentAgreement(){
  const total=a.amount*2,base=Math.floor(total/3),remainder=total%3;
  const installments=[base+(remainder>0?1:0),base+(remainder>1?1:0),base];
  const first=installments[0];
- if(pawnBalances[a.payer]<first){
+ if(pawnBalances[a.payer]<(financeApprenticeActive[a.payer]?Math.ceil(first/2):first)){
   installmentApproval.classList.add("hidden");
   agreementMenu.classList.remove("hidden");
-  $("agreementMenuDescription").textContent="İlk taksiti ödemek için bakiyen yetersiz.";
+  $("agreementMenuDescription").textContent="İlk ödemeyi yapmak için bakiyen yetersiz.";
   return;
  }
- pawnBalances[a.payer]-=first;
- pawnBalances[a.recipient]+=first;
- const own=propertyOwnership[a.spaceIndex];
- if(own&&own.owner===a.recipient){own.income=(own.income||0)+first;own.totalRentEarned=(own.totalRentEarned||0)+first;own.rentSinceReview=(own.rentSinceReview||0)+first;deedCurrentPrice(a.spaceIndex,own);}
+ if(financeApprenticeActive[a.payer]){applyFinanceApprenticePayment(a.payer,first,a.recipient,a.spaceIndex);}
+ else{
+  pawnBalances[a.payer]-=first;
+  pawnBalances[a.recipient]+=first;
+  const own=propertyOwnership[a.spaceIndex];
+  if(own&&own.owner===a.recipient){own.income=(own.income||0)+first;own.totalRentEarned=(own.totalRentEarned||0)+first;own.rentSinceReview=(own.rentSinceReview||0)+first;deedCurrentPrice(a.spaceIndex,own);}
+ }
  installmentDebts[a.payer].push({recipient:a.recipient,spaceIndex:a.spaceIndex,propertyName:a.propertyName,remaining:installments.slice(1)});
  updatePlayerPanels();
  installmentApproval.classList.add("hidden");
