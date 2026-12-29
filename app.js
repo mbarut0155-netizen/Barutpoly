@@ -278,11 +278,93 @@ agreementMenu.innerHTML=`
   <h2 id="agreementMenuTitle">Anlaşma seçenekleri</h2>
   <p id="agreementMenuDescription">Ödeme şeklini seç.</p>
   <button type="button" id="installmentPayment" class="agreement-menu-option">TAKSİTLİ ÖDEME <small>3 taksit • Toplam bedelin 2 katı</small></button>
+  <button type="button" id="deedPaymentOption" class="agreement-menu-option">TAPUYLA ÖDE <small>Tapularını seç, karşı oyuncu onaylasın</small></button>
   <button type="button" id="agreementMenuBack" class="agreement-menu-back">GERİ DÖN</button>
  </section>`;
 document.body.appendChild(agreementMenu);
 let activeAgreement=null;
 $("agreementMenuBack").addEventListener("click",()=>agreementMenu.classList.add("hidden"));
+$("deedPaymentOption").addEventListener("click",showDeedPaymentSelection);
+const deedPaymentSelection=document.createElement("div");
+deedPaymentSelection.className="deed-overlay hidden";
+deedPaymentSelection.id="deedPaymentSelection";
+deedPaymentSelection.innerHTML=`
+ <section class="agreement-menu-card deed-payment-card" role="dialog" aria-modal="true">
+  <div class="deed-kicker">BARUTPOLY • TAPUYLA ÖDEME</div>
+  <h2>Ödenecek tapuları seç</h2>
+  <p id="deedPaymentSelectionDescription"></p>
+  <div id="deedPaymentOwnedList" class="deed-payment-list"></div>
+  <div class="installment-approval-actions">
+   <button type="button" id="sendDeedPayment">TEKLİFİ GÖNDER</button>
+   <button type="button" id="cancelDeedPayment">VAZGEÇ</button>
+  </div>
+ </section>`;
+document.body.appendChild(deedPaymentSelection);
+const deedPaymentApproval=document.createElement("div");
+deedPaymentApproval.className="deed-overlay hidden";
+deedPaymentApproval.id="deedPaymentApproval";
+deedPaymentApproval.innerHTML=`
+ <section class="agreement-menu-card" role="dialog" aria-modal="true">
+  <div class="deed-kicker">BARUTPOLY • TAPU DEVİR TEKLİFİ</div>
+  <h2>Tapuyla ödeme teklifi</h2>
+  <p id="deedPaymentApprovalDescription"></p>
+  <div class="installment-approval-actions">
+   <button type="button" id="acceptDeedPayment">KABUL ET</button>
+   <button type="button" id="rejectDeedPayment">REDDET</button>
+  </div>
+ </section>`;
+document.body.appendChild(deedPaymentApproval);
+let pendingDeedPayment=null;
+function showDeedPaymentSelection(){
+ const a=activeAgreement;
+ if(!a||!playerAlive[a.payer]||!playerAlive[a.recipient])return;
+ const owned=Object.keys(propertyOwnership).map(Number).filter(i=>propertyOwnership[i]?.owner===a.payer);
+ $("deedPaymentSelectionDescription").textContent=pawnNames[a.payer]+" oyuncusu, "+a.amount.toLocaleString("tr-TR")+" ₺ borcuna karşılık devretmek istediği tapuları seçsin. Seçilen tapular karşı oyuncunun onayına sunulacak.";
+ $("deedPaymentOwnedList").innerHTML=owned.length?owned.map(i=>{
+  const own=propertyOwnership[i];
+  return '<label class="deed-payment-choice"><input type="checkbox" value="'+i+'"><span><b>'+spaces[i][0]+'</b><small>'+(own.mortgaged?'İPOTEKTE':'İPOTEKSİZ')+' • '+(own.houses||0)+' ev/seviye</small></span></label>';
+ }).join(""):'<p>Üzerine kayıtlı tapu bulunmuyor.</p>';
+ agreementMenu.classList.add("hidden");
+ deedPaymentSelection.classList.remove("hidden");
+}
+$("cancelDeedPayment").addEventListener("click",()=>{deedPaymentSelection.classList.add("hidden");agreementMenu.classList.remove("hidden");});
+$("sendDeedPayment").addEventListener("click",()=>{
+ const a=activeAgreement;
+ if(!a||!playerAlive[a.payer]||!playerAlive[a.recipient])return;
+ const selected=[...$("deedPaymentOwnedList").querySelectorAll('input[type="checkbox"]:checked')].map(x=>Number(x.value)).filter(i=>propertyOwnership[i]?.owner===a.payer);
+ if(!selected.length){$("deedPaymentSelectionDescription").textContent="En az bir tapu seçmelisin.";return;}
+ pendingDeedPayment={payer:a.payer,recipient:a.recipient,spaceIndex:a.spaceIndex,propertyName:a.propertyName,amount:a.amount,modal:a.modal,selected};
+ const names=selected.map(i=>spaces[i][0]).join(", ");
+ $("deedPaymentApprovalDescription").textContent=pawnNames[a.payer]+" oyuncusu "+a.amount.toLocaleString("tr-TR")+" ₺ borcuna karşılık şu tapuları devretmek istiyor: "+names+". Tapuları kabul ediyor musun?";
+ deedPaymentSelection.classList.add("hidden");
+ deedPaymentApproval.classList.remove("hidden");
+});
+$("acceptDeedPayment").addEventListener("click",()=>{
+ const offer=pendingDeedPayment;
+ if(!offer||!playerAlive[offer.payer]||!playerAlive[offer.recipient])return;
+ const valid=offer.selected.filter(i=>propertyOwnership[i]?.owner===offer.payer);
+ if(!valid.length){$("deedPaymentApprovalDescription").textContent="Seçilen tapular artık devredilemiyor.";return;}
+ valid.forEach(i=>{
+  propertyOwnership[i].owner=offer.recipient;
+  if(propertyOwnership[i].mortgaged)propertyOwnership[i].mortgagedBy=offer.recipient;
+ });
+ deedPaymentApproval.classList.add("hidden");
+ offer.modal.classList.add("hidden");
+ refreshBoardDevelopment();refreshTransportStars();updatePlayerPanels();
+ $("rollResult").textContent=pawnNames[offer.recipient]+" tapu teklifini kabul etti. "+valid.map(i=>spaces[i][0]).join(", ")+" devredildi; "+pawnNames[offer.payer]+" oyuncusunun "+offer.amount.toLocaleString("tr-TR")+" ₺ borcu kapandı.";
+ const done=window.__barutpolyResolveCard;window.__barutpolyResolveCard=null;
+ pendingDeedPayment=null;activeAgreement=null;
+ if(done)done();
+});
+$("rejectDeedPayment").addEventListener("click",()=>{
+ const offer=pendingDeedPayment;
+ deedPaymentApproval.classList.add("hidden");
+ pendingDeedPayment=null;
+ if(offer&&activeAgreement){
+  $("rollResult").textContent=pawnNames[offer.recipient]+" tapuyla ödeme teklifini reddetti. Borçlu başka ödeme yöntemi seçebilir.";
+  agreementMenu.classList.remove("hidden");
+ }
+});
 const installmentApproval=document.createElement("div");
 installmentApproval.className="deed-overlay hidden";
 installmentApproval.id="installmentApproval";
