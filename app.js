@@ -731,7 +731,7 @@ function showChanceCard(playerIndex){
   $("closeChanceCard").textContent="ÖDEMELERİ AL";
   chanceCardModal.classList.remove("hidden");
   return new Promise(resolve=>{
-   const close=()=>{
+   const close=async()=>{
     if(!returnedToDeck){
      await Promise.all(playerAlive.map(async (alive,opponent)=>{
       if(!alive||opponent===playerIndex)return;
