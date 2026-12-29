@@ -257,7 +257,7 @@ function refreshBoardDevelopment(){
   if(!tile)return;
   const marker=document.createElement("span");
   marker.className="development-marker "+(level>=6?"development-skyscraper":level===5?"development-hotel":"development-houses");
-  marker.textContent=level>=6?"🏙️":level===5?"🏨":"🏠"+(level>1?" ×"+level:"");
+  marker.textContent=level>=6?"🏙️":level===5?"🏨":"🏠"+(level>1?"×"+level:"");
   marker.setAttribute("aria-label",level>=6?"Gökdelen":level===5?"Otel":level+" ev");
   tile.appendChild(marker);
  });
