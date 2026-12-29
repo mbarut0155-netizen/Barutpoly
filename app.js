@@ -153,7 +153,7 @@ function showDeedCard(spaceIndex){
  }
  const houseCost=["Adana","Şanlıurfa","Bingöl","Kars","Bitlis"].includes(s[0])?500:(["Sinop","Yozgat","Amasya"].includes(s[0])?1000:(["Çorum","Uşak","Kütahya"].includes(s[0])?1000:(["Gaziantep","Konya","Kayseri"].includes(s[0])?1500:(["Samsun","Trabzon","Diyarbakır"].includes(s[0])?1500:(["Bursa","Antalya","İzmir","Ankara","İstanbul"].includes(s[0])?2000:null)))));
  deedModal.querySelector(".deed-costs div:first-child b").textContent=houseCost===null?"— ₺":houseCost.toLocaleString("tr-TR")+" ₺";
- const purchasePrice=Number(String(s[1]).replace(/\./g,""))||0;
+ const purchasePrice=deedCurrentPrice(spaceIndex,getPropertyOwner(spaceIndex));
  const mortgage=Math.round(purchasePrice*0.6);
  $("deedBuy").innerHTML=purchasePrice.toLocaleString("tr-TR")+" ₺ <small>SATIN AL</small>";
  $("deedMortgage").textContent=mortgage.toLocaleString("tr-TR")+" ₺";
@@ -247,7 +247,7 @@ const playerAlive=[true,true,true,true];
 let gameFinished=false;
 const propertyOwnership={};let lastDiceTotal=0;
 function getPropertyOwner(i){return propertyOwnership[i]||null;}
-function deedCurrentPrice(i,owner){const base=Number(String(spaces[i][1]).replace(/\\./g,''))||0;const earned=Math.max(0,Math.floor((owner?.totalRentEarned||0)/5000));return base+earned*200;}
+function deedCurrentPrice(i,owner){const base=Number(String(spaces[i][1]).replaceAll('.',''))||0;const earned=Math.max(0,Math.floor((owner?.totalRentEarned||0)/5000));return base+earned*200;}
 
 function countOwned(owner,predicate){return Object.keys(propertyOwnership).filter(k=>propertyOwnership[k]&&propertyOwnership[k].owner===owner&&!propertyOwnership[k].mortgaged&&predicate(Number(k),spaces[Number(k)])).length;}
 function cityRentFor(i,owner){const s=spaces[i];const rents=(s[0]==='Adana'||s[0]==='Şanlıurfa')?[20,40,150,300,800,1600,3500]:(['Bingöl','Kars','Bitlis'].includes(s[0])?[50,100,300,600,1400,2800,5000]:(['Sinop','Yozgat','Amasya'].includes(s[0])?[100,200,500,1000,2300,4600,6500]:(['Çorum','Uşak','Kütahya'].includes(s[0])?[150,300,700,1400,2700,5400,7300]:(['Gaziantep','Konya','Kayseri'].includes(s[0])?[200,400,1000,2000,3400,6000,8900]:(['Samsun','Trabzon','Diyarbakır'].includes(s[0])?[250,500,1300,2600,3800,6500,9800]:(['Bursa','Antalya','İzmir','Ankara','İstanbul'].includes(s[0])?[500,1000,2500,5000,7000,9000,16000]:[0,0,0,0,0,0,0]))))));const own=propertyOwnership[i];if(own&&own.houses>0)return rents[Math.min(own.houses+1,6)];const group=spaces.map((x,n)=>({x,n})).filter(x=>x.x[3]===s[3]&&x.x[3]);const complete=group.length>0&&group.every(x=>propertyOwnership[x.n]&&propertyOwnership[x.n].owner===owner&&!propertyOwnership[x.n].mortgaged);return rents[complete?1:0];}
