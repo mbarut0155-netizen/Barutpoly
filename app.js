@@ -614,6 +614,8 @@ const professionIcons={
  "Verilmiş Sadakası Olan":{icon:"🛟",className:"charity"}
 };
 const pawnProfessions=[null,null,null,null];
+const charityRescueUsed=[false,false,false,false];
+let charityProfessionClaimed=false;
 const startPassCounts=[0,0,0,0];
 const farmApprenticeBonus=[false,false,false,false];
 const professionOfferShown=[false,false,false,false];
@@ -658,12 +660,13 @@ const chanceCards=[
  {id:26,title:"LOJİSTİK KRALININ ÇIRAĞI",special:"logisticsApprentice"},
  {id:27,title:"FİNANS BARONUNUN ÇIRAĞI",special:"financeApprentice"},
  {id:28,title:"ENERJİ BARONUNUN ÇIRAĞI",special:"energyApprentice"},
- {id:29,title:"TARLA KRALININ ÇIRAĞI",special:"farmApprentice"}
+ {id:29,title:"TARLA KRALININ ÇIRAĞI",special:"farmApprentice"},
+ {id:30,title:"VERİLMİŞ SADAKASI OLAN",special:"charityApprentice"}
 ];
 let chanceDeck=[];
 function drawChanceCard(){
  if(!chanceDeck.length){
-  chanceDeck=chanceCards.slice();
+  chanceDeck=chanceCards.filter(item=>!(item.special==="charityApprentice"&&charityProfessionClaimed));
   for(let i=chanceDeck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[chanceDeck[i],chanceDeck[j]]=[chanceDeck[j],chanceDeck[i]];}
  }
  return chanceDeck.pop();
@@ -712,6 +715,48 @@ function showFarmApprenticeDestination(playerIndex){
 }
 function showChanceCard(playerIndex){
  const card=drawChanceCard();
+ if(card.special==="charityApprentice"){
+  $("chanceCardTitle").textContent="VERİLMİŞ SADAKASI OLAN";
+  $("chanceCardDescription").textContent="Verilmiş Sadakası Olan mesleğini edindiniz. Bir kereliğine mahsus KURTAR butonuna bastığınızda o ana kadar birikmiş tüm taksitli ödemelerinizi ve sonraki taksitlerinizi banka karşılar. Kendi bakiyenizden ödeme yapmaz, mallarınızı ipotek etmezsiniz. Ayrıca banka hesabınıza 2.000 ₺ yatırır.";
+  $("chanceCardArt").classList.add("charity-apprentice-card-art");
+  $("chanceCardArt").setAttribute("aria-label","Verilmiş Sadakası Olan mesleği, koruyucu can simidi ve altın ışıklar");
+  $("chanceCardArt").innerHTML='<svg viewBox="0 0 640 330" role="img" aria-hidden="true"><defs><linearGradient id="charitySky" x2="0" y2="1"><stop stop-color="#183b43"/><stop offset="1" stop-color="#10171d"/></linearGradient><linearGradient id="charityGold" x2="0" y2="1"><stop stop-color="#fff0b1"/><stop offset="1" stop-color="#b98232"/></linearGradient></defs><rect width="640" height="330" fill="url(#charitySky)"/><circle cx="320" cy="150" r="130" fill="#d9b66e" opacity=".08"/><circle cx="320" cy="155" r="94" fill="none" stroke="url(#charityGold)" stroke-width="24"/><circle cx="320" cy="155" r="62" fill="#1d4248" stroke="#fff0b1" stroke-width="5"/><path d="M320 105v100M270 155h100" stroke="url(#charityGold)" stroke-width="23" stroke-linecap="round"/><path d="M320 35 338 70 378 54 365 94 405 110 365 130M320 275 302 240 262 256 275 216 235 200 275 180" fill="none" stroke="#f1d28b" stroke-width="7" stroke-linecap="round"/><text x="320" y="28" fill="#f6dda0" font-size="18" font-family="Georgia,serif" text-anchor="middle" letter-spacing="4">VERİLMİŞ SADAKASI OLAN</text><path d="M55 295H585" stroke="url(#charityGold)" stroke-width="5"/></svg>';
+  const choices=$("chanceCardChoices");choices.innerHTML="";
+  const accept=document.createElement("button");accept.type="button";accept.className="charity-accept";accept.textContent="MESLEĞİ KABUL ET";
+  const reject=document.createElement("button");reject.type="button";reject.className="charity-reject";reject.textContent="REDDET";
+  choices.append(accept,reject);
+  $("closeChanceCard").style.display="none";
+  chanceCardModal.classList.remove("hidden");
+  return new Promise(resolve=>{
+   const finish=accepted=>{
+    if(accepted){
+     if(setPlayerProfession(playerIndex,"Verilmiş Sadakası Olan")){
+      charityProfessionClaimed=true;
+      charityRescueUsed[playerIndex]=false;
+      chanceDeck=chanceDeck.filter(item=>item.special!=="charityApprentice");
+      $("rollResult").textContent=pawnNames[playerIndex]+" Verilmiş Sadakası Olan mesleğini kabul etti. KURTAR hakkı hazır.";
+     }else{
+      chanceDeck.push(card);
+      $("rollResult").textContent="Meslek şu anda başka bir oyuncuda olduğu için teklif uygulanamadı.";
+     }
+    }else{
+     chanceDeck.push(card);
+     $("rollResult").textContent=pawnNames[playerIndex]+" Verilmiş Sadakası Olan mesleğini reddetti. Kart Şans destesine geri döndü.";
+    }
+    chanceCardModal.classList.add("hidden");
+    $("chanceCardArt").classList.remove("charity-apprentice-card-art");
+    $("chanceCardArt").innerHTML="";
+    $("chanceCardChoices").innerHTML="";
+    $("closeChanceCard").style.display="";
+    $("closeChanceCard").textContent="KAPAT";
+    updatePlayerPanels();
+    resolve();
+   };
+   accept.addEventListener("click",()=>finish(true),{once:true});
+   reject.addEventListener("click",()=>finish(false),{once:true});
+  });
+ }
+
  let description="";
  if(card.special==="farmApprentice"){
   $("chanceCardTitle").textContent="TARLA KRALININ ÇIRAĞI";
@@ -1042,6 +1087,12 @@ function updatePlayerPanels(){
      marker.setAttribute("aria-label",profession||"Mesleksiz oyuncu");
    }
    let job=panel.querySelector(".player-profession");
+   let rescue=panel.querySelector(".charity-rescue-button");
+   if(profession==="Verilmiş Sadakası Olan"&&!charityRescueUsed[i]&&playerAlive[i]){
+     if(!rescue){rescue=document.createElement("button");rescue.type="button";rescue.className="charity-rescue-button";panel.querySelector("div").appendChild(rescue);}
+     rescue.textContent="🛟 KURTAR";
+     rescue.onclick=event=>{event.stopPropagation();useCharityRescue(i);};
+   }else if(rescue){rescue.remove();}
    if(profession){
      if(!job){job=document.createElement("em");job.className="player-profession";panel.querySelector("div").appendChild(job);}
      job.textContent=profession;
@@ -1165,6 +1216,22 @@ document.querySelectorAll(".player").forEach((panel,i)=>{
  panel.addEventListener("click",()=>openPlayerAssets(i));
  panel.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openPlayerAssets(i);}});
 });
+
+function useCharityRescue(playerIndex){
+ if(!playerAlive[playerIndex]||pawnProfessions[playerIndex]!=="Verilmiş Sadakası Olan"||charityRescueUsed[playerIndex])return false;
+ let covered=0;
+ (installmentDebts[playerIndex]||[]).forEach(debt=>{
+  const amount=(debt.remaining||[]).reduce((sum,value)=>sum+Math.max(0,Number(value)||0),0);
+  if(amount>0){creditInstallment(debt,amount);covered+=amount;}
+ });
+ installmentDebts[playerIndex]=[];
+ pawnBalances[playerIndex]+=2000;
+ charityRescueUsed[playerIndex]=true;
+ setPlayerProfession(playerIndex,null);
+ $("rollResult").textContent="KURTAR kullanıldı! Banka "+covered.toLocaleString("tr-TR")+" ₺ tutarındaki tüm mevcut ve gelecek taksitleri karşıladı; ayrıca 2.000 ₺ verdi. Meslek sona erdi.";
+ updatePlayerPanels();
+ return true;
+}
 
 function setPlayerProfession(playerIndex,profession){
  if(!Number.isInteger(playerIndex)||playerIndex<0||playerIndex>=pawnNames.length)return false;
