@@ -842,3 +842,8 @@ body{background:radial-gradient(ellipse at 50% 8%,#3a2b20 0,#15151c 42%,#07080c 
 .agreement-menu-option,.agreement-menu-back{width:100%;padding:13px;margin-top:10px;border-radius:11px;font-weight:900;border:1px solid #d7ad58;background:linear-gradient(135deg,#f0ce82,#b9822e);color:#1a1208}
 .agreement-menu-option small{display:block;font-size:10px;margin-top:4px;font-weight:700}
 .agreement-menu-back{background:#ffffff0b;color:#f4e5c6;border-color:#ffffff38}
+
+/* v116: taksitli ödeme için mülk sahibi onay ekranı */
+.installment-approval-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.installment-approval-actions button{min-height:48px;border-radius:10px;font-weight:950;letter-spacing:1px;border:1px solid #d7ad58;background:linear-gradient(135deg,#f0ce82,#b9822e);color:#1a1208}
+.installment-approval-actions button:last-child{background:linear-gradient(135deg,#493c39,#28201f);border-color:#8d7770;color:#f0ded4}
