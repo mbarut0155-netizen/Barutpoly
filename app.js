@@ -1209,6 +1209,13 @@ $("rollDice").onclick=async()=>{
  const landedSpaceIndex=tileOrder[pawnPositions[rollingPlayer]];
  const landedSpace=spaces[landedSpaceIndex];
  if(landedSpace&&transportNames.includes(landedSpace[0]))await checkLogisticsKingOffer(rollingPlayer);
+ if(landedSpace&&landedSpace[0]==="Vergi"){
+  const taxAmount=Number(String(landedSpace[1]).replace(/\\./g,""))||0;
+  if(financeApprenticeActive[rollingPlayer])applyFinanceApprenticePayment(rollingPlayer,taxAmount);
+  else pawnBalances[rollingPlayer]-=taxAmount;
+  result.textContent+=" • Vergi: "+taxAmount.toLocaleString("tr-TR")+" ₺";
+  updatePlayerPanels();
+ }
  if(landedSpace&&landedSpace[0]==="Şans"){result.textContent+=" • Şans kartı";await showChanceCard(rollingPlayer);}
  if(landedSpace && landedSpace[3]){
    result.textContent+=" • "+landedSpace[0]+" tapusu";
