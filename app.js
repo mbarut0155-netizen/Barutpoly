@@ -666,7 +666,7 @@ function showChanceCard(playerIndex){
   let returnedToDeck=false;
   const eligible=Object.keys(propertyOwnership).map(Number).filter(i=>{
    const own=propertyOwnership[i],space=spaces[i];
-   return own&&own.owner===playerIndex&&!own.coOwner&&!own.mortgaged&&space&&space[3]&&(own.houses||0)<4;
+   return own&&own.owner===playerIndex&&(own.coOwner===undefined||own.coOwner===null)&&!own.mortgaged&&space&&space[3]&&(own.houses||0)<4;
   });
   $("chanceCardTitle").textContent="GAYRİMENKUL ÇIRAĞI";
   $("chanceCardDescription").textContent="Tebrikler! Gayrimenkul Kralı'nın yanında çırak olarak işe kabul edildin! Sahip olduğun arsaların arasından birini seç ve üzerine ücretsiz bir ev inşa et. Renk grubunun tamamına sahip olman gerekmez. Tek kullanımlıktır.";
