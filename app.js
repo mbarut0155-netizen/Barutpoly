@@ -201,7 +201,7 @@ function showTransportCard(spaceIndex){
  const mortgage=Math.round(basePrice*0.6);
  transportModal.querySelector(".deed-buy").innerHTML=purchasePrice.toLocaleString("tr-TR")+" ₺ <small>SATIN AL</small>";
  $("transportMortgage").textContent=mortgage.toLocaleString("tr-TR")+" ₺";
- const own=getPropertyOwner(spaceIndex);setPropertyCardVisual($("transportPhoto"),photo,own);const count=own?transportOwnedCount(own.owner):0;let payable=own&&own.owner!==currentPlayer&&!own.mortgaged?transportRents[Math.max(0,count-1)]:0;if(own&&pawnProfessions[own.owner]==="Lojistik Kralı")payable*=2;if(own&&logisticsStarredCard===spaceIndex&&pawnProfessions[own.owner]==="Lojistik Kralı")payable*=2;transportModal.classList.toggle("transport-card-starred",logisticsStarredCard===spaceIndex&&pawnProfessions[own?.owner]==="Lojistik Kralı");const sb=$("transportStarButton");if(sb){sb.disabled=pawnProfessions[currentPlayer]!=="Lojistik Kralı"||transportOwnedCount(currentPlayer)!==4||own?.owner!==currentPlayer;sb.textContent=logisticsStarredCard===spaceIndex?"★ YILDIZLI":"☆ YILDIZLA";sb.onclick=()=>selectLogisticsStar(spaceIndex);}
+ const own=getPropertyOwner(spaceIndex);setPropertyCardVisual($("transportPhoto"),photo,own);const count=own?countOwned(own.owner,(idx,item)=>transportNames.includes(item[0])):0;let payable=own&&own.owner!==currentPlayer&&!own.mortgaged?transportRents[Math.max(0,count-1)]:0;if(own&&pawnProfessions[own.owner]==="Lojistik Kralı")payable*=2;if(own&&logisticsStarredCard===spaceIndex&&pawnProfessions[own.owner]==="Lojistik Kralı")payable*=2;transportModal.classList.toggle("transport-card-starred",logisticsStarredCard===spaceIndex&&pawnProfessions[own?.owner]==="Lojistik Kralı");const sb=$("transportStarButton");if(sb){sb.disabled=pawnProfessions[currentPlayer]!=="Lojistik Kralı"||transportOwnedCount(currentPlayer)!==4||own?.owner!==currentPlayer;sb.textContent=logisticsStarredCard===spaceIndex?"★ YILDIZLI":"☆ YILDIZLA";sb.onclick=()=>selectLogisticsStar(spaceIndex);}
  transportModal.classList.remove("hidden");
  return new Promise(resolve=>{window.__barutpolyResolveCard=resolve;configurePropertyAction(spaceIndex,purchasePrice,payable,"transport",basePrice);});
 }
@@ -291,7 +291,7 @@ let logisticsStarredCard=null;
 const transportNames=["Liman","Tren Garı","Havalimanı","Otobüs Terminali"];
 function transportOwnedCount(p){return Object.keys(propertyOwnership).filter(k=>propertyOwnership[k]&&propertyOwnership[k].owner===p&&transportNames.includes(spaces[Number(k)]?.[0])).length;}
 function selectLogisticsStar(i){const p=pawnProfessions.findIndex(x=>x==="Lojistik Kralı");if(p<0||currentPlayer!==p||transportOwnedCount(p)!==4||propertyOwnership[i]?.owner!==p){$("rollResult").textContent="Yıldız seçmek için dört ulaşım kartının tamamına sahip olmalısın.";return false;}logisticsStarredCard=i;refreshTransportStars();$("rollResult").textContent=spaces[i][0]+" yıldızlı kartın oldu.";return true;}
-function refreshTransportStars(){transportNames.forEach(name=>{const i=spaces.findIndex(s=>s[0]===name),tile=document.querySelector('.tile[data-slot="'+tileOrder.indexOf(i)+'"]');if(!tile)return;const b=tile.querySelector(".transport-star-button"),p=pawnProfessions.findIndex(x=>x==="Lojistik Kralı"),star=logisticsStarredCard===i&&p>=0;tile.classList.toggle("transport-starred",star);if(b){b.textContent=star?"★":"☆";b.disabled=p<0||currentPlayer!==p||transportOwnedCount(p)!==4||propertyOwnership[i]?.owner!==p;}});}
+function refreshTransportStars(){transportNames.forEach(name=>{const i=spaces.findIndex(s=>s[0]===name),tile=document.querySelector('.tile[data-slot="'+tileOrder.indexOf(i)+'"]');if(!tile)return;const b=tile.querySelector(".transport-star-button"),p=pawnProfessions.findIndex(x=>x==="Lojistik Kralı"),star=logisticsStarredCard===i&&p>=0;tile.classList.toggle("transport-starred",star);if(b){b.textContent=star?"★":"☆";b.classList.toggle("is-starred",star);b.disabled=p<0||currentPlayer!==p||transportOwnedCount(p)!==4||propertyOwnership[i]?.owner!==p;}});}
 let moving=false;
 let currentPlayer=0;
 function nextActivePlayer(from){
@@ -312,6 +312,7 @@ function bankruptCurrentPlayer(){
  Object.keys(propertyOwnership).forEach(key=>{if(propertyOwnership[key]&&propertyOwnership[key].owner===eliminated)delete propertyOwnership[key];});
  refreshBoardDevelopment();
  pawnBalances[eliminated]=0;
+ if(pawnProfessions[eliminated]==="Lojistik Kralı"){logisticsStarredCard=null;refreshTransportStars();}
  pawnProfessions[eliminated]=null;
  playerAlive[eliminated]=false;
  renderPawns();
