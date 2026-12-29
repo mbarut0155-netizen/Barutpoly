@@ -356,39 +356,70 @@ playerAssetsModal.innerHTML=`
 </section>`;
 document.body.appendChild(playerAssetsModal);
 let assetsPlayerIndex=0,selectedAssetIndex=null;
+function houseBuildCost(cityName){
+ if(["Adana","Şanlıurfa","Bingöl","Kars","Bitlis"].includes(cityName))return 500;
+ if(["Sinop","Yozgat","Amasya","Çorum","Uşak","Kütahya"].includes(cityName))return 1000;
+ if(["Gaziantep","Konya","Kayseri","Samsun","Trabzon","Diyarbakır"].includes(cityName))return 1500;
+ if(["Bursa","Antalya","İzmir","Ankara","İstanbul"].includes(cityName))return 2000;
+ return null;
+}
+function cityColorGroup(i){return spaces.map((s,n)=>({s,n})).filter(x=>x.s[3]&&x.s[3]===spaces[i][3]);}
+function houseBuildStatus(i,playerIndex){
+ const s=spaces[i],own=propertyOwnership[i],cost=houseBuildCost(s[0]);
+ if(!own||own.owner!==playerIndex||own.mortgaged||!s[3]||cost===null)return {ok:false,reason:"Bu tapuya ev dikilemez.",cost};
+ const group=cityColorGroup(i);
+ if(!group.length||!group.every(x=>propertyOwnership[x.n]&&propertyOwnership[x.n].owner===playerIndex&&!propertyOwnership[x.n].mortgaged))return {ok:false,reason:"Önce aynı renk grubundaki tüm şehirleri almalısın.",cost};
+ const levels=group.map(x=>propertyOwnership[x.n].houses||0);
+ if((own.houses||0)>=4)return {ok:false,reason:"Bu tapuda 4 ev sınırına ulaşıldı.",cost};
+ if((own.houses||0)>Math.min(...levels))return {ok:false,reason:"Evleri renk grubuna dengeli dağıtmalısın.",cost};
+ if(pawnBalances[playerIndex]<cost)return {ok:false,reason:"Ev dikmek için bakiyen yetersiz.",cost};
+ return {ok:true,reason:"Ev dikmeye hazırsın.",cost};
+}
 function openPlayerAssets(playerIndex){
  assetsPlayerIndex=playerIndex;selectedAssetIndex=null;
  $("playerAssetsTitle").textContent=pawnNames[playerIndex]+" • Tapular";
  $("playerAssetsBalance").textContent=playerAlive[playerIndex]?pawnBalances[playerIndex].toLocaleString("tr-TR")+" ₺":"İFLAS ETTİ";
  const list=$("playerAssetsList");
  const owned=Object.keys(propertyOwnership).map(Number).filter(i=>propertyOwnership[i]&&propertyOwnership[i].owner===playerIndex);
- list.innerHTML=owned.length?owned.map(i=>'<label class="player-asset-option"><input type="checkbox" data-asset="'+i+'"><span>'+spaces[i][0]+'</span><small>'+(propertyOwnership[i].mortgaged?'İPOTEKTE':'İPOTEKSİZ')+'</small></label>').join(""):'<p class="player-assets-empty">Bu oyuncunun henüz tapusu yok.</p>';
- list.querySelectorAll('input[data-asset]').forEach(input=>input.addEventListener("change",()=>{
-  list.querySelectorAll('input[data-asset]').forEach(other=>{if(other!==input)other.checked=false;});
-  selectedAssetIndex=input.checked?Number(input.dataset.asset):null;renderSelectedAsset();
- }));
- $("playerAssetPreview").innerHTML='<p>Bir tapunun yanındaki kutucuğu işaretleyerek kartını görüntüle.</p>';
+ list.innerHTML=owned.length?owned.map(i=>'<label class="player-asset-option" tabindex="0"><input type="checkbox" data-asset="'+i+'"><span>'+spaces[i][0]+'</span><small>'+(propertyOwnership[i].mortgaged?'İPOTEKTE':'İPOTEKSİZ')+'</small></label>').join(""):'<p class="player-assets-empty">Bu oyuncunun henüz tapusu yok.</p>';
+ list.querySelectorAll('[data-asset]').forEach(option=>{
+  const input=option.matches('input')?option:option.querySelector('input[data-asset]');
+  const select=()=>{list.querySelectorAll('input[data-asset]').forEach(other=>{other.checked=other===input;});selectedAssetIndex=Number(input.dataset.asset);renderSelectedAsset();};
+  option.addEventListener("mouseenter",select);
+  option.addEventListener("focusin",select);
+  input.addEventListener("change",()=>{selectedAssetIndex=input.checked?Number(input.dataset.asset):null;renderSelectedAsset();});
+ });
+ $("playerAssetPreview").innerHTML='<p>Bir tapunun üzerine gelerek kartını görüntüle.</p>';
  playerAssetsModal.classList.remove("hidden");
 }
 function renderSelectedAsset(){
  const preview=$("playerAssetPreview"),i=selectedAssetIndex,own=i===null?null:propertyOwnership[i];
- if(!own||own.owner!==assetsPlayerIndex){preview.innerHTML='<p>Bir tapu seç.</p>';return;}
- const s=spaces[i],price=Number(String(s[1]).replace(/\./g,""))||0,mortgage=Math.round(price*.6);
+ if(!own||own.owner!==assetsPlayerIndex){preview.innerHTML='<p>Bir tapunun üzerine gelerek kartını görüntüle.</p>';return;}
+ const s=spaces[i],price=Number(String(s[1]).replace(/\\./g,""))||0,mortgage=Math.round(price*.6),houseCost=houseBuildCost(s[0]);
  const tile=document.querySelector('.tile[data-slot="'+tileOrder.indexOf(i)+'"]');
  const photo=tile?(tile.style.getPropertyValue("--city-photo")||tile.style.getPropertyValue("--transport-photo")||getComputedStyle(tile).backgroundImage):"";
- preview.innerHTML='<div class="player-asset-card"><div class="player-asset-photo"></div><h3>'+s[0]+'</h3><p>Tapu bedeli: '+price.toLocaleString("tr-TR")+' ₺</p><p>İpotek bedeli: '+mortgage.toLocaleString("tr-TR")+' ₺</p><p class="player-asset-status">'+(own.mortgaged?'İPOTEKTE':'İPOTEKSİZ')+'</p><button type="button" id="toggleAssetMortgage" class="player-asset-action">'+(own.mortgaged?'İPOTEĞİ KALDIR • '+price.toLocaleString("tr-TR")+' ₺':'İPOTEK ET • '+mortgage.toLocaleString("tr-TR")+' ₺')+'</button></div>';
+ const build=houseBuildStatus(i,assetsPlayerIndex);
+ const houses=own.houses||0;
+ const canMortgage=!own.mortgaged&&playerAlive[assetsPlayerIndex]&&assetsPlayerIndex===currentPlayer;
+ const canRelease=own.mortgaged&&playerAlive[assetsPlayerIndex]&&assetsPlayerIndex===currentPlayer&&pawnBalances[assetsPlayerIndex]>=price;
+ const cardRent=cityRentFor(i,assetsPlayerIndex);
+ const rentLabel=s[3]?"Taban kira: "+cardRent.toLocaleString("tr-TR")+" ₺":"";
+ preview.innerHTML='<div class="player-asset-card deed-card"><div class="player-asset-photo deed-photo"></div><div class="player-asset-details"><div class="deed-kicker">BARUTPOLY • TAPU KARTI</div><h3>'+s[0]+'</h3><p>Tapu bedeli: '+price.toLocaleString("tr-TR")+' ₺</p>'+(rentLabel?'<p>'+rentLabel+'</p>':'')+(s[3]?'<p>Üzerindeki ev: '+houses+'/4</p><p>Ev dikme bedeli: '+houseCost.toLocaleString("tr-TR")+' ₺</p>':'')+'<p>İpotek bedeli: '+mortgage.toLocaleString("tr-TR")+' ₺</p><p class="player-asset-status">'+(own.mortgaged?'İPOTEKTE':'İPOTEKSİZ')+'</p><div class="player-asset-buttons"><button type="button" id="toggleAssetMortgage" class="player-asset-action" '+(!canMortgage&&!canRelease?'disabled':'')+'>'+(own.mortgaged?'İPOTEĞİ KALDIR • '+price.toLocaleString("tr-TR")+' ₺':'İPOTEK ET • '+mortgage.toLocaleString("tr-TR")+' ₺')+'</button><button type="button" id="buildAssetHouse" class="player-asset-action house-build-action" '+(!build.ok||assetsPlayerIndex!==currentPlayer||!playerAlive[assetsPlayerIndex]?'disabled':'')+'>EV DİK • '+(houseCost===null?'—':houseCost.toLocaleString("tr-TR")+' ₺')+'</button></div><p class="house-build-note">'+(build.ok?build.reason:build.reason)+'</p></div></div>';
  const photoEl=preview.querySelector(".player-asset-photo");
  if(own.mortgaged){photoEl.innerHTML='<div class="mortgage-banner">İPOTEKTE</div><div class="mortgage-owner">İpoteğe veren: '+pawnNames[own.mortgagedBy??own.owner]+'</div>';}
  else photoEl.style.backgroundImage=photo||"linear-gradient(135deg,#6b5945,#25232a)";
- const action=$("toggleAssetMortgage");
- action.disabled=!playerAlive[assetsPlayerIndex]||assetsPlayerIndex!==currentPlayer||(own.mortgaged&&pawnBalances[assetsPlayerIndex]<price);
- action.addEventListener("click",()=>{
+ $("toggleAssetMortgage").addEventListener("click",()=>{
   if(assetsPlayerIndex!==currentPlayer||!playerAlive[assetsPlayerIndex])return;
   if(own.mortgaged){if(pawnBalances[assetsPlayerIndex]<price)return;pawnBalances[assetsPlayerIndex]-=price;own.mortgaged=false;delete own.mortgagedBy;}
   else{pawnBalances[assetsPlayerIndex]+=mortgage;own.mortgaged=true;own.mortgagedBy=assetsPlayerIndex;}
-  updatePlayerPanels();openPlayerAssets(assetsPlayerIndex);
-  const again=$("playerAssetsList").querySelector('input[data-asset="'+i+'"]');
-  if(again){again.checked=true;selectedAssetIndex=i;renderSelectedAsset();}
+  updatePlayerPanels();openPlayerAssets(assetsPlayerIndex);const again=$("playerAssetsList").querySelector('input[data-asset="'+i+'"]');if(again){again.checked=true;selectedAssetIndex=i;renderSelectedAsset();}
+ });
+ $("buildAssetHouse").addEventListener("click",()=>{
+  const status=houseBuildStatus(i,assetsPlayerIndex);
+  if(!status.ok||assetsPlayerIndex!==currentPlayer||!playerAlive[assetsPlayerIndex])return;
+  pawnBalances[assetsPlayerIndex]-=status.cost;
+  own.houses=(own.houses||0)+1;
+  updatePlayerPanels();$("playerAssetsBalance").textContent=pawnBalances[assetsPlayerIndex].toLocaleString("tr-TR")+" ₺";renderSelectedAsset();
  });
 }
 $("closePlayerAssets").addEventListener("click",()=>playerAssetsModal.classList.add("hidden"));
