@@ -869,8 +869,8 @@ body{background:radial-gradient(ellipse at 50% 8%,#3a2b20 0,#15151c 42%,#07080c 
 
 
 /* Gayrimenkul Çırağı özel Şans kartı */
-.chance-card-art.apprentice-card-art,.chance-card-art.logistics-apprentice-card-art,.chance-card-art.finance-apprentice-card-art{background:#17262d;overflow:hidden;aspect-ratio:16/8.2}
-.chance-card-art.apprentice-card-art svg,.chance-card-art.logistics-apprentice-card-art svg,.chance-card-art.finance-apprentice-card-art svg{display:block;width:100%;height:100%}
+.chance-card-art.apprentice-card-art,.chance-card-art.logistics-apprentice-card-art,.chance-card-art.finance-apprentice-card-art,.chance-card-art.energy-apprentice-card-art{background:#17262d;overflow:hidden;aspect-ratio:16/8.2}
+.chance-card-art.apprentice-card-art svg,.chance-card-art.logistics-apprentice-card-art svg,.chance-card-art.finance-apprentice-card-art svg,.chance-card-art.energy-apprentice-card-art svg{display:block;width:100%;height:100%}
 .chance-card-choices{display:grid;gap:8px;margin:0 0 16px}
 .chance-choice-label{color:#f5d995;font-size:13px;font-weight:850}
 .chance-card-panel .chance-property-choice{min-height:42px;padding:9px 12px;border:1px solid #b88c43;border-radius:9px;background:linear-gradient(135deg,#34483f,#1c2828);color:#fff0cf;font-size:13px;letter-spacing:.2px;box-shadow:none}
