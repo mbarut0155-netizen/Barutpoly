@@ -395,7 +395,7 @@ function openPlayerAssets(playerIndex){
 function renderSelectedAsset(){
  const preview=$("playerAssetPreview"),i=selectedAssetIndex,own=i===null?null:propertyOwnership[i];
  if(!own||own.owner!==assetsPlayerIndex){preview.innerHTML='<p>Bir tapunun üzerine gelerek kartını görüntüle.</p>';return;}
- const s=spaces[i],price=Number(String(s[1]).replace(/\\./g,""))||0,mortgage=Math.round(price*.6),houseCost=houseBuildCost(s[0]);
+ const s=spaces[i],price=Number(String(s[1]).replaceAll('.',''))||0,mortgage=Math.round(price*.6),houseCost=houseBuildCost(s[0]);
  const tile=document.querySelector('.tile[data-slot="'+tileOrder.indexOf(i)+'"]');
  const photo=tile?(tile.style.getPropertyValue("--city-photo")||tile.style.getPropertyValue("--transport-photo")||getComputedStyle(tile).backgroundImage):"";
  const build=houseBuildStatus(i,assetsPlayerIndex);
