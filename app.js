@@ -625,7 +625,17 @@ const chanceCards=[
  {id:11,title:"Devletin verdiği başarı ödülünü kazandın.",amount:1800},
  {id:12,title:"Eski bir alacağını tahsil ettin.",amount:900},
  {id:13,title:"Bir bilgi yarışmasında dereceye girdin.",amount:1400},
- {id:14,title:"Kiraya verdiğin mülk için peşin ödeme aldın.",amount:1600}
+ {id:14,title:"Kiraya verdiğin mülk için peşin ödeme aldın.",amount:1600},
+ {id:15,title:"Trafik cezası aldın.",amount:200,loss:true},
+ {id:16,title:"Telefonunu tamir ettirmek zorunda kaldın.",amount:300,loss:true},
+ {id:17,title:"Evinde su tesisatı patladı.",amount:400,loss:true},
+ {id:18,title:"Beklenmedik sağlık masrafı çıktı.",amount:500,loss:true},
+ {id:19,title:"Aracının bakımı beklediğinden pahalıya geldi.",amount:600,loss:true},
+ {id:20,title:"İş yerinde maddi zarar ettin.",amount:700,loss:true},
+ {id:21,title:"Yanlış bir yatırım yaptın.",amount:800,loss:true},
+ {id:22,title:"Evinde büyük bir tadilat gerekti.",amount:1000,loss:true},
+ {id:23,title:"Ticaret yaptığın kişi borcunu ödemedi.",amount:1200,loss:true},
+ {id:24,title:"Beklenmedik büyük bir hukuki masraf çıktı.",amount:1500,loss:true}
 ];
 let chanceDeck=[];
 function drawChanceCard(){
@@ -656,6 +666,9 @@ function showChanceCard(playerIndex){
   description=others.length
    ? "Doğum günü hediyesi olarak diğer "+others.length+" oyuncunun her birinden 200 ₺ aldın. Toplam "+(others.length*200).toLocaleString("tr-TR")+" ₺ hesabına aktarıldı."
    : "Oyunda senden başka aktif oyuncu kalmadığı için ödeme yapılmadı.";
+ }else if(card.loss){
+  pawnBalances[playerIndex]-=card.amount;
+  description=card.amount.toLocaleString("tr-TR")+" ₺ beklenmedik gider olarak bakiyenden düşüldü.";
  }else{
   pawnBalances[playerIndex]+=card.amount;
   description=card.amount.toLocaleString("tr-TR")+" ₺ kasadan hesabına aktarıldı.";
