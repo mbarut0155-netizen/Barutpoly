@@ -714,12 +714,21 @@ function showChanceCard(playerIndex){
       });
       const amount=points*50;
       if(amount<=0)return;
+      const payment={recipient:playerIndex,propertyName:"Enerji Baronunun Çırağı",remaining:[amount]};
       const paid=Math.min(pawnBalances[opponent],amount);
       pawnBalances[opponent]-=paid;
-      pawnBalances[playerIndex]+=paid;
+      payment.remaining[0]-=paid;
+      if(paid>0)creditInstallment(payment,paid);
       paidTotal+=paid;
-      const unpaid=amount-paid;
-      if(unpaid>0)installmentDebts[opponent].push({recipient:playerIndex,propertyName:"Enerji Baronunun Çırağı",remaining:[unpaid]});
+      if(payment.remaining[0]>0){
+       const shortfall=payment.remaining[0];
+       let potential=0;
+       Object.keys(propertyOwnership).map(Number).filter(i=>propertyOwnership[i]?.owner===opponent).forEach(i=>{const v=forcedAssetValue(i,propertyOwnership[i]);potential+=v.mortgage+v.houses;});
+       if(potential<shortfall||!(await openForcedInstallmentCollection(opponent,payment,shortfall))){
+        bankruptCurrentPlayer(true,opponent);
+        forcedBankruptcyNotice(opponent);
+       }else paidTotal+=shortfall;
+      }
      });
      chanceDeck.push(card);returnedToDeck=true;
      updatePlayerPanels();
@@ -907,9 +916,9 @@ function syncTurnUI(){
  $("rollDice").disabled=finished;
  document.querySelectorAll(".player").forEach((panel,i)=>panel.classList.toggle("active",!finished&&i===currentPlayer));
 }
-function bankruptCurrentPlayer(force=false){
- if((moving&&!force)||gameFinished||currentPlayer<0||!playerAlive[currentPlayer])return;
- const eliminated=currentPlayer;
+function bankruptCurrentPlayer(force=false,targetPlayer=currentPlayer){
+ if((moving&&!force)||gameFinished||targetPlayer<0||!playerAlive[targetPlayer])return;
+ const eliminated=targetPlayer;
  if(!force&&!confirm(pawnNames[eliminated]+" iflas edecek. Tüm tapuları ve mal varlığı bankaya dönecek. Bu işlem geri alınamaz. Onaylıyor musun?"))return;
  if(force){
   (installmentDebts[eliminated]||[]).forEach(debt=>{const total=(debt.remaining||[]).reduce((sum,n)=>sum+n,0);if(total>0&&playerAlive[debt.recipient])pawnBalances[debt.recipient]+=total;});
