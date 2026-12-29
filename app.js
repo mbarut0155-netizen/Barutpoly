@@ -382,7 +382,7 @@ function openPlayerAssets(playerIndex){
  const list=$("playerAssetsList");
  const owned=Object.keys(propertyOwnership).map(Number).filter(i=>propertyOwnership[i]&&propertyOwnership[i].owner===playerIndex);
  list.innerHTML=owned.length?owned.map(i=>'<label class="player-asset-option" tabindex="0"><input type="checkbox" data-asset="'+i+'"><span>'+spaces[i][0]+'</span><small>'+(propertyOwnership[i].mortgaged?'İPOTEKTE':'İPOTEKSİZ')+'</small></label>').join(""):'<p class="player-assets-empty">Bu oyuncunun henüz tapusu yok.</p>';
- list.querySelectorAll('[data-asset]').forEach(option=>{
+ list.querySelectorAll('.player-asset-option').forEach(option=>{
   const input=option.matches('input')?option:option.querySelector('input[data-asset]');
   const select=()=>{list.querySelectorAll('input[data-asset]').forEach(other=>{other.checked=other===input;});selectedAssetIndex=Number(input.dataset.asset);renderSelectedAsset();};
   option.addEventListener("mouseenter",select);
