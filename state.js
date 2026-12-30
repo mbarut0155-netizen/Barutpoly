@@ -19,6 +19,8 @@ const gameState={
  lastDiceTotal:0,
  activeAgreement:null,
  pendingDeedPayment:null,
+ pendingTrade:null,
+ lastTradeResult:null,
  financeApprenticeActive:[false,false,false,false],
  pawnProfessions:[null,null,null,null],
  charityRescueUsed:[false,false,false,false],
