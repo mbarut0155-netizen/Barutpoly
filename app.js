@@ -255,8 +255,8 @@ const gameState={
  playerAlive:[true,true,true,true],
  fieldTaxPool:0,
  startPassCounts:[0,0,0,0],
- gameState.propertyOwnership:{},
- gameState.pendingCoOwnership:null
+ propertyOwnership:{},
+ pendingCoOwnership:null
 };
 const jailSpaceIndex=spaces.findIndex(s=>s[0]==="HAPİSHANE\nZİYARETÇİ");
 
