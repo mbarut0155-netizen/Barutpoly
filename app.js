@@ -585,7 +585,7 @@ async function collectMandatoryAmount(player,amount,recipients=null,spaceIndex=n
  if(remaining>0){
   const debt={recipient:list.length===1?list[0]:null,recipients:list.length>1?list:undefined,spaceIndex,propertyName:label,remaining:[remaining]};
   let potential=0;
-  Object.keys(propertyOwnership).map(Number).filter(i=>propertyOwnership[i]&&isDeedOwner(propertyOwnership[i],player)).forEach(i=>{const v=forcedAssetValue(i,propertyOwnership[i]);potential+=v.mortgage+v.houses;});
+  Object.keys(propertyOwnership).map(Number).filter(i=>propertyOwnership[i]?.owner===player).forEach(i=>{const v=forcedAssetValue(i,propertyOwnership[i]);potential+=v.mortgage+v.houses;});
   if(potential<remaining||!(await openForcedInstallmentCollection(player,debt,remaining))){
    bankruptCurrentPlayer(true,player);forcedBankruptcyNotice(player);updatePlayerPanels();return false;
   }
@@ -1354,7 +1354,7 @@ function houseBuildStatus(i,playerIndex){
 }
 function canSellHouse(i,playerIndex){
  const own=propertyOwnership[i],level=own?.houses||0,s=spaces[i];
- if(!own||!isDeedOwner(own,playerIndex)||own.mortgaged||!s[3]||!playerAlive[playerIndex]||playerIndex!==currentPlayer||level<=0)return false;
+ if(!own||own.owner!==playerIndex||own.mortgaged||!s[3]||!playerAlive[playerIndex]||playerIndex!==currentPlayer||level<=0)return false;
  if(level>=5||own.realEstateKingBuilt)return true;
  const levels=cityColorGroup(i).map(x=>propertyOwnership[x.n]&&isDeedOwner(propertyOwnership[x.n],playerIndex)&&!propertyOwnership[x.n].mortgaged?(propertyOwnership[x.n].houses||0):0);
  return level===Math.max(...levels)&&Math.max(...levels)-Math.min(...levels)<=1;
