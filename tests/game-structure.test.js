@@ -64,3 +64,10 @@ test("oyuncu hayatta kalma, tarla kasası ve başlangıç geçişleri gameState 
   assert.doesNotMatch(app,new RegExp("^(?:const|let|var)\\s+"+name+"\\b","m"));
  }
 });
+
+test("tapu sahipliği ve bekleyen ortak tapu işlemi gameState içindedir",()=>{
+ for(const name of ["propertyOwnership","pendingCoOwnership"]) {
+  assert.match(app,new RegExp("gameState\\."+name+"\\b"));
+  assert.doesNotMatch(app,new RegExp("^(?:const|let|var)\\s+"+name+"\\b","m"));
+ }
+});
