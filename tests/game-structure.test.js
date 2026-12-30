@@ -8,6 +8,7 @@ const boardModule=require("../board.js");
 const economyModule=require("../economy.js");
 const cardsModule=require("../cards.js");
 const professionModule=require("../professions.js");
+const turnsModule=require("../turns.js");
 
 test("app.js, board.js ve economy.js sözdizimi hatasız",()=>{
  assert.doesNotThrow(()=>new Function(app));
@@ -209,4 +210,15 @@ test("otel yalnızca tapu değeri başlangıç değerinin iki katına ulaştığ
  assert.equal(economyModule.shouldUpgradeToSkyscraper(500,{houses:5,totalRentEarned:12500},1000),true);
  assert.equal(economyModule.shouldUpgradeToSkyscraper(500,{houses:4,totalRentEarned:12500},1000),false);
  assert.equal(economyModule.shouldUpgradeToSkyscraper(500,{houses:6,totalRentEarned:20000},1300),false);
+});
+
+test("tur sırası iflas eden oyuncuları atlar ve son oyuncuyu belirler",()=>{
+ assert.equal(turnsModule.nextActivePlayer(0,[true,true,true,true]),1);
+ assert.equal(turnsModule.nextActivePlayer(0,[true,false,true,true]),2);
+ assert.equal(turnsModule.nextActivePlayer(3,[true,true,false,true]),0);
+ assert.equal(turnsModule.nextActivePlayer(1,[false,false,true,false]),2);
+ assert.equal(turnsModule.nextActivePlayer(0,[false,false,false,false]),-1);
+ assert.equal(turnsModule.remainingPlayers([true,false,true,false]),2);
+ assert.equal(turnsModule.remainingPlayers([false,false,false,false]),0);
+ assert.match(app,/BarutpolyTurns\.nextActivePlayer/);
 });
