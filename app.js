@@ -1545,7 +1545,7 @@ $("rollDice").onclick=async()=>{
    const startReward=pawnProfessions[rollingPlayer]==="Elektrik Baronu"?4000:(farmApprenticeBonus[rollingPlayer]?3000:2000);
    farmApprenticeBonus[rollingPlayer]=false;
    pawnBalances[rollingPlayer]+=startReward;
-   await applyPublicFundStartPass(rollingPlayer);
+   await chargePublicFundAudit(rollingPlayer);
    const installmentsPaid=await processInstallments(rollingPlayer);
    updatePlayerPanels();
    if(!installmentsPaid){moving=false;button.disabled=false;syncTurnUI();return;}
