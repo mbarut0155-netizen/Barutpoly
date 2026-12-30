@@ -294,7 +294,7 @@ test("oyuncular arası tapu takası iki aşamalı teklif ve alıcı onayıyla ç
  assert.match(app,/showTradeResult/);
  assert.match(app,/respondToTrade/);
  assert.match(app,/coOwner===undefined\|\|deed\.coOwner===null/);
- assert.match(app,/spaces\[i\]\?\.\[3\]/);\n assert.match(app,/spaces\[index\]\?\.\[3\]/);\n assert.match(app,/ev, otel veya gökdelen şehir tapusuyla birlikte devredilir/);
+ assert.match(app,/level\*BarutpolyEconomy\.houseSaleRefund/);\n assert.match(app,/deed\.houses=0/);\n assert.match(app,/Şehir tapuları takas edilebilir/);\n assert.doesNotMatch(app,/\(!Number\(deed\.houses\)\|\|!!spaces\[i\]\?\.\[3\]\)/);
  assert.match(multiplayerSource,/respond_barutpoly_trade/);
  assert.match(multiplayerSource,/respondToTrade/);
 });
