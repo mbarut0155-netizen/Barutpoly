@@ -29,3 +29,10 @@ test("şehir tapularında fiyat ve renk tanımı mevcut",()=>{
   assert.match(s[3],/^#[0-9a-f]{6}$/i,s[0]+" renk kodu");
  }
 });
+
+test("oyuncu ve hapishane durumları tek gameState altında tutulur",()=>{
+ for(const name of ["pawnPositions","jailedPlayers","jailTurns"]) {
+  assert.match(app,new RegExp("gameState\\."+name+"\\b"));
+  assert.doesNotMatch(app,new RegExp("^(?:const|let|var)\\s+"+name+"\\b","m"));
+ }
+});
