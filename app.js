@@ -275,6 +275,7 @@ const pawnNames=["Barut","Oyuncu 2","Oyuncu 3","Oyuncu 4"];
 const pawnBalances=[15000,15000,15000,15000];
 const totalEarned=[0,0,0,0];
 function addPlayerIncome(player,amount){const value=Math.max(0,Number(amount)||0);if(value>0){pawnBalances[player]+=value;totalEarned[player]+=value;}return value;}
+function addPlayerCash(player,amount){const value=Math.max(0,Number(amount)||0);if(value>0)pawnBalances[player]+=value;return value;}
 const financeApprenticeActive=[false,false,false,false];
 function applyFinanceApprenticePayment(player,amount,recipient=null,spaceIndex=null){
  if(!financeApprenticeActive[player]||amount<=0)return false;
@@ -635,14 +636,14 @@ function openForcedInstallmentCollection(playerIndex,debt,shortfall){
    card.querySelectorAll("[data-mortgage]").forEach(button=>button.onclick=()=>{
     const i=Number(button.dataset.mortgage),own=propertyOwnership[i];if(!own||!isDeedOwner(own,playerIndex)||own.mortgaged||own.coOwner!==undefined&&own.coOwner!==null)return;
     const value=forcedAssetValue(i,own).mortgage;if(!value)return;
-    own.mortgaged=true;own.mortgagedBy=playerIndex;addPlayerIncome(playerIndex,value);
+    own.mortgaged=true;own.mortgagedBy=playerIndex;addPlayerCash(playerIndex,value);
     const paid=Math.min(pawnBalances[playerIndex],debt.remaining[0]);pawnBalances[playerIndex]-=paid;debt.remaining[0]-=paid;if(debt.remaining[0]<=0){creditInstallment(debt,paid);debt.remaining.shift();overlay.remove();resolve(true);return;}
     creditInstallment(debt,paid);refreshBoardDevelopment();updatePlayerPanels();render();
    });
    card.querySelectorAll("[data-sell-house]").forEach(button=>button.onclick=()=>{
     const i=Number(button.dataset.sellHouse),own=propertyOwnership[i];if(!own||!canForceSellHouse(i,playerIndex))return;
     const v=forcedAssetValue(i,own),refund=v.houseRefund;if(!refund)return;
-    own.houses=Math.max(0,(own.houses||0)-1);addPlayerIncome(playerIndex,refund);
+    own.houses=Math.max(0,(own.houses||0)-1);addPlayerCash(playerIndex,refund);
     const paid=Math.min(pawnBalances[playerIndex],debt.remaining[0]);pawnBalances[playerIndex]-=paid;debt.remaining[0]-=paid;
     creditInstallment(debt,paid);
     if(debt.remaining[0]<=0){debt.remaining.shift();overlay.remove();refreshBoardDevelopment();updatePlayerPanels();resolve(true);return;}
@@ -1402,7 +1403,7 @@ function renderSelectedAsset(){
  $("toggleAssetMortgage").addEventListener("click",()=>{
   if(assetsPlayerIndex!==currentPlayer||!playerAlive[assetsPlayerIndex])return;
   if(own.mortgaged){if(financeApprenticeActive[assetsPlayerIndex]){if(!applyFinanceApprenticePayment(assetsPlayerIndex,price))return;}else{if(pawnBalances[assetsPlayerIndex]<price)return;pawnBalances[assetsPlayerIndex]-=price;}own.mortgaged=false;delete own.mortgagedBy;}
-  else{addPlayerIncome(assetsPlayerIndex,mortgage);own.mortgaged=true;own.mortgagedBy=assetsPlayerIndex;}
+  else{addPlayerCash(assetsPlayerIndex,mortgage);own.mortgaged=true;own.mortgagedBy=assetsPlayerIndex;}
   updatePlayerPanels();openPlayerAssets(assetsPlayerIndex);const again=$("playerAssetsList").querySelector('input[data-asset="'+i+'"]');if(again){again.checked=true;selectedAssetIndex=i;renderSelectedAsset();}
  });
  $("sellAssetHouse").addEventListener("click",()=>{
