@@ -92,3 +92,14 @@ test("şans ve kamu fonu desteleri ile kart etkileri gameState içindedir",()=>{
   assert.doesNotMatch(app,new RegExp("^(?:const|let|var)\\s+"+name+"\\b","m"));
  }
 });
+
+test("tahta sırası ve tapu ekranı seçimi ayrı durum nesnelerinde tutulur",()=>{
+ for(const name of ["tileOrder"]) {
+  assert.match(app,new RegExp("boardState\\."+name+"\\b"));
+  assert.doesNotMatch(app,new RegExp("^(?:const|let|var)\\s+"+name+"\\b","m"));
+ }
+ for(const name of ["assetsPlayerIndex","selectedAssetIndex"]) {
+  assert.match(app,new RegExp("uiState\\."+name+"\\b"));
+  assert.doesNotMatch(app,new RegExp("^(?:const|let|var)\\s+"+name+"\\b","m"));
+ }
+});
