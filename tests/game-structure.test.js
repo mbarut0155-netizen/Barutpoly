@@ -71,3 +71,10 @@ test("tapu sahipliği ve bekleyen ortak tapu işlemi gameState içindedir",()=>{
   assert.doesNotMatch(app,new RegExp("^(?:const|let|var)\\s+"+name+"\\b","m"));
  }
 });
+
+test("taksit borçları, zar toplamı ve bekleyen ödeme işlemleri gameState içindedir",()=>{
+ for(const name of ["installmentDebts","lastDiceTotal","activeAgreement","pendingDeedPayment"]) {
+  assert.match(app,new RegExp("gameState\\\\."+name+"\\\\b"));
+  assert.doesNotMatch(app,new RegExp("^(?:const|let|var)\\\\s+"+name+"\\\\b","m"));
+ }
+});
