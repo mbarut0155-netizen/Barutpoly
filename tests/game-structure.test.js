@@ -43,3 +43,10 @@ test("oyuncu bakiyeleri ve kazanç toplamları gameState içinde tutulur",()=>{
   assert.doesNotMatch(app,new RegExp("^(?:const|let|var)\\s+"+name+"\\b","m"));
  }
 });
+
+test("oyun sırası ve bitiş durumu gameState içinde tutulur",()=>{
+ for(const name of ["currentPlayer","gameFinished"]) {
+  assert.match(app,new RegExp("gameState\\."+name+"\\b"));
+  assert.doesNotMatch(app,new RegExp("^(?:const|let|var)\\s+"+name+"\\b","m"));
+ }
+});
