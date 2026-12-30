@@ -65,11 +65,12 @@ begin
   if length(trim(coalesce(p_name,''))) < 2 or length(trim(p_name)) > 20 then
     raise exception 'Oyuncu adı 2-20 karakter olmalı.';
   end if;
-  select * into v_room from public.game_rooms where room_code=trim(p_code) and status='waiting' for update;
-  if not found then raise exception 'Oda bulunamadı veya oyun başlamış.'; end if;
+  select * into v_room from public.game_rooms where room_code=trim(p_code) and status in ('waiting','playing') for update;
+  if not found then raise exception 'Oda bulunamadı veya sona ermiş.'; end if;
   if exists(select 1 from jsonb_array_elements(v_room.players) p where p->>'user_id'=auth.uid()::text) then
     return jsonb_build_object('id',v_room.id,'code',v_room.room_code,'players',v_room.players,'state',v_room.state,'version',v_room.state_version,'status',v_room.status);
   end if;
+  if v_room.status <> 'waiting' then raise exception 'Oyun başlamış; yeni oyuncu katılamaz.'; end if;
   if jsonb_array_length(v_room.players)>=4 then raise exception 'Oda dolu. En fazla 4 oyuncu katılabilir.'; end if;
   v_seat := jsonb_array_length(v_room.players);
   v_players := v_room.players || jsonb_build_array(jsonb_build_object('user_id',auth.uid(),'name',trim(p_name),'seat',v_seat));
@@ -129,4 +130,8 @@ grant execute on function public.join_barutpoly_room(text,text) to authenticated
 grant execute on function public.start_barutpoly_game(uuid,jsonb) to authenticated;
 grant execute on function public.publish_barutpoly_state(uuid,jsonb,bigint) to authenticated;
 
-alter publication supabase_realtime add table public.game_rooms;
+do $ begin
+  if not exists (select 1 from pg_publication_tables where pubname='supabase_realtime' and schemaname='public' and tablename='game_rooms') then
+    alter publication supabase_realtime add table public.game_rooms;
+  end if;
+end $;
