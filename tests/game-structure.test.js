@@ -176,3 +176,14 @@ test("oyundaki tüm mesleklerin piyon simgeleri ve CSS sınıfları tanımlıdı
  }
  assert.match(app,/const professionIcons=BarutpolyProfessions\.icons/);
 });
+
+test("şehir ve ulaşım görselleri tahta veri modülünde eksiksiz tanımlıdır",()=>{
+ const cities=boardModule.spaces.filter(space=>space[3]).map(space=>space[0]).sort();
+ const transports=boardModule.transportNames.slice().sort();
+ assert.deepEqual(Object.keys(boardModule.cityPhotos).sort(),cities);
+ assert.deepEqual(Object.keys(boardModule.transportPhotos).sort(),transports);
+ for(const url of Object.values(boardModule.cityPhotos)) assert.match(url,/^https:\/\//);
+ for(const url of Object.values(boardModule.transportPhotos)) assert.match(url,/^https:\/\//);
+ assert.match(app,/BarutpolyBoard\.cityPhotos/);
+ assert.match(app,/BarutpolyBoard\.transportPhotos/);
+});
