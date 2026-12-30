@@ -916,7 +916,7 @@ async function showChanceCard(playerIndex){
   });
  }
  if(card.special==="energyApprentice"){
-  let returnedToDeck=false,paidTotal=0;
+  let returnedToDeck=false,paidTotal=0;const paymentResults=[];
   $("chanceCardTitle").textContent="ENERJİ BARONUNUN ÇIRAĞI";
   $("chanceCardDescription").textContent="Enerji Baronunun Çırağı seçildiniz! Kartı çeken oyuncunun arsaları ve evleri hesaba katılmaz. Diğer her oyuncu için yalnızca kendi sahip olduğu arsalar 2 puan, evler 1 puan sayılır. Her oyuncu kendi puan toplamının 50 katını kartı çeken oyuncuya öder. Kart kullanıldıktan sonra Şans destesine geri döner.";
   $("chanceCardArt").classList.add("energy-apprentice-card-art");
@@ -946,12 +946,12 @@ async function showChanceCard(playerIndex){
        if(deed.owner===opponent)points+=(deed.houses||0);
       });
       const amount=points*50;
-      if(amount<=0)return;
       const payment={recipient:playerIndex,propertyName:"Enerji Baronunun Çırağı",remaining:[amount]};
       const paid=Math.min(pawnBalances[opponent],amount);
       pawnBalances[opponent]-=paid;
       payment.remaining[0]-=paid;
       if(paid>0)creditInstallment(payment,paid);
+      let opponentPaid=paid;
       paidTotal+=paid;
       if(payment.remaining[0]>0){
        const shortfall=payment.remaining[0];
@@ -960,12 +960,13 @@ async function showChanceCard(playerIndex){
        if(potential<shortfall||!(await openForcedInstallmentCollection(opponent,payment,shortfall))){
         bankruptCurrentPlayer(true,opponent);
         forcedBankruptcyNotice(opponent);
-       }else paidTotal+=shortfall;
+       }else{paidTotal+=shortfall;opponentPaid+=shortfall;}
       }
+      paymentResults.push(pawnNames[opponent]+": "+opponentPaid.toLocaleString("tr-TR")+" ₺ ödedi");
      }
      chanceDeck.push(card);returnedToDeck=true;
      updatePlayerPanels();
-     $("chanceCardDescription").textContent="Enerji Baronunun Çırağı etkisi tamamlandı. Diğer oyunculardan "+paidTotal.toLocaleString("tr-TR")+" ₺ tahsil edildi; eksik kalan tutarlar borç olarak kaydedildi. Kart Şans destesine geri döndü.";
+     $("chanceCardDescription").textContent="Enerji Baronunun Çırağı etkisi tamamlandı. "+paymentResults.join(" • ")+". Toplam tahsilat: "+paidTotal.toLocaleString("tr-TR")+" ₺. Tahsil edilemeyen tutarlar için iflas işlemi uygulandı. Kart Şans destesine geri döndü.";
     }
     $("chanceCardArt").classList.remove("energy-apprentice-card-art");
     $("chanceCardArt").innerHTML="";
