@@ -1281,6 +1281,51 @@ const tradeSnapshotState={lastIncomingTradeId:null,lastHandledTradeResultId:null
 function tradeEscape(value){return String(value??"").replace(/[&<>\"\']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","\'":"&#39;"}[ch]));}
 function tradeAssetList(owner){return Object.keys(gameState.propertyOwnership).map(Number).filter(i=>{const deed=gameState.propertyOwnership[i];return deed&&deed.owner===owner&&(deed.coOwner===undefined||deed.coOwner===null);}).sort((x,y)=>x-y);}
 function tradeAssetStatus(i){const deed=gameState.propertyOwnership[i];return deed?.mortgaged?"İPOTEKLİ":"İPOTEKSİZ";}
+function tradeValueOfAsset(i){
+ const deed=gameState.propertyOwnership[i],base=BarutpolyEconomy.priceValue(spaces[i]?.[1]);
+ if(!deed||!base)return 0;
+ const value=spaces[i]?.[3]?BarutpolyEconomy.currentDeedValue(base,deed):base;
+ return deed.mortgaged?BarutpolyEconomy.mortgage(value):value;
+}
+function tradeSetBonus(receiver,incoming){
+ const incomingSet=new Set(incoming||[]);let bonus=0;const completed=[];
+ Object.keys(CITY_GROUPS).forEach(color=>{
+  const group=CITY_GROUPS[color]||[];
+  if(!group.length||!group.some(item=>incomingSet.has(item.n)))return;
+  const wasComplete=group.every(item=>{const deed=gameState.propertyOwnership[item.n];return deed&&BarutpolyEconomy.isDeedOwner(deed,receiver)&&!deed.mortgaged;});
+  const willComplete=group.every(item=>{
+   const deed=gameState.propertyOwnership[item.n];
+   if(incomingSet.has(item.n))return !!deed&&!deed.mortgaged;
+   return !!deed&&BarutpolyEconomy.isDeedOwner(deed,receiver)&&!deed.mortgaged;
+  });
+  if(!wasComplete&&willComplete){bonus+=5000;completed.push(group.map(item=>spaces[item.n][0]));}
+ });
+ return {bonus,completed};
+}
+function tradeSideValue(receiver,incoming){
+ const assets=(incoming||[]).reduce((sum,index)=>sum+tradeValueOfAsset(index),0);
+ const set=tradeSetBonus(receiver,incoming);
+ return {assets,bonus:set.bonus,total:assets+set.bonus,completed:set.completed};
+}
+function tradeValuation(offer){
+ const requested=tradeSideValue(offer.from,offer.requested||[]);
+ const offered=tradeSideValue(offer.to,offer.offered||[]);
+ return {requested,offered,proposerCash:Math.max(0,requested.total-offered.total),recipientCash:Math.max(0,offered.total-requested.total)};
+}
+function tradeMoney(amount){return Math.max(0,Number(amount)||0).toLocaleString("tr-TR")+" ₺";}
+function tradeValuationMarkup(summary){
+ const setText=sets=>sets.length?'<small class="trade-set-bonus">+5.000 ₺ set bonusu: '+sets.map(x=>x.join(" + ")).join(" / ")+'</small>':'';
+ const payer=summary.proposerCash?'<p class="trade-cash-difference">Teklif eden oyuncu '+tradeMoney(summary.proposerCash)+' ödeyecek.</p>':summary.recipientCash?'<p class="trade-cash-difference">Takası kabul eden oyuncu hemen '+tradeMoney(summary.recipientCash)+' ödeyecek.</p>':'<p class="trade-cash-difference">Nakit farkı yok.</p>';
+ return '<div class="trade-valuation"><div><span>İstenen tapuların değeri</span><b>'+tradeMoney(summary.requested.total)+'</b>'+setText(summary.requested.completed)+'</div><div><span>Verilen tapuların değeri</span><b>'+tradeMoney(summary.offered.total)+'</b>'+setText(summary.offered.completed)+'</div>'+payer+'</div>';
+}
+function tradeSelectionPreview(isRequested,selected){
+ if(!isRequested){
+  const summary=tradeValuation({from:gameState.currentPlayer,to:tradeWizard.target,requested:tradeWizard.requested,offered:selected});
+  return tradeValuationMarkup(summary)+(summary.proposerCash>gameState.pawnBalances[gameState.currentPlayer]?'<p class="trade-cash-warning">Nakit farkı '+tradeMoney(summary.proposerCash)+'; bakiyen bu teklifi göndermeye yetmiyor.</p>':'');
+ }
+ const summary=tradeSideValue(gameState.currentPlayer,selected);
+ return '<div class="trade-selection-value"><span>Seçilen tapuların değeri</span><b>'+tradeMoney(summary.total)+'</b>'+(summary.bonus?'<small>Set tamamlama bonusu: +'+tradeMoney(summary.bonus)+'</small>':'')+'</div>';
+}
 function showTradePlayerPicker(){
  const current=gameState.currentPlayer,targets=gameState.playerAlive.map((alive,index)=>alive&&index!==current?index:-1).filter(index=>index>=0);
  tradeModal.innerHTML='<section class="agreement-menu-card trade-card" role="dialog" aria-modal="true"><div class="trade-kicker">BARUTPOLY • TAKAS</div><h2>OYUNCU SEÇ</h2><p>Hangi oyuncuyla takas yapmak istiyorsun?</p><div class="trade-player-list">' + targets.map(index=>'<button type="button" class="trade-player-choice" data-trade-player="' + index + '">' + tradeEscape(pawnNames[index]) + '<span>›</span></button>').join("") + '</div><button type="button" class="agreement-menu-back" id="cancelTrade">VAZGEÇ</button></section>';
@@ -1293,16 +1338,19 @@ function renderTradeAssetSelection(){
  const title=isRequested?"ALMAK İSTEDİKLERİN":"VERECEKLERİN";
  const subtitle=isRequested?pawnNames[owner]+" oyuncusunun takasa uygun tapuları":"Kendi takas edeceğin tapuları seç";
  const assets=tradeAssetList(owner),selected=isRequested?tradeWizard.requested:tradeWizard.offered;
- tradeModal.innerHTML='<section class="agreement-menu-card trade-card" role="dialog" aria-modal="true"><div class="trade-kicker">BARUTPOLY • TAKAS</div><h2>'+title+'</h2><p>'+tradeEscape(subtitle)+'</p><div class="trade-asset-list">' +(assets.length?assets.map(i=>'<label class="trade-asset-row"><input type="checkbox" value="'+i+'" '+(selected.includes(i)?"checked":"")+'><span>'+tradeEscape(spaces[i][0])+'</span><small>'+tradeAssetStatus(i)+'</small></label>').join(""):'<p class="player-assets-empty">Bu oyuncunun takasa uygun tapusu yok. Ortak tapular takas edilemez.</p>')+'</div><p class="trade-footnote">İpotekli tapular ipotekleriyle devredilir. Ortak tapular takasa uygun değildir. Şehir tapuları takas edilebilir. Üzerindeki ev, otel veya gökdelen otomatik satılır; satış bedeli eski sahibine ödenir ve tapu boş olarak devredilir.</p><div class="trade-actions"><button type="button" class="agreement-menu-back" id="tradeBack">GERİ</button><button type="button" class="agreement-menu-option" id="tradeDone" '+(selected.length?"":"disabled")+'>TAMAM</button></div></section>';
+ tradeModal.innerHTML='<section class="agreement-menu-card trade-card" role="dialog" aria-modal="true"><div class="trade-kicker">BARUTPOLY • TAKAS</div><h2>'+title+'</h2><p>'+tradeEscape(subtitle)+'</p><div class="trade-asset-list">' +(assets.length?assets.map(i=>'<label class="trade-asset-row"><input type="checkbox" value="'+i+'" '+(selected.includes(i)?"checked":"")+'><span>'+tradeEscape(spaces[i][0])+'</span><small>'+tradeAssetStatus(i)+'</small></label>').join(""):'<p class="player-assets-empty">Bu oyuncunun takasa uygun tapusu yok. Ortak tapular takas edilemez.</p>')+'</div>'+tradeSelectionPreview(isRequested,selected)+'<p class="trade-footnote">İpotekli tapular ipotekleriyle devredilir. Ortak tapular takasa uygun değildir. Şehir tapuları takas edilebilir. Üzerindeki ev, otel veya gökdelen otomatik satılır; satış bedeli eski sahibine ödenir ve tapu boş olarak devredilir.</p><div class="trade-actions"><button type="button" class="agreement-menu-back" id="tradeBack">GERİ</button><button type="button" class="agreement-menu-option" id="tradeDone" '+(selected.length?"":"disabled")+'>TAMAM</button></div></section>';
  const list=tradeModal.querySelector(".trade-asset-list");
- list.querySelectorAll('input[type="checkbox"]').forEach(input=>input.addEventListener("change",()=>{const values=[...list.querySelectorAll('input:checked')].map(x=>Number(x.value));if(isRequested)tradeWizard.requested=values;else tradeWizard.offered=values;$("tradeDone").disabled=values.length===0;}));
+ list.querySelectorAll('input[type="checkbox"]').forEach(input=>input.addEventListener("change",()=>{const values=[...list.querySelectorAll('input:checked')].map(x=>Number(x.value));if(isRequested)tradeWizard.requested=values;else tradeWizard.offered=values;const preview=tradeModal.querySelector(".trade-selection-value");if(preview)preview.outerHTML=tradeSelectionPreview(isRequested,values);$("tradeDone").disabled=values.length===0;}));
  $("tradeBack").onclick=()=>{if(isRequested)showTradePlayerPicker();else{tradeWizard.step="requested";renderTradeAssetSelection();}};
  $("tradeDone").onclick=()=>{if(isRequested){if(!tradeWizard.requested.length)return;tradeWizard.step="offered";renderTradeAssetSelection();}else{tradeWizard.offered=[...list.querySelectorAll('input:checked')].map(x=>Number(x.value));if(!tradeWizard.offered.length)return;sendTradeOffer();}};
 }
 function canTransferTradeAsset(index,owner){const deed=gameState.propertyOwnership[index];return !!deed&&deed.owner===owner&&(deed.coOwner===undefined||deed.coOwner===null);}
-function applyTradeOwnership(offer){
+function applyTradeOwnership(offer,valuation=tradeValuation(offer)){
  const transfers=[...(offer.requested||[]).map(index=>({index,from:offer.to,to:offer.from})),...(offer.offered||[]).map(index=>({index,from:offer.from,to:offer.to}))];
  if(!transfers.length||transfers.some(item=>!canTransferTradeAsset(item.index,item.from)))return false;
+ if(valuation.proposerCash>gameState.pawnBalances[offer.from]||valuation.recipientCash>gameState.pawnBalances[offer.to])return false;
+ if(valuation.proposerCash){gameState.pawnBalances[offer.from]-=valuation.proposerCash;addPlayerCash(offer.to,valuation.proposerCash);}
+ if(valuation.recipientCash){gameState.pawnBalances[offer.to]-=valuation.recipientCash;addPlayerCash(offer.from,valuation.recipientCash);}
  transfers.forEach(({index,from,to})=>{const deed=gameState.propertyOwnership[index];const level=Math.max(0,Number(deed.houses)||0);if(level){const refund=level*BarutpolyEconomy.houseSaleRefund(houseBuildCost(spaces[index][0]));addPlayerCash(from,refund);deed.houses=0;}deed.owner=to;if(deed.mortgaged)deed.mortgagedBy=to;});
  if(transfers.some(item=>item.index===gameState.logisticsStarredCard))gameState.logisticsStarredCard=null;
  return true;
@@ -1313,6 +1361,9 @@ function sendTradeOffer(){
  if(!gameState.playerAlive[to]||to===from||!tradeWizard.requested.length||!tradeWizard.offered.length)return;
  if(tradeWizard.requested.some(i=>!canTransferTradeAsset(i,to))||tradeWizard.offered.some(i=>!canTransferTradeAsset(i,from))){$("rollResult").textContent="Takas seçimi geçersiz; tapu sahipliği değişmiş olabilir.";tradeModal.classList.add("hidden");return;}
  const offer={id:(window.crypto&&typeof window.crypto.randomUUID==="function"?window.crypto.randomUUID():"trade-"+Date.now()+"-"+Math.random().toString(36).slice(2)),from,to,requested:[...tradeWizard.requested],offered:[...tradeWizard.offered],status:"pending"};
+ const valuation=tradeValuation(offer);
+ if(valuation.proposerCash>gameState.pawnBalances[from]){$("rollResult").textContent="Bu takas için "+tradeMoney(valuation.proposerCash)+" nakit fark gerekiyor; bakiyen yetersiz.";return;}
+ Object.assign(offer,{requestedValue:valuation.requested.total,offeredValue:valuation.offered.total,proposerCash:valuation.proposerCash,recipientCash:valuation.recipientCash});
  const before=serializeOnlineState();gameState.pendingTrade=offer;gameState.lastTradeResult=null;tradeModal.classList.add("hidden");playerAssetsModal.classList.add("hidden");syncTurnUI();
  if(onlineState.isOnlineGame&&onlineState.activeOnlineRoom){
   if(onlineState.onlineSeat!==from){applyOnlineSnapshot(before);return;}
@@ -1325,16 +1376,17 @@ function tradeOfferMarkup(offer){
 }
 function showIncomingTrade(offer,online){
  if(!offer||offer.status!=="pending")return;
- tradeModal.innerHTML='<section class="agreement-menu-card trade-card" role="dialog" aria-modal="true"><div class="trade-kicker">BARUTPOLY • TAKAS TEKLİFİ</div><h2>'+tradeEscape(pawnNames[offer.from])+' SANA TAKAS ÖNERİYOR</h2><p>'+tradeEscape(pawnNames[offer.from])+' senden aşağıdaki tapuları almak, karşılığında belirtilen tapuları vermek istiyor.</p>'+tradeOfferMarkup(offer)+'<div class="trade-actions"><button type="button" class="agreement-menu-back" id="rejectTrade">REDDET</button><button type="button" class="agreement-menu-option" id="acceptTrade">KABUL ET</button></div><p class="trade-footnote">Kabul edersen tapular el değiştirecek. Üzerindeki ev, otel veya gökdelen otomatik satılacak; satış bedeli mevcut sahibine ödenecek ve tapu yeni sahibine boş geçecek.</p></section>';
+ const valuation=tradeValuation(offer),recipientCanPay=valuation.recipientCash<=gameState.pawnBalances[offer.to];
+ tradeModal.innerHTML='<section class="agreement-menu-card trade-card" role="dialog" aria-modal="true"><div class="trade-kicker">BARUTPOLY • TAKAS TEKLİFİ</div><h2>'+tradeEscape(pawnNames[offer.from])+' SANA TAKAS ÖNERİYOR</h2><p>'+tradeEscape(pawnNames[offer.from])+' senden aşağıdaki tapuları almak, karşılığında belirtilen tapuları vermek istiyor.</p>'+tradeOfferMarkup(offer)+tradeValuationMarkup(valuation)+'<div class="trade-actions"><button type="button" class="agreement-menu-back" id="rejectTrade">REDDET</button><button type="button" class="agreement-menu-option" id="acceptTrade" '+(recipientCanPay?"":"disabled")+'>KABUL ET</button></div>'+(recipientCanPay?'':'<p class="trade-cash-warning">Bu takası kabul etmek için '+tradeMoney(valuation.recipientCash)+' ödemen gerekiyor. Bakiyen yetersiz; takası kabul edemezsin.</p>')+'<p class="trade-footnote">Kabul edersen nakit fark hemen tahsil edilir. Üzerindeki ev, otel veya gökdelen otomatik satılır; satış bedeli mevcut sahibine ödenir ve tapu yeni sahibine boş geçer.</p></section>';
  tradeModal.classList.remove("hidden");
  const answer=async accepted=>{
-  const acceptButton=$("acceptTrade"),rejectButton=$("rejectTrade");acceptButton.disabled=true;rejectButton.disabled=true;
+  const acceptButton=$("acceptTrade"),rejectButton=$("rejectTrade");if(accepted&&!recipientCanPay)return;acceptButton.disabled=true;rejectButton.disabled=true;
   if(online&&onlineState.isOnlineGame&&onlineState.activeOnlineRoom){
    try{const result=await BarutpolyMultiplayer.respondToTrade(onlineState.activeOnlineRoom.id,offer.id,accepted);tradeModal.classList.add("hidden");applyOnlineSnapshot(result.state);}
    catch(error){acceptButton.disabled=false;rejectButton.disabled=false;await BarutpolyMultiplayer.refreshRoom(onlineState.activeOnlineRoom.id);$("rollResult").textContent="Takas yanıtı gönderilemedi: "+(error.message||"Bağlantı hatası.");}
   }else{
-   if(accepted&&!applyTradeOwnership(offer)){acceptButton.disabled=false;rejectButton.disabled=false;$("rollResult").textContent="Takas yapılamadı; tapulardan biri artık uygun değil.";return;}
-   gameState.pendingTrade=null;gameState.lastTradeResult={id:offer.id,proposer:offer.from,recipient:offer.to,accepted,requested:[...offer.requested],offered:[...offer.offered]};
+   if(accepted&&!applyTradeOwnership(offer,valuation)){acceptButton.disabled=false;rejectButton.disabled=false;$("rollResult").textContent="Takas yapılamadı; tapu sahipliği veya nakit bakiyesi değişmiş olabilir.";return;}
+   gameState.pendingTrade=null;gameState.lastTradeResult={id:offer.id,proposer:offer.from,recipient:offer.to,accepted,requested:[...offer.requested],offered:[...offer.offered],proposerCash:valuation.proposerCash,recipientCash:valuation.recipientCash,requestedValue:valuation.requested.total,offeredValue:valuation.offered.total};
    tradeModal.classList.add("hidden");updatePlayerPanels();renderPawns();refreshBoardDevelopment();refreshTransportStars();syncTurnUI();
    showTradeResult(gameState.lastTradeResult,offer.from===gameState.currentPlayer);
   }
@@ -1343,7 +1395,7 @@ function showIncomingTrade(offer,online){
 }
 function showTradeResult(result,asProposer){
  const title=result.accepted?(asProposer?"ANLAŞMA KABUL EDİLDİ":"TAKAS TAMAMLANDI"):(asProposer?"ANLAŞMA KABUL EDİLMEDİ":"TAKAS REDDEDİLDİ");
- const description=result.accepted?"İki oyuncunun seçtiği tapular otomatik olarak el değiştirdi.":tradeEscape(pawnNames[result.recipient])+" oyuncusu takas teklifini reddetti. Hiçbir tapu el değiştirmedi.";
+ const description=result.accepted?"İki oyuncunun seçtiği tapular el değiştirdi. Nakit farkı varsa hemen tahsil edildi.":tradeEscape(pawnNames[result.recipient])+" oyuncusu takas teklifini reddetti. Hiçbir tapu el değiştirmedi.";
  tradeModal.innerHTML='<section class="agreement-menu-card trade-card" role="dialog" aria-modal="true"><div class="trade-kicker">BARUTPOLY • TAKAS SONUCU</div><h2>'+title+'</h2><p>'+description+'</p><button type="button" class="agreement-menu-option" id="closeTradeResult">KAPAT</button></section>';
  tradeModal.classList.remove("hidden");$("closeTradeResult").onclick=()=>tradeModal.classList.add("hidden");
 }

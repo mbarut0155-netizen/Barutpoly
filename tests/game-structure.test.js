@@ -301,3 +301,8 @@ test("oyuncular arası tapu takası iki aşamalı teklif ve alıcı onayıyla ç
  assert.match(multiplayerSource,/respond_barutpoly_trade/);
  assert.match(multiplayerSource,/respondToTrade/);
 });
+
+
+test("takas varlık değerleri, set bonusu ve nakit farkı hesaplanıp anında tahsil edilir",()=>{
+ assert.match(app,/function tradeValueOfAsset/);assert.match(app,/function tradeSetBonus/);assert.match(app,/bonus\+=5000/);assert.match(app,/function tradeValuation/);assert.match(app,/recipientCash:Math\.max/);assert.match(app,/recipientCanPay=valuation\.recipientCash<=gameState\.pawnBalances\[offer\.to\]/);assert.match(app,/pawnBalances\[offer\.to\]-=valuation\.recipientCash/);assert.match(app,/pawnBalances\[offer\.from\]-=valuation\.proposerCash/);assert.match(app,/nakit fark hemen tahsil edilir/);
+});
