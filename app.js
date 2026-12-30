@@ -1486,7 +1486,7 @@ function showRoom(create){
  $("roomCode").textContent="------";
  $("roomHint").textContent=create?"Oyuncu adını gir ve oda oluştur. Oda kodunu arkadaşlarınla paylaş.":"Oyuncu adını ve arkadaşının paylaştığı 6 haneli kodu gir.";
  $("joinCodeRow").classList.toggle("hidden",create);
- $("confirmRoomAction").textContent=create?"ODA OLUŞTUR":"ODAYA KATIL";
+ $("confirmRoomAction").textContent=create?"ODA OLUŞTUR":"ODAYA KATIL";$("confirmRoomAction").classList.remove("hidden");
  $("roomPlayers").innerHTML="";
  $("startOnlineGame").classList.add("hidden");
 }
@@ -1568,6 +1568,7 @@ BarutpolyMultiplayer.onRoomChange=room=>{
  if(room.status==="playing"&&room.state){onlineState.isOnlineGame=true;applyOnlineSnapshot(room.state);showOnlineGame();}
 };
 $("backLobby").onclick=()=>{$("roomPanel").classList.add("hidden");};
+$("returnOnlineGame").onclick=showOnlineGame;
 const savedRoomCode=localStorage.getItem("barutpolyOnlineRoom");
 if(savedRoomCode){
  $("roomPlayerName").value=localStorage.getItem("barutpolyOnlineName")||"Oyuncu";
@@ -1721,7 +1722,7 @@ $("bankruptPlayer").onclick=async()=>{
  }
 };
 $("exitGame").onclick=()=>{
- if(onlineState.isOnlineGame){$("game").classList.add("hidden");$("lobby").classList.remove("hidden");$("roomPanel").classList.remove("hidden");$("roomTitle").textContent="Çevrim içi oyun";$("roomHint").textContent="Odaya tekrar dönmek için sayfayı yenile; aynı cihazdaki oturumun yeniden bağlanır.";}
+ if(onlineState.isOnlineGame){$("game").classList.add("hidden");$("lobby").classList.remove("hidden");$("roomPanel").classList.remove("hidden");$("roomTitle").textContent="Çevrim içi oyun";$("roomHint").textContent="Oyun diğer telefonlarda devam ediyor."; $("returnOnlineGame").classList.remove("hidden");}
  else{$("game").classList.add("hidden");$("lobby").classList.remove("hidden");}
 };
 if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));}
