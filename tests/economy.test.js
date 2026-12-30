@@ -30,3 +30,14 @@ test("renk grupları bir kez oluşturulabilir ve özel alanları dışarıda bı
  assert.equal(groups.red[0].s[0],"Adana");
  assert.equal(groups.blue,undefined);
 });
+
+
+test("kart modülü mevcut Şans ve Kamu Fonu kartlarını tekil kimliklerle taşır",()=>{
+ const cards=require("../cards.js");
+ assert.equal(cards.chanceCards.length,31);
+ assert.equal(cards.publicFundCards.length,20);
+ assert.equal(new Set(cards.chanceCards.map(c=>c.id)).size,31);
+ assert.equal(new Set(cards.publicFundCards.map(c=>c.id)).size,20);
+ assert.equal(cards.chanceCards.find(c=>c.special==="electricBaron")?.id,31);
+ assert.equal(cards.publicFundCards.find(c=>c.special==="noSale")?.id,19);
+});
