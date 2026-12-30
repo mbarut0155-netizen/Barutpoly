@@ -1,24 +1,22 @@
 # Barutpoly çevrim içi çok oyunculu kurulum
 
-Bu dal, farklı telefonlardan aynı masaya bağlanmak için Supabase Realtime + PostgreSQL RPC altyapısını hazırlar. GitHub Pages tek başına oyun sunucusu çalıştıramadığı için oyun odaları harici bir backend üzerinde tutulur.
+Bu dal, Barutpoly oyununu 2–4 ayrı telefondan aynı odada oynatmak için Supabase Realtime ve PostgreSQL RPC kullanır.
 
-## Supabase projesi
-1. https://supabase.com adresinde ücretsiz bir proje oluştur.
-2. Authentication > Providers bölümünde Anonymous sign-ins özelliğini aç.
-3. SQL Editor bölümünde [supabase/schema.sql](https://github.com/mbarut0155-netizen/Barutpoly/blob/multiplayer-supabase/supabase/schema.sql) dosyasının tamamını çalıştır. SQL dosyasında güncelleme yapıldığında aynı dosyayı yeniden çalıştır.
-4. Project Settings > API bölümünden Project URL ve anon/public key değerlerini al.
-5. Bu iki değeri `multiplayer-config.js` dosyasındaki yer tutucuların yerine yaz.
+## Supabase
+1. Proje: `mbarut0155-netizen's Project` (eu-west-1).
+2. Authentication → Sign In / Providers → **Anonymous Sign-Ins** seçeneğini etkinleştir. Bu özellik etkin değilse oda oluşturma/katılma oturumu açılamaz.
+3. Veritabanı `game_rooms` tablosu, RLS kuralları ve oda RPC fonksiyonları ChatGPT üzerinden kuruldu. Migration'lar: `barutpoly_multiplayer_rooms`, `tighten_room_policy_and_turn_validation`, `handle_final_bankruptcy_state`.
+4. `multiplayer-config.js` dosyasında proje URL'si ve tarayıcıda kullanılabilen publishable key zaten ayarlı. Bu dosyada service-role/secret anahtarı bulunmaz.
 
-Anon/public anahtar tarayıcıda kullanılmak üzere tasarlanmıştır. `service_role` anahtarını kesinlikle buraya yazma.
+## Oyun akışı
+- Oda sahibi 6 haneli kod üretir; diğer oyuncular kendi telefonlarından bu kodla katılır.
+- 2–4 oyuncu tamamlanınca oda sahibi oyunu başlatır.
+- Her telefonda yalnızca sırası gelen oyuncunun zar/iflas kontrolleri etkin olur.
+- Oyun durumu her hamle tamamlandığında kaydedilir ve Realtime ile diğer telefonlara gönderilir.
+- Aynı tarayıcı oturumu ve oda kodu kullanılarak bağlantı yeniden kurulabilir.
 
-## Güvenlik / oyun akışı
-- Oda kodu 6 rakamdır; oda 2-4 oyuncu alır.
-- Oyuncu kimliği anonim Supabase oturumuyla saklanır; aynı telefon yeniden bağlandığında oturumunu korur.
-- Veritabanı RPC'leri oda üyeliğini ve oda sahibinin başlatma yetkisini denetler.
-- Durum yayımlama yetkisi, istemcinin gönderdiği sıraya göre değil veritabanında kayıtlı mevcut oyuncu sırasına göre doğrulanır; sıra yalnızca sonraki aktif oyuncuya geçirilebilir.
-- Bu ilk güvenlik katmanı yine de tüm oyun hamlelerini sunucu tarafında tek tek doğrulamaz. Tam güvenli çevrim içi oyun için oyun eylemlerinin RPC üzerinden sunucu tarafında işlenmesi gerekir.
-- Oyun durumu sürüm numarasıyla güncellenir; eski sürümle yazma reddedilir.
-- Oda üyeleri yalnızca kendi odalarını okuyabilir.
+## Güvenlik sınırı
+RLS, oda üyeliği, oda sahibi, sıra yetkisi ve sürüm kontrolü veritabanında denetlenir. Ancak oyun durumunun tamamı halen aktif oyuncunun istemcisinden gelen JSON anlık görüntüsü olarak saklanır; bu sürümde her para/tapu/zar kuralı sunucuda tek tek yeniden hesaplanmadığından hileye karşı tam koruma iddiası yoktur. Tam rekabetçi güvenlik için oyun eylemlerini sunucu tarafındaki RPC/Edge Function'lara taşımak gerekir.
 
-## Not
-Bu altyapı henüz mevcut oyun ekranına bağlanmış son ürün değildir. Oyun ekranı, oyuncu adları, sıra kontrolü, başlangıç durumu, oyun durumu kaydetme/yükleme ve yeniden bağlanma akışı sonraki entegrasyon adımında bağlanmalıdır. SQL'i çalıştırıp proje anahtarlarını hazırladıktan sonra entegrasyon ve uçtan uca test tamamlanabilir.
+## Test durumu
+JavaScript sözdizimi ve GitHub regresyon testleri kontrol edilir. Gerçek iki ayrı telefondan oda oluşturma, katılma, tur devri ve bağlantı kesilip geri gelme testi kullanıcı cihazlarında ayrıca yapılmalıdır.
