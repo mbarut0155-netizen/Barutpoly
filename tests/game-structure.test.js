@@ -32,3 +32,5 @@ test("şehir tapularında fiyat ve renk tanımı mevcut",()=>{
   assert.match(s[3],/^#[0-9a-f]{6}$/i,s[0]+" renk kodu");
  }
 });
+
+// Keep this regression suite active on the isolated refactor branch.
