@@ -105,17 +105,53 @@ set search_path = public
 as $$
 declare
   v_room public.game_rooms;
-  v_turn int;
+  v_current_turn int;
+  v_submitted_turn int;
   v_active_user text;
+  v_next_turn int;
+  v_i int;
+  v_alive jsonb;
 begin
   select * into v_room from public.game_rooms where id=p_room_id for update;
   if not found or v_room.status <> 'playing' then raise exception 'Aktif oyun bulunamadı.'; end if;
   if v_room.state_version <> p_expected_version then raise exception 'Oyun güncellendi. Son durumu yeniden yükleyin.'; end if;
-  v_turn := greatest(0,least(3,coalesce((p_state->>'currentPlayer')::int,0)));
-  v_active_user := v_room.players->v_turn->>'user_id';
+  if jsonb_typeof(v_room.state) <> 'object' or jsonb_typeof(p_state) <> 'object' then
+    raise exception 'Geçersiz oyun durumu.';
+  end if;
+
+  -- Yetki, istemcinin gönderdiği sıraya değil sunucuda kayıtlı mevcut sıraya göre belirlenir.
+  v_current_turn := coalesce((v_room.state->>'currentPlayer')::int,-1);
+  if v_current_turn < 0 or v_current_turn >= jsonb_array_length(v_room.players) then
+    raise exception 'Sunucudaki oyuncu sırası geçersiz.';
+  end if;
+  v_active_user := v_room.players->v_current_turn->>'user_id';
   if v_active_user is distinct from auth.uid()::text then
     raise exception 'Sırası olmayan oyuncu oyun durumunu değiştiremez.';
   end if;
+
+  v_submitted_turn := coalesce((p_state->>'currentPlayer')::int,-1);
+  if v_submitted_turn < 0 or v_submitted_turn >= jsonb_array_length(v_room.players) then
+    raise exception 'Gönderilen oyuncu sırası geçersiz.';
+  end if;
+
+  -- Aynı oyuncunun çift zar/ekstra hamle hakkı korunur. Sıra değişiyorsa
+  -- sıradaki hayatta olan koltuğa geçilmesine izin verilir.
+  if v_submitted_turn <> v_current_turn then
+    v_alive := p_state->'playerAlive';
+    if jsonb_typeof(v_alive) <> 'array' then
+      raise exception 'Oyuncu durumları eksik.';
+    end if;
+    v_next_turn := -1;
+    for v_i in 1..jsonb_array_length(v_room.players) loop
+      v_next_turn := (v_current_turn + v_i) % jsonb_array_length(v_room.players);
+      if coalesce((v_alive->>v_next_turn)::boolean,false) then exit; end if;
+      v_next_turn := -1;
+    end loop;
+    if v_next_turn <> v_submitted_turn then
+      raise exception 'Sıra yalnızca sonraki aktif oyuncuya geçirilebilir.';
+    end if;
+  end if;
+
   update public.game_rooms
   set state=p_state,
       status=case when coalesce((p_state->>'gameFinished')::boolean,false) then 'finished' else 'playing' end,
