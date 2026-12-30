@@ -519,30 +519,31 @@ installmentApproval.innerHTML=`
   </div>
  </section>`;
 document.body.appendChild(installmentApproval);
-function finishInstallmentAgreement(){
+async function finishInstallmentAgreement(){
  const a=activeAgreement,recipients=a?(a.recipients||[a.recipient]):[];
  if(!a||!playerAlive[a.payer]||recipients.some(p=>!playerAlive[p]))return;
  const total=a.amount*2,base=Math.floor(total/3),remainder=total%3;
  const installments=[base+(remainder>0?1:0),base+(remainder>1?1:0),base];
- const first=installments[0];
- if(pawnBalances[a.payer]<(financeApprenticeActive[a.payer]?Math.ceil(first/2):first)){
-  installmentApproval.classList.add("hidden");
-  agreementMenu.classList.remove("hidden");
-  $("agreementMenuDescription").textContent="İlk ödemeyi yapmak için bakiyen yetersiz.";
-  return;
+ const first=installments[0],recipientData={recipient:recipients.length===1?recipients[0]:null,recipients:recipients.length>1?recipients:undefined,spaceIndex:a.spaceIndex,propertyName:a.propertyName};
+ if(financeApprenticeActive[a.payer]){
+  if(!applyFinanceApprenticePayment(a.payer,first,recipients,a.spaceIndex)){
+   const firstHalf=Math.ceil(first/2),secondHalf=first-firstHalf;financeApprenticeActive[a.payer]=false;
+   const paid=await collectMandatoryAmount(a.payer,firstHalf,recipients,a.spaceIndex,a.propertyName+" ilk taksiti");
+   if(!paid){installmentApproval.classList.add("hidden");a.modal.classList.add("hidden");activeAgreement=null;const done=window.__barutpolyResolveCard;window.__barutpolyResolveCard=null;if(done)done();return;}
+   const remaining=[...(secondHalf>0?[secondHalf]:[]),...installments.slice(1)];
+   if(remaining.length)installmentDebts[a.payer].push({...recipientData,remaining});
+  }else if(installments.slice(1).length)installmentDebts[a.payer].push({...recipientData,remaining:installments.slice(1)});
+ }else{
+  const paid=await collectMandatoryAmount(a.payer,first,recipients,a.spaceIndex,a.propertyName+" ilk taksiti");
+  if(!paid){installmentApproval.classList.add("hidden");a.modal.classList.add("hidden");activeAgreement=null;const done=window.__barutpolyResolveCard;window.__barutpolyResolveCard=null;if(done)done();return;}
+  if(installments.slice(1).length)installmentDebts[a.payer].push({...recipientData,remaining:installments.slice(1)});
  }
- if(financeApprenticeActive[a.payer]){applyFinanceApprenticePayment(a.payer,first,recipients,a.spaceIndex);}
- else{
-  pawnBalances[a.payer]-=first;
-  creditInstallment({recipients,spaceIndex:a.spaceIndex},first);
- }
- installmentDebts[a.payer].push({recipient:recipients.length===1?recipients[0]:null,recipients:recipients.length>1?recipients:undefined,spaceIndex:a.spaceIndex,propertyName:a.propertyName,remaining:installments.slice(1)});
  consumeAgreementRentBonus(a);
  updatePlayerPanels();
  installmentApproval.classList.add("hidden");
  a.modal.classList.add("hidden");
  const done=window.__barutpolyResolveCard;window.__barutpolyResolveCard=null;
- $("rollResult").textContent=pawnNames[a.recipient]+" taksitli ödemeyi kabul etti. "+pawnNames[a.payer]+" ilk taksiti "+first.toLocaleString("tr-TR")+" ₺ ödedi; kalan iki taksit sonraki Başlangıç geçişlerinde tahsil edilecek.";
+ $("rollResult").textContent=pawnNames[a.recipient]+" taksitli ödemeyi kabul etti. "+pawnNames[a.payer]+" ilk taksiti "+first.toLocaleString("tr-TR")+" ₺ ödedi; kalan taksitler sonraki Başlangıç geçişlerinde tahsil edilecek.";
  activeAgreement=null;
  if(done)done();
 }
