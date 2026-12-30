@@ -923,3 +923,5 @@ body{background:radial-gradient(ellipse at 50% 8%,#3a2b20 0,#15151c 42%,#07080c 
 
 /* v156 - forced collection reason */
 .forced-installment-reason{margin:0 auto 9px;padding:7px 10px;border:1px solid #d7ad5866;border-radius:8px;background:#d7ad5812;color:#f1dba8;text-align:center;font-size:12px;font-weight:850;line-height:1.4}
+
+.room-form{display:grid;gap:12px;text-align:left;margin:16px 0}.room-form label{display:grid;gap:6px;color:#e8d5b0;font-size:12px;font-weight:700}.room-form input{width:100%;padding:12px;border-radius:10px;border:1px solid #ffffff30;background:#0d0d13;color:#fff;font:inherit}.room-players{display:grid;gap:7px;margin:14px 0}.room-player{display:flex;justify-content:space-between;align-items:center;padding:9px 12px;border:1px solid #ffffff1b;border-radius:9px;background:#ffffff08}.room-player small{color:var(--gold2)}button:disabled{opacity:.45;cursor:not-allowed}
