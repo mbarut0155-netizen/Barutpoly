@@ -1,6 +1,7 @@
 const test=require("node:test");
 const assert=require("node:assert/strict");
 const fs=require("node:fs");
+const vm=require("node:vm");
 
 const app=fs.readFileSync(require.resolve("../app.js"),"utf8");
 const boardModule=require("../board.js");
@@ -111,4 +112,27 @@ test("merkezi durum modülü ayrıdır ve uygulamadan önce yüklenir",()=>{
  assert.match(state,/const boardState=\{/);
  assert.match(state,/const uiState=\{/);
  for(const name of ["gameState","boardState","uiState"]) assert.doesNotMatch(app,new RegExp("const\\s+"+name+"\\s*="));
+});
+
+test("board, economy, cards ve state modülleri doğru sırayla birlikte başlatılır",()=>{
+ const context=vm.createContext({});
+ for(const file of ["board.js","economy.js","cards.js","state.js"]) {
+  vm.runInContext(fs.readFileSync(require.resolve("../"+file),"utf8"),context,{filename:file});
+ }
+ assert.equal(vm.runInContext("BarutpolyBoard.spaces.length",context),40);
+ assert.equal(vm.runInContext("gameState.pawnBalances.join(',')",context),"15000,15000,15000,15000");
+ assert.equal(vm.runInContext("gameState.pawnPositions.length",context),4);
+ assert.equal(vm.runInContext("boardState.tileOrder.length",context),40);
+ assert.equal(vm.runInContext("uiState.selectedAssetIndex",context),null);
+});
+
+test("index ve servis çalışanı aynı sürümdeki tüm dosyaları yükler",()=>{
+ const html=fs.readFileSync(require.resolve("../index.html"),"utf8");
+ const sw=fs.readFileSync(require.resolve("../sw.js"),"utf8");
+ const names=["board.js","economy.js","cards.js","state.js","app.js"];
+ const positions=names.map(name=>html.indexOf(name));
+ assert.ok(positions.every(p=>p>=0));
+ assert.deepEqual([...positions],[...positions].sort((a,b)=>a-b));
+ assert.match(sw,/const CACHE='barutpoly-v181'/);
+ for(const name of names) assert.ok(sw.includes("./"+name+"?v=181"),name+" cache sürümü");
 });
