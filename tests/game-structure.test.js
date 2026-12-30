@@ -199,7 +199,7 @@ test("tahta kutu simgeleri ve ulaşım listesi tek kaynakta tutulur",()=>{
  assert.doesNotMatch(app,/const transportNames=\["Liman","Tren Garı","Havalimanı","Otobüs Terminali"\]/);
 });
 
-test("tapu değeri kira artışını ve 500₺ değer cezasını doğru hesaplar",()=>{
+test("şehir kirası tam renk grubu ve ev seviyesine göre doğru hesaplanır",()=>{\n const rents=economyModule.rentTable("Adana");\n assert.equal(economyModule.cityRent(rents,0,false),20);\n assert.equal(economyModule.cityRent(rents,0,true),40);\n assert.equal(economyModule.cityRent(rents,1,true),150);\n assert.equal(economyModule.cityRent(rents,4,true),1600);\n assert.equal(economyModule.cityRent(rents,5,true),3500);\n assert.equal(economyModule.cityRent(rents,6,true),7000);\n assert.equal(economyModule.cityRent(rents,0,false),20);\n});\n\ntest("tapu değeri kira artışını ve 500₺ değer cezasını doğru hesaplar",()=>{
  assert.equal(economyModule.currentDeedValue(1500,{totalRentEarned:4999,valuePenalty:0}),1500);
  assert.equal(economyModule.currentDeedValue(1500,{totalRentEarned:5000,valuePenalty:0}),1700);
  assert.equal(economyModule.currentDeedValue(1500,{totalRentEarned:10000,valuePenalty:500}),1400);
