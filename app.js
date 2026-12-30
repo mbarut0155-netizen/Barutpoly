@@ -1590,7 +1590,7 @@ $("rollDice").onclick=async()=>{
    const doubles=[1,2,3,4,5,6];
    a=b=doubles[Math.floor(Math.random()*doubles.length)];
  }else{
-   const low=chance<0.55;
+   const low=chance<0.60;
    const sums=[];
    for(let total=low?2:8;total<=(low?7:12);total++){
      for(let first=1;first<=6;first++){
