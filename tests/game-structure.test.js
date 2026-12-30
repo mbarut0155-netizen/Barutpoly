@@ -36,3 +36,10 @@ test("oyuncu ve hapishane durumları tek gameState altında tutulur",()=>{
   assert.doesNotMatch(app,new RegExp("^(?:const|let|var)\\s+"+name+"\\b","m"));
  }
 });
+
+test("oyuncu bakiyeleri ve kazanç toplamları gameState içinde tutulur",()=>{
+ for(const name of ["pawnBalances","totalEarned"]) {
+  assert.match(app,new RegExp("gameState\\."+name+"\\b"));
+  assert.doesNotMatch(app,new RegExp("^(?:const|let|var)\\s+"+name+"\\b","m"));
+ }
+});
