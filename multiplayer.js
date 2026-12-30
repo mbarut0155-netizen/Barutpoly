@@ -43,7 +43,7 @@
    .on("postgres_changes",{event:"UPDATE",schema:"public",table:"game_rooms",filter:"id=eq."+roomId},payload=>{
     const row=payload.new;
     if(!row)return;
-    api.room={...api.room,id:row.id,code:row.room_code,players:row.players,state:row.state,status:row.status};
+    api.room={...api.room,id:row.id,code:row.room_code,host_id:row.host_id,players:row.players,state:row.state,status:row.status};
     api.version=Number(row.state_version)||0;
     if(typeof api.onRoomChange==="function")api.onRoomChange(api.room);
    }).subscribe();
@@ -58,10 +58,11 @@
   api.version=Number(result.version)||api.version+1;
   return result;
  }
+ async function resumeRoom(code,name){return await joinRoom(code,name);}
  function disconnect(){
   if(api.client&&api.subscription)api.client.removeChannel(api.subscription);
   api.subscription=null;api.room=null;api.version=0;
  }
- Object.assign(api,{ready,signIn,createRoom,joinRoom,startGame,publishState,disconnect});
+ Object.assign(api,{ready,signIn,createRoom,joinRoom,resumeRoom,startGame,publishState,disconnect});
  root.BarutpolyMultiplayer=api;
 })(typeof window!=="undefined"?window:globalThis);
