@@ -239,8 +239,8 @@ async function collectJailFee(player){
 const pawnColors=BarutpolyPlayers.colors;
 const pawnNames=BarutpolyPlayers.names;
 
-function addPlayerIncome(player,amount){const value=Math.max(0,Number(amount)||0);if(value>0){gameState.pawnBalances[player]+=value;gameState.totalEarned[player]+=value;}return value;}
-function addPlayerCash(player,amount){const value=Math.max(0,Number(amount)||0);if(value>0)gameState.pawnBalances[player]+=value;return value;}
+function addPlayerIncome(player,amount){return BarutpolyEconomy.creditIncome(gameState.pawnBalances,gameState.totalEarned,player,amount);}
+function addPlayerCash(player,amount){return BarutpolyEconomy.creditCash(gameState.pawnBalances,player,amount);}
 
 function applyFinanceApprenticePayment(player,amount,recipient=null,spaceIndex=null){
  if(!gameState.financeApprenticeActive[player]||amount<=0)return false;
