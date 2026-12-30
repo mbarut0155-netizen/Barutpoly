@@ -1070,9 +1070,13 @@ async function showChanceCard(playerIndex){
    chanceCardModal.classList.remove("hidden");
    return new Promise(resolve=>{const close=()=>{gameState.chanceDeck.push(card);chanceCardModal.classList.add("hidden");$("chanceCardArt").classList.remove("field-king-art");$("chanceCardArt").innerHTML="";$("closeChanceCard").removeEventListener("click",close);resolve();};$("closeChanceCard").addEventListener("click",close,{once:true});});
   }else{
-   const wasFinance=gameState.financeApprenticeActive[playerIndex];
+   const wasFinance=gameState.financeApprenticeActive[playerIndex]&&card.amount>0;
+   const [firstInstallment,secondInstallment]=BarutpolyEconomy.splitPayment(card.amount);
+   const paymentInfo=wasFinance
+    ?"Ödenecek toplam tutar: "+card.amount.toLocaleString("tr-TR")+" ₺. Finans Çırağı nedeniyle "+firstInstallment.toLocaleString("tr-TR")+" ₺ şimdi, "+secondInstallment.toLocaleString("tr-TR")+" ₺ sonraki Başlangıç geçişinde ödenecek."
+    :"Ödenecek tutar: "+card.amount.toLocaleString("tr-TR")+" ₺. Ödeme Tarla kasasına aktarılacak.";
    const paid=await payPublicFundTax(playerIndex,card.amount,"Şans kartı ödemesi");
-   description=paid?(wasFinance?"Finans çırağı kuralıyla ödeme taksitlendirildi veya zorunlu tahsilatla tamamlandı.":"Ödeme zorunlu tahsilat sistemiyle Tarla kasasına aktarıldı."):"Ödeme tamamlanamadı; oyuncu diskalifiye edildi.";
+   description=paymentInfo+" "+(paid?(wasFinance?"Ödeme taksitlendirildi veya zorunlu tahsilatla tamamlandı.":"Ödeme tamamlandı."):"Ödeme tamamlanamadı; oyuncu diskalifiye edildi.");
   }
  }else{
   addPlayerIncome(playerIndex,card.amount);
@@ -1139,7 +1143,18 @@ async function showPublicFundCard(player){
  $("chanceCardArt").innerHTML='<span class="public-fund-symbol">🏛️</span>';$("chanceCardChoices").innerHTML="";$("closeChanceCard").textContent="KAPAT";
  let desc="";
  if(card.amount!==undefined||card.perDeed!==undefined){let amount=card.amount||0;if(card.perDeed){amount=Object.keys(gameState.propertyOwnership).filter(k=>gameState.propertyOwnership[k]&&BarutpolyEconomy.isDeedOwner(gameState.propertyOwnership[k],player)).length*card.perDeed;}
-  if(card.payment){if(gameState.pawnProfessions[player]==="Tarla Kralı")desc="Tarla Kralı olduğun için bu ödemeden muafsın.";else if(gameState.financeApprenticeActive[player]&&applyFinanceApprenticePayment(player,amount)){desc=amount.toLocaleString("tr-TR")+" ₺ ödeme taksitlendirildi; taksitler Tarla kasasına eklenmez.";}else{const wasFinance=gameState.financeApprenticeActive[player]&&amount>0;const paid=await payPublicFundTax(player,amount,card.title);desc=paid?(wasFinance?"Finans Çırağı ödemeyi taksitlendirdi; taksitler Tarla kasasına eklenmez.":amount.toLocaleString("tr-TR")+" ₺ Tarla kasasına ödendi."):"Ödeme tamamlanamadı; oyuncu diskalifiye edildi.";}}
+  if(card.payment){
+   if(gameState.pawnProfessions[player]==="Tarla Kralı")desc="Ödenecek tutar: "+amount.toLocaleString("tr-TR")+" ₺. Tarla Kralı olduğun için bu ödemeden muafsın.";
+   else{
+    const wasFinance=gameState.financeApprenticeActive[player]&&amount>0;
+    const [firstInstallment,secondInstallment]=BarutpolyEconomy.splitPayment(amount);
+    const paymentInfo=wasFinance
+     ?"Ödenecek toplam tutar: "+amount.toLocaleString("tr-TR")+" ₺. Finans Çırağı nedeniyle "+firstInstallment.toLocaleString("tr-TR")+" ₺ şimdi, "+secondInstallment.toLocaleString("tr-TR")+" ₺ sonraki Başlangıç geçişinde ödenecek. Taksitler Tarla kasasına eklenmez."
+     :"Ödenecek tutar: "+amount.toLocaleString("tr-TR")+" ₺. Ödeme Tarla kasasına aktarılacak.";
+    const paid=await payPublicFundTax(player,amount,card.title);
+    desc=paymentInfo+" "+(paid?"Ödeme tamamlandı.":"Ödeme tamamlanamadı; oyuncu diskalifiye edildi.");
+   }
+  }
   else{addPlayerIncome(player,amount);desc=amount.toLocaleString("tr-TR")+" ₺ bankadan hesabına aktarıldı.";}updatePlayerPanels();
  }else if(card.special==="audit"){gameState.publicFundAudit[player]=5;desc="Sonraki 5 Başlangıç geçişinde 500 ₺ Tarla kasasına ödeyeceksin.";}
  else if(card.special==="noSale"){gameState.publicFundNoSale[player]=true;desc="Bir sonraki satın alınabilir arsa, ulaşım veya enerji tapusu sana satılmayacak.";}
@@ -1546,7 +1561,13 @@ async function openRoom(create){
   $("roomCode").textContent=room.code;
   $("roomHint").textContent=create?"Oda oluşturuldu. Kodu arkadaşlarınla paylaş; en az bir oyuncu katılınca oyunu başlat.":"Odaya başarıyla katıldın. Oda sahibinin oyunu başlatmasını bekle.";
   if(room.status==="playing"&&room.state){onlineState.isOnlineGame=true;applyOnlineSnapshot(room.state);showOnlineGame();}
- }catch(error){$("roomHint").textContent="Bağlantı hatası: "+(error.message||"Supabase bağlantısı kurulamadı.")+(String(error.message||"").toLowerCase().includes("anonymous")?" Supabase panelinde Authentication → Sign In / Providers → Anonymous Sign-Ins seçeneğini etkinleştir.":"");}
+ }catch(error){
+   const hint=$("roomHint"),message=String(error.message||"");
+   if(error.code==="anonymous_provider_disabled"||error.error_code==="anonymous_provider_disabled"||message.toLowerCase().includes("anonymous sign-ins are disabled")){
+    hint.textContent="Oda oluşturulamadı: Supabase anonim giriş özelliği kapalı. Authentication → Sign In / Providers bölümünden Anonymous Sign-Ins seçeneğini açmalısın. ";
+    const link=document.createElement("a");link.href="https://supabase.com/dashboard/project/xftlhucduueruqcrresf/auth/providers";link.target="_blank";link.rel="noopener noreferrer";link.textContent="Supabase giriş ayarlarını aç";hint.appendChild(link);
+   }else hint.textContent="Bağlantı hatası: "+(message||"Supabase bağlantısı kurulamadı.");
+  }
  finally{button.disabled=false;}
 }
 $("confirmRoomAction").onclick=()=>openRoom(onlineState.onlineRoomMode==="create");
