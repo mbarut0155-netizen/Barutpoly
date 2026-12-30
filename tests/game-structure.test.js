@@ -253,6 +253,6 @@ test("tarla ve hapishane kutularının indeksleri tahta modülünden gelir",()=>
 });
 
 test("app.js içinde merkezî durum dışında üst düzey let/var değişkeni kalmamıştır",()=>{
- assert.doesNotMatch(app,/^(?:let|var)\\s/m);
- for(const name of ["gameState","boardState","uiState"]) assert.match(app,new RegExp(name+"\\."));
+ assert.doesNotMatch(app,/^(?:let|var)\s/m);
+ for(const name of ["gameState","boardState","uiState"]) assert.match(app,new RegExp(name+"\."));
 });
