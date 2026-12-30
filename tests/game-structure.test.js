@@ -192,8 +192,7 @@ test("şehir ve ulaşım görselleri tahta veri modülünde eksiksiz tanımlıd�
 
 test("tahta kutu simgeleri ve ulaşım listesi tek kaynakta tutulur",()=>{
  assert.deepEqual(boardModule.transportNames,["Liman","Tren Garı","Havalimanı","Otobüs Terminali"]);
- for(const name of ["BAŞLANGIÇ","HAPİSHANE
-ZİYARETÇİ","TARLA","HAPSE GİR","Vergi","Şans","Kamu Fonu","Liman","Elektrik Santrali","Su Deposu","Tren Garı","Havalimanı","Otobüs Terminali"]) {
+ for(const name of ["BAŞLANGIÇ","HAPİSHANE\nZİYARETÇİ","TARLA","HAPSE GİR","Vergi","Şans","Kamu Fonu","Liman","Elektrik Santrali","Su Deposu","Tren Garı","Havalimanı","Otobüs Terminali"]) {
   assert.ok(boardModule.symbols[name],name+" simgesi");
  }
  assert.match(app,/BarutpolyBoard\.symbols/);
@@ -259,8 +258,7 @@ test("tarla ve hapishane kutularının indeksleri tahta modülünden gelir",()=>
  const expectedFields=boardModule.spaces.map((space,index)=>space[0]==="TARLA"?index:-1).filter(index=>index>=0);
  assert.deepEqual(boardModule.fieldSpaceIndices,expectedFields);
  assert.equal(boardModule.fieldSpaceIndices.length,2);
- assert.equal(boardModule.jailSpaceIndex,boardModule.spaces.findIndex(space=>space[0]==="HAPİSHANE
-ZİYARETÇİ"));
+ assert.equal(boardModule.jailSpaceIndex,boardModule.spaces.findIndex(space=>space[0]==="HAPİSHANE\nZİYARETÇİ"));
  assert.match(app,/BarutpolyBoard\.fieldSpaceIndices/);
  assert.match(app,/BarutpolyBoard\.jailSpaceIndex/);
 });
