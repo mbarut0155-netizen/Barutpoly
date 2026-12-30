@@ -192,14 +192,26 @@ test("şehir ve ulaşım görselleri tahta veri modülünde eksiksiz tanımlıd�
 
 test("tahta kutu simgeleri ve ulaşım listesi tek kaynakta tutulur",()=>{
  assert.deepEqual(boardModule.transportNames,["Liman","Tren Garı","Havalimanı","Otobüs Terminali"]);
- for(const name of ["BAŞLANGIÇ","HAPİSHANE\nZİYARETÇİ","TARLA","HAPSE GİR","Vergi","Şans","Kamu Fonu","Liman","Elektrik Santrali","Su Deposu","Tren Garı","Havalimanı","Otobüs Terminali"]) {
+ for(const name of ["BAŞLANGIÇ","HAPİSHANE
+ZİYARETÇİ","TARLA","HAPSE GİR","Vergi","Şans","Kamu Fonu","Liman","Elektrik Santrali","Su Deposu","Tren Garı","Havalimanı","Otobüs Terminali"]) {
   assert.ok(boardModule.symbols[name],name+" simgesi");
  }
  assert.match(app,/BarutpolyBoard\.symbols/);
  assert.doesNotMatch(app,/const transportNames=\["Liman","Tren Garı","Havalimanı","Otobüs Terminali"\]/);
 });
 
-test("şehir kirası tam renk grubu ve ev seviyesine göre doğru hesaplanır",()=>{\n const rents=economyModule.rentTable("Adana");\n assert.equal(economyModule.cityRent(rents,0,false),20);\n assert.equal(economyModule.cityRent(rents,0,true),40);\n assert.equal(economyModule.cityRent(rents,1,true),150);\n assert.equal(economyModule.cityRent(rents,4,true),1600);\n assert.equal(economyModule.cityRent(rents,5,true),3500);\n assert.equal(economyModule.cityRent(rents,6,true),7000);\n assert.equal(economyModule.cityRent(rents,0,false),20);\n});\n\ntest("tapu değeri kira artışını ve 500₺ değer cezasını doğru hesaplar",()=>{
+test("şehir kirası tam renk grubu ve ev seviyesine göre doğru hesaplanır",()=>{
+ const rents=economyModule.rentTable("Adana");
+ assert.equal(economyModule.cityRent(rents,0,false),20);
+ assert.equal(economyModule.cityRent(rents,0,true),40);
+ assert.equal(economyModule.cityRent(rents,1,true),150);
+ assert.equal(economyModule.cityRent(rents,4,true),1600);
+ assert.equal(economyModule.cityRent(rents,5,true),3500);
+ assert.equal(economyModule.cityRent(rents,6,true),7000);
+ assert.equal(economyModule.cityRent(rents,0,false),20);
+});
+
+test("tapu değeri kira artışını ve 500₺ değer cezasını doğru hesaplar",()=>{
  assert.equal(economyModule.currentDeedValue(1500,{totalRentEarned:4999,valuePenalty:0}),1500);
  assert.equal(economyModule.currentDeedValue(1500,{totalRentEarned:5000,valuePenalty:0}),1700);
  assert.equal(economyModule.currentDeedValue(1500,{totalRentEarned:10000,valuePenalty:500}),1400);
@@ -247,7 +259,8 @@ test("tarla ve hapishane kutularının indeksleri tahta modülünden gelir",()=>
  const expectedFields=boardModule.spaces.map((space,index)=>space[0]==="TARLA"?index:-1).filter(index=>index>=0);
  assert.deepEqual(boardModule.fieldSpaceIndices,expectedFields);
  assert.equal(boardModule.fieldSpaceIndices.length,2);
- assert.equal(boardModule.jailSpaceIndex,boardModule.spaces.findIndex(space=>space[0]==="HAPİSHANE\nZİYARETÇİ"));
+ assert.equal(boardModule.jailSpaceIndex,boardModule.spaces.findIndex(space=>space[0]==="HAPİSHANE
+ZİYARETÇİ"));
  assert.match(app,/BarutpolyBoard\.fieldSpaceIndices/);
  assert.match(app,/BarutpolyBoard\.jailSpaceIndex/);
 });
