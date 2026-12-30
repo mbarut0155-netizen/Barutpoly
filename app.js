@@ -1319,7 +1319,11 @@ function tradeValuationMarkup(summary){
  return '<div class="trade-valuation"><div><span>İstenen tapuların değeri</span><b>'+tradeMoney(summary.requested.total)+'</b>'+setText(summary.requested.completed)+'</div><div><span>Verilen tapuların değeri</span><b>'+tradeMoney(summary.offered.total)+'</b>'+setText(summary.offered.completed)+'</div>'+payer+'</div>';
 }
 function tradeSelectionPreview(isRequested,selected){
- const receiver=isRequested?gameState.currentPlayer:tradeWizard.target,summary=tradeSideValue(receiver,selected);
+ if(!isRequested){
+  const summary=tradeValuation({from:gameState.currentPlayer,to:tradeWizard.target,requested:tradeWizard.requested,offered:selected});
+  return tradeValuationMarkup(summary)+(summary.proposerCash>gameState.pawnBalances[gameState.currentPlayer]?'<p class="trade-cash-warning">Nakit farkı '+tradeMoney(summary.proposerCash)+'; bakiyen bu teklifi göndermeye yetmiyor.</p>':'');
+ }
+ const summary=tradeSideValue(gameState.currentPlayer,selected);
  return '<div class="trade-selection-value"><span>Seçilen tapuların değeri</span><b>'+tradeMoney(summary.total)+'</b>'+(summary.bonus?'<small>Set tamamlama bonusu: +'+tradeMoney(summary.bonus)+'</small>':'')+'</div>';
 }
 function showTradePlayerPicker(){
