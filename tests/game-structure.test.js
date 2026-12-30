@@ -267,8 +267,7 @@ test("tarla ve hapishane kutularının indeksleri tahta modülünden gelir",()=>
  const expectedFields=boardModule.spaces.map((space,index)=>space[0]==="TARLA"?index:-1).filter(index=>index>=0);
  assert.deepEqual(boardModule.fieldSpaceIndices,expectedFields);
  assert.equal(boardModule.fieldSpaceIndices.length,2);
- assert.equal(boardModule.jailSpaceIndex,boardModule.spaces.findIndex(space=>space[0]==="HAPİSHANE
-ZİYARETÇİ"));
+ assert.equal(boardModule.jailSpaceIndex,boardModule.spaces.findIndex(space=>space[0]==="HAPİSHANE\nZİYARETÇİ"));
  assert.match(app,/BarutpolyBoard\.fieldSpaceIndices/);
  assert.match(app,/BarutpolyBoard\.jailSpaceIndex/);
 });
