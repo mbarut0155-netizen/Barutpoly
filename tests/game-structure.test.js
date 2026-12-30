@@ -142,8 +142,8 @@ test("index ve servis çalışanı aynı sürümdeki tüm dosyaları yükler",()
  const positions=names.map(name=>html.indexOf(name));
  assert.ok(positions.every(p=>p>=0));
  assert.deepEqual([...positions],[...positions].sort((a,b)=>a-b));
- assert.match(sw,/const CACHE='barutpoly-v192'/);
- for(const name of names) assert.ok(sw.includes("./"+name+"?v=192"),name+" cache sürümü");
+ assert.match(sw,/const CACHE='barutpoly-v193'/);
+ for(const name of names) assert.ok(sw.includes("./"+name+"?v=193"),name+" cache sürümü");
 });
 
 test("ekonomi tabloları ve ulaşım kiraları belirlenen kurallarla eşleşir",()=>{
@@ -192,14 +192,24 @@ test("şehir ve ulaşım görselleri tahta veri modülünde eksiksiz tanımlıd�
 
 test("tahta kutu simgeleri ve ulaşım listesi tek kaynakta tutulur",()=>{
  assert.deepEqual(boardModule.transportNames,["Liman","Tren Garı","Havalimanı","Otobüs Terminali"]);
- for(const name of ["BAŞLANGIÇ","HAPİSHANE\nZİYARETÇİ","TARLA","HAPSE GİR","Vergi","Şans","Kamu Fonu","Liman","Elektrik Santrali","Su Deposu","Tren Garı","Havalimanı","Otobüs Terminali"]) {
+ for(const name of ["BAŞLANGIÇ","HAPİSHANE
+ZİYARETÇİ","TARLA","HAPSE GİR","Vergi","Şans","Kamu Fonu","Liman","Elektrik Santrali","Su Deposu","Tren Garı","Havalimanı","Otobüs Terminali"]) {
   assert.ok(boardModule.symbols[name],name+" simgesi");
  }
  assert.match(app,/BarutpolyBoard\.symbols/);
  assert.doesNotMatch(app,/const transportNames=\["Liman","Tren Garı","Havalimanı","Otobüs Terminali"\]/);
 });
 
-test("ortak tapu sahipliği ve ipotek tutarı ekonomi modülünde tek kaynaktan hesaplanır",()=>{\n assert.equal(economyModule.isDeedOwner({owner:0},0),true);\n assert.equal(economyModule.isDeedOwner({owner:0,coOwner:1},1),true);\n assert.equal(economyModule.isDeedOwner({owner:0,coOwner:1},2),false);\n assert.equal(economyModule.isDeedOwner(null,0),false);\n assert.equal(economyModule.mortgage(1500),600);\n assert.equal(economyModule.mortgage(2000),800);\n});\n\ntest("şehir kirası tam renk grubu ve ev seviyesine göre doğru hesaplanır",()=>{
+test("ortak tapu sahipliği ve ipotek tutarı ekonomi modülünde tek kaynaktan hesaplanır",()=>{
+ assert.equal(economyModule.isDeedOwner({owner:0},0),true);
+ assert.equal(economyModule.isDeedOwner({owner:0,coOwner:1},1),true);
+ assert.equal(economyModule.isDeedOwner({owner:0,coOwner:1},2),false);
+ assert.equal(economyModule.isDeedOwner(null,0),false);
+ assert.equal(economyModule.mortgage(1500),600);
+ assert.equal(economyModule.mortgage(2000),800);
+});
+
+test("şehir kirası tam renk grubu ve ev seviyesine göre doğru hesaplanır",()=>{
  const rents=economyModule.rentTable("Adana");
  assert.equal(economyModule.cityRent(rents,0,false),20);
  assert.equal(economyModule.cityRent(rents,0,true),40);
@@ -258,7 +268,8 @@ test("tarla ve hapishane kutularının indeksleri tahta modülünden gelir",()=>
  const expectedFields=boardModule.spaces.map((space,index)=>space[0]==="TARLA"?index:-1).filter(index=>index>=0);
  assert.deepEqual(boardModule.fieldSpaceIndices,expectedFields);
  assert.equal(boardModule.fieldSpaceIndices.length,2);
- assert.equal(boardModule.jailSpaceIndex,boardModule.spaces.findIndex(space=>space[0]==="HAPİSHANE\nZİYARETÇİ"));
+ assert.equal(boardModule.jailSpaceIndex,boardModule.spaces.findIndex(space=>space[0]==="HAPİSHANE
+ZİYARETÇİ"));
  assert.match(app,/BarutpolyBoard\.fieldSpaceIndices/);
  assert.match(app,/BarutpolyBoard\.jailSpaceIndex/);
 });
