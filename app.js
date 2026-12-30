@@ -1171,11 +1171,11 @@ function syncTurnUI(){
  $("rollDice").textContent=finished?"Oyun tamamlandı":"🎲 "+pawnNames[gameState.currentPlayer]+" zar at";
  $("rollDice").disabled=finished;
  document.querySelectorAll(".player").forEach((panel,i)=>panel.classList.toggle("active",!finished&&i===gameState.currentPlayer));
- const tradeWaiting=!!gameState.pendingTrade;$("rollDice").disabled=finished||gameState.moving||tradeWaiting;
+ const tradeWaiting=!!gameState.pendingTrade;$("rollDice").disabled=finished||gameState.moving||tradeWaiting;$("bankruptPlayer").disabled=finished||gameState.moving||tradeWaiting;
  if(onlineState.isOnlineGame){const localTurn=!finished&&onlineState.onlineSeat===gameState.currentPlayer;$("rollDice").disabled=!localTurn||gameState.moving||tradeWaiting;$("bankruptPlayer").disabled=!localTurn||gameState.moving||tradeWaiting;$("rollDice").textContent=finished?"Oyun tamamlandı":(tradeWaiting?"🤝 Takas yanıtı bekleniyor":(localTurn?"🎲 Zar at":"Sıra: "+pawnNames[gameState.currentPlayer]));}
 }
 function bankruptCurrentPlayer(force=false,targetPlayer=gameState.currentPlayer){
- if((gameState.moving&&!force)||gameState.gameFinished||targetPlayer<0||!gameState.playerAlive[targetPlayer])return;
+ if((gameState.moving&&!force)||gameState.pendingTrade||gameState.gameFinished||targetPlayer<0||!gameState.playerAlive[targetPlayer])return;
  const eliminated=targetPlayer;
  if(!force&&!confirm(pawnNames[eliminated]+" iflas edecek. Tüm tapuları ve mal varlığı bankaya dönecek. Bu işlem geri alınamaz. Onaylıyor musun?"))return;
  if(force){
