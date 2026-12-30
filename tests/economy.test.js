@@ -21,3 +21,6 @@ test("ev yapım maliyetleri her renk grubu için tek kaynaktan gelir",()=>{
 test("ulaşım kira basamakları ve ipotek hesabı",()=>{
  assert.deepEqual(economy.transportRents,[500,1000,1500,2000]);assert.equal(economy.mortgage(1500),600);assert.equal(economy.mortgage(2000),800);assert.equal(economy.mortgage(0),0);
 });
+
+
+test("renk grupları bir kez oluşturulabilir ve özel alanları dışarıda bırakır",()=>{\n const spaces=[["Başlangıç","","corner"],["Adana","500","","red"],["Şans","","special"],["Şanlıurfa","500","","red"],["Liman","2000","special"]];\n const groups=economy.groupByColor(spaces);\n assert.deepEqual(groups.red.map(x=>x.n),[1,3]);\n assert.equal(groups.red[0].s[0],"Adana");\n assert.equal(groups.blue,undefined);\n});\n
