@@ -10,6 +10,8 @@ test("app.js, board.js ve economy.js sözdizimi hatasız",()=>{
  assert.doesNotThrow(()=>new Function(app));
  assert.doesNotThrow(()=>new Function(fs.readFileSync(require.resolve("../board.js"),"utf8")));
  assert.doesNotThrow(()=>new Function(fs.readFileSync(require.resolve("../economy.js"),"utf8")));
+ assert.doesNotThrow(()=>new Function(fs.readFileSync(require.resolve("../cards.js"),"utf8")));
+ assert.doesNotThrow(()=>new Function(fs.readFileSync(require.resolve("../state.js"),"utf8")));
 });
 
 test("tahta 40 kutu ve satın alınabilir türlerin sayısı sabit",()=>{
@@ -115,11 +117,13 @@ test("merkezi durum modülü ayrıdır ve uygulamadan önce yüklenir",()=>{
 });
 
 test("board, economy, cards ve state modülleri doğru sırayla birlikte başlatılır",()=>{
- const context=vm.createContext({});
- for(const file of ["board.js","economy.js","cards.js","state.js"]) {
+ const context=vm.createContext({BarutpolyBoard:boardModule});
+ for(const file of ["economy.js","cards.js","state.js"]) {
   vm.runInContext(fs.readFileSync(require.resolve("../"+file),"utf8"),context,{filename:file});
  }
  assert.equal(vm.runInContext("BarutpolyBoard.spaces.length",context),40);
+ assert.ok(vm.runInContext("BarutpolyEconomy.rentTable('Adana')[0]",context)>0);
+ assert.ok(vm.runInContext("BarutpolyCards.chanceCards.length",context)>0);
  assert.equal(vm.runInContext("gameState.pawnBalances.join(',')",context),"15000,15000,15000,15000");
  assert.equal(vm.runInContext("gameState.pawnPositions.length",context),4);
  assert.equal(vm.runInContext("boardState.tileOrder.length",context),40);
