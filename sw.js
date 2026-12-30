@@ -1,4 +1,4 @@
-const CACHE='barutpoly-v152';
+const CACHE='barutpoly-v153';
 const FILES=['./','./index.html','./styles.css?v=139','./app.js?v=152','./manifest.webmanifest','./1798472875735.jpg'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)))});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
