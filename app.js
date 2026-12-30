@@ -572,8 +572,8 @@ function forcedAssetValue(i,own){
  const base=transportNames.includes(s[0])||["Elektrik Santrali","Su Deposu"].includes(s[0])?BarutpolyEconomy.priceValue(s[1]):deedCurrentPrice(i,own);
  const mortgage=own.mortgaged||own.coOwner!==undefined&&own.coOwner!==null?0:BarutpolyEconomy.mortgage(base);
  const houseCost=houseBuildCost(s[0]);
- const houses=canForceSellHouse(i,own.owner)?Math.max(0,own.houses||0)*Math.floor(houseCost/2):0;
- return {mortgage,houseCost,houseRefund:houseCost===null?0:Math.floor(houseCost/2),houses};
+ const houses=canForceSellHouse(i,own.owner)?Math.max(0,own.houses||0)*BarutpolyEconomy.houseSaleRefund(houseCost):0;
+ return {mortgage,houseCost,houseRefund:BarutpolyEconomy.houseSaleRefund(houseCost),houses};
 }
 function openForcedInstallmentCollection(playerIndex,debt,shortfall){
  const overlay=document.createElement("div");overlay.className="deed-overlay forced-installment-overlay";
@@ -1327,7 +1327,7 @@ function renderSelectedAsset(){
  });
  $("sellAssetHouse").addEventListener("click",()=>{
   if(!canSellHouse(i,uiState.assetsPlayerIndex))return;
-  const refund=Math.floor(houseCost/2);
+  const refund=BarutpolyEconomy.houseSaleRefund(houseCost);
   if(houses>=5){own.houses=4;}
   else{own.houses=Math.max(0,(own.houses||0)-1);}
   addPlayerCash(uiState.assetsPlayerIndex,refund);
