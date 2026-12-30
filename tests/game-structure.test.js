@@ -200,7 +200,7 @@ test("tahta kutu simgeleri ve ulaşım listesi tek kaynakta tutulur",()=>{
 test("tapu değeri kira artışını ve 500₺ değer cezasını doğru hesaplar",()=>{
  assert.equal(economyModule.currentDeedValue(1500,{totalRentEarned:4999,valuePenalty:0}),1500);
  assert.equal(economyModule.currentDeedValue(1500,{totalRentEarned:5000,valuePenalty:0}),1700);
- assert.equal(economyModule.currentDeedValue(1500,{totalRentEarned:10000,valuePenalty:500}),1900);
+ assert.equal(economyModule.currentDeedValue(1500,{totalRentEarned:10000,valuePenalty:500}),1400);
  assert.equal(economyModule.currentDeedValue(500,{totalRentEarned:0,valuePenalty:600}),-100);
 });
 
