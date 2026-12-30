@@ -144,8 +144,8 @@ test("index ve servis çalışanı aynı sürümdeki tüm dosyaları yükler",()
  const positions=names.map(name=>html.indexOf(name));
  assert.ok(positions.every(p=>p>=0));
  assert.deepEqual([...positions],[...positions].sort((a,b)=>a-b));
- assert.match(sw,/const CACHE='barutpoly-v207'/);
- for(const name of names) assert.ok(sw.includes("./"+name+"?v=207"),name+" cache sürümü");
+ assert.match(sw,/const CACHE='barutpoly-v209'/);
+ for(const name of names) assert.ok(sw.includes("./"+name+"?v=209"),name+" cache sürümü");
  assert.match(app,/Ödenecek tutar:/,"Şans ve Kamu Fonu ödemelerinde tutar açıkça gösterilmeli");
  assert.match(app,/Ödenecek toplam tutar:/,"Finans Çırağı taksitli ödeme toplamını göstermeli");
  assert.match(app,/anonymous_provider_disabled/,"Anonim giriş kapalıysa oda hatası anlaşılır gösterilmeli");
@@ -305,4 +305,18 @@ test("oyuncular arası tapu takası iki aşamalı teklif ve alıcı onayıyla ç
 
 test("takas varlık değerleri, set bonusu ve nakit farkı hesaplanıp anında tahsil edilir",()=>{
  assert.match(app,/function tradeValueOfAsset/);assert.match(app,/function tradeSetBonus/);assert.match(app,/bonus\+=5000/);assert.match(app,/function tradeValuation/);assert.match(app,/recipientCash:Math\.max/);assert.match(app,/recipientCanPay=valuation\.recipientCash<=gameState\.pawnBalances\[offer\.to\]/);assert.match(app,/pawnBalances\[offer\.to\]-=valuation\.recipientCash/);assert.match(app,/pawnBalances\[offer\.from\]-=valuation\.proposerCash/);assert.match(app,/nakit fark hemen tahsil edilir/);
+});
+
+test("Gayrimenkul Kralı set tamamlanana kadar tapu başına en fazla 3 ev diker; set tamamlanınca normal denge kuralı uygulanır",()=>{
+ const block=app.slice(app.indexOf("function colorSetIsComplete"),app.indexOf("function openPlayerAssets"));
+ const context={spaces:boardModule.spaces,gameState:{propertyOwnership:{},pawnProfessions:["Gayrimenkul Kralı"],pawnBalances:[50000],financeApprenticeActive:[false],playerAlive:[true],currentPlayer:0},BarutpolyEconomy:economyModule,houseBuildCost:()=>500,cityColorGroup:(i)=>boardModule.spaces.map((s,n)=>s[3]===boardModule.spaces[i][3]?{n}:null).filter(Boolean)};
+ vm.createContext(context);vm.runInContext(block,context);
+ const adana=boardModule.spaces.findIndex(s=>s[0]==="Adana"),sanliurfa=boardModule.spaces.findIndex(s=>s[0]==="Şanlıurfa"),state=context.gameState;
+ state.propertyOwnership[adana]={owner:0,houses:0,mortgaged:false};
+ for(let n=0;n<3;n++){assert.equal(context.houseBuildStatus(adana,0).ok,true);state.propertyOwnership[adana].houses++;}
+ assert.equal(context.houseBuildStatus(adana,0).ok,false,"set tamamlanmadan 4. ev engellenmeli");
+ state.propertyOwnership[sanliurfa]={owner:0,houses:0,mortgaged:false};
+ assert.equal(context.houseBuildStatus(adana,0).ok,false,"set tamamlanınca önce düşük seviyeli tapu geliştirilmeli");
+ for(let n=0;n<3;n++){assert.equal(context.houseBuildStatus(sanliurfa,0).ok,true);state.propertyOwnership[sanliurfa].houses++;}
+ assert.equal(context.houseBuildStatus(adana,0).ok,true,"diğer tapu 3 eve ulaşınca 4. ev mümkün olmalı");
 });

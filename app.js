@@ -565,9 +565,11 @@ function forcedBankruptcyNotice(playerIndex){
 function canForceSellHouse(i,playerIndex){
  const own=gameState.propertyOwnership[i],level=own?.houses||0,space=spaces[i];
  if(!own||own.owner!==playerIndex||own.coOwner!==undefined&&own.coOwner!==null||own.mortgaged||!space?.[3]||level<=0)return false;
- if(level>=5||own.realEstateKingBuilt)return true;
- const group=cityColorGroup(i),levels=group.map(x=>gameState.propertyOwnership[x.n]&&BarutpolyEconomy.isDeedOwner(gameState.propertyOwnership[x.n],playerIndex)&&!gameState.propertyOwnership[x.n].mortgaged?(gameState.propertyOwnership[x.n].houses||0):0);
- return level===Math.max(...levels)&&Math.max(...levels)-Math.min(...levels)<=1;
+ if(level>=5)return true;
+ const group=cityColorGroup(i);
+ if(gameState.pawnProfessions[playerIndex]==="Gayrimenkul Kralı"&&!colorSetIsComplete(group,playerIndex))return true;
+ const levels=group.map(x=>gameState.propertyOwnership[x.n]&&BarutpolyEconomy.isDeedOwner(gameState.propertyOwnership[x.n],playerIndex)&&!gameState.propertyOwnership[x.n].mortgaged?(gameState.propertyOwnership[x.n].houses||0):0);
+ return level===Math.max(...levels);
 }
 function forcedAssetValue(i,own){
  const s=spaces[i];
@@ -1412,21 +1414,23 @@ tradeModal.addEventListener("click",event=>{if(event.target===tradeModal&& !game
 
 function houseBuildCost(cityName){return BarutpolyEconomy.houseCost(cityName);}
 function cityColorGroup(i){return CITY_GROUPS[spaces[i]?.[3]]||[];}
+function colorSetIsComplete(group,playerIndex){
+ return group.length>0&&group.every(x=>gameState.propertyOwnership[x.n]&&BarutpolyEconomy.isDeedOwner(gameState.propertyOwnership[x.n],playerIndex)&&!gameState.propertyOwnership[x.n].mortgaged);
+}
 function houseBuildStatus(i,playerIndex){
  const s=spaces[i],own=gameState.propertyOwnership[i],cost=houseBuildCost(s[0]);
  if(!own||own.owner!==playerIndex||own.mortgaged||!s[3]||cost===null)return {ok:false,reason:"Bu tapuya ev dikilemez.",cost};
  const isRealEstateKing=gameState.pawnProfessions[playerIndex]==="Gayrimenkul Kralı";
- const group=cityColorGroup(i);
- if(isRealEstateKing){
-  const level=own.houses||0;
-  if(level>=5)return {ok:false,reason:level===5?"Bu tapuda otel var; gökdelen için tapu değerinin başlangıç değerinin iki katına ulaşması gerekiyor.":"Bu tapu gökdelene yükseltilmiş.",cost};
+ const group=cityColorGroup(i),setComplete=colorSetIsComplete(group,playerIndex),level=own.houses||0;
+ if(level>=5)return {ok:false,reason:level===5?"Bu tapuda otel var; gökdelen için tapu değerinin başlangıç değerinin iki katına ulaşması gerekiyor.":"Bu tapu gökdelene yükseltilmiş.",cost};
+ if(isRealEstateKing&&!setComplete){
+  if(level>=3)return {ok:false,reason:"Gayrimenkul Kralı olarak set tamamlanana kadar bu tapuya en fazla 3 ev dikebilirsin.",cost};
   if(gameState.pawnBalances[playerIndex]<(gameState.financeApprenticeActive[playerIndex]?Math.ceil(cost/2):cost))return {ok:false,reason:"Ev dikmek için bakiyen yetersiz.",cost};
-  return {ok:true,reason:level===4?"Dört ev tamamlandı. Bu işlem yalnızca bu tapuyu otele dönüştürecek.":"Gayrimenkul Kralı avantajı: renk grubu ve eşit dağıtım şartı aranmaz.",cost,hotelReady:level===4,group:[{n:i}]};
+  return {ok:true,reason:"Gayrimenkul Kralı avantajı: renk seti tamamlanana kadar bu tapuya en fazla 3 ev dikebilirsin.",cost,hotelReady:false,group:[{n:i}]};
  }
- if(!group.length||!group.every(x=>gameState.propertyOwnership[x.n]&&BarutpolyEconomy.isDeedOwner(gameState.propertyOwnership[x.n],playerIndex)&&!gameState.propertyOwnership[x.n].mortgaged))return {ok:false,reason:"Önce aynı renk grubundaki tüm şehirleri almalısın.",cost};
- const levels=group.map(x=>gameState.propertyOwnership[x.n].houses||0),level=own.houses||0;
- if(level>=5)return {ok:false,reason:level===5?"Bu setin oteli var; daha fazla ev dikilemez.":"Bu tapu gökdelene yükseltilmiş.",cost};
- if(Math.max(...levels)-Math.min(...levels)>1||level>Math.min(...levels))return {ok:false,reason:"Evleri tüm set üzerinde eşit dağıtmalısın.",cost};
+ if(!setComplete)return {ok:false,reason:"Önce aynı renk grubundaki tüm şehirleri almalısın.",cost};
+ const levels=group.map(x=>gameState.propertyOwnership[x.n].houses||0);
+ if(level>Math.min(...levels))return {ok:false,reason:"Evleri dengeli dağıtmalısın. Önce sette en az evi bulunan tapuya ev dikmelisin.",cost};
  const hotelReady=level===4&&levels.every(n=>n===4);
  if(level===4&&!hotelReady)return {ok:false,reason:"Önce setteki diğer tüm tapuları 4 eve tamamlamalısın.",cost};
  if(gameState.pawnBalances[playerIndex]<(gameState.financeApprenticeActive[playerIndex]?Math.ceil(cost/2):cost))return {ok:false,reason:"Ev dikmek için bakiyen yetersiz.",cost};
@@ -1435,9 +1439,11 @@ function houseBuildStatus(i,playerIndex){
 function canSellHouse(i,playerIndex){
  const own=gameState.propertyOwnership[i],level=own?.houses||0,s=spaces[i];
  if(!own||own.owner!==playerIndex||own.coOwner!==undefined&&own.coOwner!==null||own.mortgaged||!s[3]||!gameState.playerAlive[playerIndex]||playerIndex!==gameState.currentPlayer||level<=0)return false;
- if(level>=5||own.realEstateKingBuilt)return true;
- const levels=cityColorGroup(i).map(x=>gameState.propertyOwnership[x.n]&&BarutpolyEconomy.isDeedOwner(gameState.propertyOwnership[x.n],playerIndex)&&!gameState.propertyOwnership[x.n].mortgaged?(gameState.propertyOwnership[x.n].houses||0):0);
- return level===Math.max(...levels)&&Math.max(...levels)-Math.min(...levels)<=1;
+ if(level>=5)return true;
+ const group=cityColorGroup(i);
+ if(gameState.pawnProfessions[playerIndex]==="Gayrimenkul Kralı"&&!colorSetIsComplete(group,playerIndex))return true;
+ const levels=group.map(x=>gameState.propertyOwnership[x.n]&&BarutpolyEconomy.isDeedOwner(gameState.propertyOwnership[x.n],playerIndex)&&!gameState.propertyOwnership[x.n].mortgaged?(gameState.propertyOwnership[x.n].houses||0):0);
+ return level===Math.max(...levels);
 }
 function openPlayerAssets(playerIndex){
  uiState.assetsPlayerIndex=playerIndex;uiState.selectedAssetIndex=null;
@@ -1497,8 +1503,8 @@ function renderSelectedAsset(){
   const status=houseBuildStatus(i,uiState.assetsPlayerIndex);
   if(!status.ok||uiState.assetsPlayerIndex!==gameState.currentPlayer||!gameState.playerAlive[uiState.assetsPlayerIndex])return;
   if(gameState.financeApprenticeActive[uiState.assetsPlayerIndex]){if(!applyFinanceApprenticePayment(uiState.assetsPlayerIndex,status.cost))return;}else gameState.pawnBalances[uiState.assetsPlayerIndex]-=status.cost;
-  if(status.hotelReady){own.houses=5;if(gameState.pawnProfessions[uiState.assetsPlayerIndex]==="Gayrimenkul Kralı")own.realEstateKingBuilt=true;}
-  else{own.houses=(own.houses||0)+1;if(gameState.pawnProfessions[uiState.assetsPlayerIndex]==="Gayrimenkul Kralı")own.realEstateKingBuilt=true;}
+   if(status.hotelReady){own.houses=5;}
+   else{own.houses=(own.houses||0)+1;}
   deedCurrentPrice(i,own);
   updatePlayerPanels();$("playerAssetsBalance").textContent=gameState.pawnBalances[uiState.assetsPlayerIndex].toLocaleString("tr-TR")+" ₺";refreshBoardDevelopment();renderSelectedAsset();
  });
