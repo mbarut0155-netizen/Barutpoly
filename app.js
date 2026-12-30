@@ -204,7 +204,7 @@ function showTransportCard(spaceIndex){
  const mortgage=Math.round(basePrice*0.4);
  transportModal.querySelector(".deed-buy").innerHTML=purchasePrice.toLocaleString("tr-TR")+" ₺ <small>SATIN AL</small>";
  $("transportMortgage").textContent=mortgage.toLocaleString("tr-TR")+" ₺";
- const own=getPropertyOwner(spaceIndex);setPropertyCardVisual($("transportPhoto"),photo,own);const count=own?countOwned(own.owner,(idx,item)=>transportNames.includes(item[0])):0;let payable=own&&!own.mortgaged&&(!isDeedOwner(own,currentPlayer)||own.coOwner!==undefined&&own.coOwner!==null)?transportRents[Math.max(0,count-1)]:0;if(own&&pawnProfessions[own.owner]==="Lojistik Kralı")payable*=2;if(own&&logisticsStarredCard===spaceIndex&&pawnProfessions[own.owner]==="Lojistik Kralı")payable*=2;if(own&&own.nextRentDouble)payable*=2;transportModal.classList.toggle("transport-card-starred",logisticsStarredCard===spaceIndex&&pawnProfessions[own?.owner]==="Lojistik Kralı");
+ const own=getPropertyOwner(spaceIndex);setPropertyCardVisual($("transportPhoto"),photo,own);const count=own?countOwned(own.owner,(idx,item)=>transportNames.includes(item[0])):0;const logisticsPlayer=pawnProfessions.findIndex(x=>x==="Lojistik Kralı"),logisticsOwn=!!own&&logisticsPlayer>=0&&isDeedOwner(own,logisticsPlayer);let payable=own&&!own.mortgaged&&(!isDeedOwner(own,currentPlayer)||own.coOwner!==undefined&&own.coOwner!==null)?transportRents[Math.max(0,count-1)]:0;if(logisticsOwn)payable*=2;if(logisticsOwn&&logisticsStarredCard===spaceIndex)payable*=2;if(own&&own.nextRentDouble)payable*=2;transportModal.classList.toggle("transport-card-starred",logisticsStarredCard===spaceIndex&&logisticsOwn);
  transportModal.classList.remove("hidden");
  return new Promise(resolve=>{window.__barutpolyResolveCard=resolve;configurePropertyAction(spaceIndex,purchasePrice,payable,"transport",basePrice);});
 }
@@ -240,7 +240,7 @@ function showEnergyCard(spaceIndex){
  const mortgage=Math.round(purchasePrice*0.4);
  energyModal.querySelector(".deed-buy").innerHTML=purchasePrice.toLocaleString("tr-TR")+" ₺ <small>SATIN AL</small>";
  $("energyMortgage").textContent=mortgage.toLocaleString("tr-TR")+" ₺";
- const own=getPropertyOwner(spaceIndex);setPropertyCardVisual($("energyPhoto"),photo,own);const count=own?countOwned(own.owner,(idx,item)=>["Elektrik Santrali","Su Deposu"].includes(item[0])):0;let energyDice=lastDiceTotal;if(own&&pawnProfessions[own.owner]==="Elektrik Baronu"){energyDice+=Object.keys(propertyOwnership).reduce((points,key)=>{const deed=propertyOwnership[key];if(!deed||deed.owner!==currentPlayer||!spaces[Number(key)]?.[3])return points;return points+2+(deed.houses||0);},0);}const payable=own&&!own.mortgaged&&(!isDeedOwner(own,currentPlayer)||own.coOwner!==undefined&&own.coOwner!==null)?energyDice*(count>=2?100:40):0;
+ const own=getPropertyOwner(spaceIndex);setPropertyCardVisual($("energyPhoto"),photo,own);const count=own?countOwned(own.owner,(idx,item)=>["Elektrik Santrali","Su Deposu"].includes(item[0])):0;const electricBaronPlayer=pawnProfessions.findIndex(x=>x==="Elektrik Baronu"),electricBaronOwn=!!own&&electricBaronPlayer>=0&&isDeedOwner(own,electricBaronPlayer);let energyDice=lastDiceTotal;if(electricBaronOwn){energyDice+=Object.keys(propertyOwnership).reduce((points,key)=>{const deed=propertyOwnership[key];if(!deed||!isDeedOwner(deed,currentPlayer)||!spaces[Number(key)]?.[3])return points;return points+2+(deed.houses||0);},0);}const payable=own&&!own.mortgaged&&(!isDeedOwner(own,currentPlayer)||own.coOwner!==undefined&&own.coOwner!==null)?energyDice*(count>=2?100:40):0;
  energyModal.classList.remove("hidden");
  return new Promise(resolve=>{window.__barutpolyResolveCard=resolve;configurePropertyAction(spaceIndex,purchasePrice,payable,"energy");});
 }
@@ -708,7 +708,7 @@ const fieldSpaceIndices=spaces.map((s,i)=>s[0]==="TARLA"?i:-1).filter(i=>i>=0);
 const transportNames=["Liman","Tren Garı","Havalimanı","Otobüs Terminali"];
 function transportOwnedCount(p){return Object.keys(propertyOwnership).filter(k=>propertyOwnership[k]&&isDeedOwner(propertyOwnership[k],p)&&transportNames.includes(spaces[Number(k)]?.[0])).length;}
 function selectLogisticsStar(i){const p=pawnProfessions.findIndex(x=>x==="Lojistik Kralı");if(p<0||currentPlayer!==p||transportOwnedCount(p)!==4||!isDeedOwner(propertyOwnership[i],p)){$("rollResult").textContent="Yıldız seçmek için dört ulaşım kartının tamamına sahip olmalısın.";return false;}logisticsStarredCard=i;refreshTransportStars();$("rollResult").textContent=spaces[i][0]+" yıldızlı kartın oldu.";return true;}
-function refreshTransportStars(){transportNames.forEach(name=>{const i=spaces.findIndex(s=>s[0]===name),tile=document.querySelector('.tile[data-slot="'+tileOrder.indexOf(i)+'"]');if(!tile)return;const b=tile.querySelector(".transport-star-button"),p=pawnProfessions.findIndex(x=>x==="Lojistik Kralı"),star=logisticsStarredCard===i&&p>=0;tile.classList.remove("transport-starred");if(b){b.textContent=star?"★":"☆";b.classList.toggle("is-starred",star);b.disabled=p<0||currentPlayer!==p||transportOwnedCount(p)!==4||propertyOwnership[i]?.owner!==p;}});}
+function refreshTransportStars(){transportNames.forEach(name=>{const i=spaces.findIndex(s=>s[0]===name),tile=document.querySelector('.tile[data-slot="'+tileOrder.indexOf(i)+'"]');if(!tile)return;const b=tile.querySelector(".transport-star-button"),p=pawnProfessions.findIndex(x=>x==="Lojistik Kralı"),star=logisticsStarredCard===i&&p>=0;tile.classList.remove("transport-starred");if(b){b.textContent=star?"★":"☆";b.classList.toggle("is-starred",star);b.disabled=p<0||currentPlayer!==p||transportOwnedCount(p)!==4||!isDeedOwner(propertyOwnership[i],p);}});}
 let moving=false;
 let forcedTurnEndThisMove=false;
 let currentPlayer=0;
@@ -1527,10 +1527,10 @@ async function checkRealEstateKingOffer(playerIndex){
  const groups=new Set();
  Object.keys(propertyOwnership).forEach(key=>{
   const own=propertyOwnership[key],space=spaces[Number(key)];
-  if(own&&own.owner===playerIndex&&space&&space[3])groups.add(space[3]);
+  if(own&&isDeedOwner(own,playerIndex)&&space&&space[3])groups.add(space[3]);
  });
  const transportNames=["Liman","Tren Garı","Havalimanı","Otobüs Terminali"];
- const hasTransport=Object.keys(propertyOwnership).some(key=>propertyOwnership[key]?.owner===playerIndex&&transportNames.includes(spaces[Number(key)]?.[0]));
+ const hasTransport=Object.keys(propertyOwnership).some(key=>propertyOwnership[key]&&isDeedOwner(propertyOwnership[key],playerIndex)&&transportNames.includes(spaces[Number(key)]?.[0]));
  if(groups.size<5||!hasTransport||startPassCounts[playerIndex]<3)return;
  professionOfferShown[playerIndex]=true;
  const accepted=await showProfessionOffer(playerIndex);
