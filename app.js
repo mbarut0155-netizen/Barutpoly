@@ -90,7 +90,7 @@ function buildBoard(){
     } else if(s[0]==="Gelir Vergisi"){
      tile.classList.add("income-tax-tile","tax-office-tile");
      tile.style.setProperty("--tax-photo",'url("https://i.haberglobal.com/storage/files/images/2024/04/03/gelir-vergisi-beyaninda-bulunmayanlara-idari-yaptirim-dc5k.jpg")');
-     tile.setAttribute("aria-label","Gelir Vergisi - Kazancın yüzde 5'i");
+     tile.setAttribute("aria-label","Gelir Vergisi - Kazancın yüzde 10'u");
      tile.innerHTML='<span class="tile-name">Gelir Vergisi</span>';
    } else if(s[0]==="Vergi"){
      tile.classList.add("tax-office-tile");
@@ -268,7 +268,7 @@ function showJailChoice(player){
 }
 async function collectJailFee(player){
  const debt={recipient:null,spaceIndex:null,propertyName:"Hapishane çıkış ücreti",remaining:[500]};
- if(pawnBalances[player]<500){const paid=await openForcedInstallmentCollection(player,debt,500);if(!paid)return false;}
+ if(pawnBalances[player]<500){const paid=await openForcedInstallmentCollection(player,debt,500);if(!paid){bankruptCurrentPlayer(true,player);forcedBankruptcyNotice(player);updatePlayerPanels();return false;}}
  else pawnBalances[player]-=500;
  addFieldTax(500);updatePlayerPanels();return true;
 }
@@ -722,7 +722,7 @@ const chanceCards=[
 let chanceDeck=[];
 function drawChanceCard(){
  if(!chanceDeck.length){
-  chanceDeck=chanceCards.filter(item=>!(item.special==="charityApprentice"&&charityProfessionClaimed));
+  chanceDeck=chanceCards.filter(item=>!(item.special==="charityApprentice"&&charityProfessionClaimed)&&!(item.special==="electricBaron"&&electricBaronClaimed));
   for(let i=chanceDeck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[chanceDeck[i],chanceDeck[j]]=[chanceDeck[j],chanceDeck[i]];}
  }
  return chanceDeck.shift();
@@ -1551,7 +1551,7 @@ $("rollDice").onclick=async()=>{
    const doubles=[1,2,3,4,5,6];
    a=b=doubles[Math.floor(Math.random()*doubles.length)];
  }else{
-   const low=chance<0.40;
+   const low=chance<0.55;
    const sums=[];
    for(let total=low?2:8;total<=(low?7:12);total++){
      for(let first=1;first<=6;first++){
@@ -1618,7 +1618,10 @@ $("rollDice").onclick=async()=>{
    result.textContent+=" • "+landedSpace[0]+" enerji kartı";
    await showEnergyCard(landedSpaceIndex);
  }
- if(jailedPlayers[rollingPlayer]){
+ if(!playerAlive[rollingPlayer]){
+   currentPlayer=nextActivePlayer(rollingPlayer);
+   if(currentPlayer<0)gameFinished=true;
+ }else if(jailedPlayers[rollingPlayer]){
    currentPlayer=nextActivePlayer(rollingPlayer);
  }else if(a===b){
    result.textContent+=" • ÇİFT ZAR! "+pawnNames[rollingPlayer]+" tekrar oynayacak.";
