@@ -1184,6 +1184,7 @@ async function showIncomeTaxModal(player,earned,taxAmount){
  const overlay=document.createElement("div");overlay.className="modal income-tax-modal";
  overlay.innerHTML='<div class="income-tax-panel"><div class="income-tax-emblem">🏛️</div><div class="income-tax-kicker">T.C. • GELİR İDARESİ</div><h2>GELİR VERGİSİ</h2><p>Şu ana kadar oyun boyunca kazandığınız toplam para:</p><strong class="income-earned">'+earned.toLocaleString("tr-TR")+' ₺</strong><div class="income-tax-equation"><span>Ödenecek vergi (%10)</span><b>'+taxAmount.toLocaleString("tr-TR")+' ₺</b></div><p class="income-tax-note">Kazancınızın yüzde 10\'unu Tarla kasasına ödüyorsunuz.</p><button type="button" class="income-tax-pay">VERGİYİ ÖDE</button></div>';
  document.body.appendChild(overlay);const button=overlay.querySelector(".income-tax-pay");
+ if(financeApprenticeActive[player]&&taxAmount>0)overlay.querySelector(".income-tax-note").textContent="Finans Çırağı sayesinde vergi iki taksitte ödenecek; taksitler Tarla kasasına aktarılmaz.";
  return await new Promise(resolve=>{button.addEventListener("click",async()=>{
   button.disabled=true;button.textContent="İŞLEM YAPILIYOR...";let success=true;
   if(taxAmount>0)success=await payPublicFundTax(player,taxAmount,"Gelir vergisi");
@@ -1198,7 +1199,7 @@ async function showPublicFundCard(player){
  $("chanceCardArt").innerHTML='<span class="public-fund-symbol">🏛️</span>';$("chanceCardChoices").innerHTML="";$("closeChanceCard").textContent="KAPAT";
  let desc="";
  if(card.amount!==undefined||card.perDeed!==undefined){let amount=card.amount||0;if(card.perDeed){amount=Object.keys(propertyOwnership).filter(k=>propertyOwnership[k]&&spaces[Number(k)]?.[3]&&isDeedOwner(propertyOwnership[k],player)).length*card.perDeed;}
-  if(card.payment){if(pawnProfessions[player]==="Tarla Kralı")desc="Tarla Kralı olduğun için bu ödemeden muafsın.";else if(financeApprenticeActive[player]&&applyFinanceApprenticePayment(player,amount)){desc=amount.toLocaleString("tr-TR")+" ₺ ödeme taksitlendirildi; taksitler Tarla kasasına eklenmez.";}else{const paid=await payPublicFundTax(player,amount,card.title);desc=paid?amount.toLocaleString("tr-TR")+" ₺ Tarla kasasına ödendi.":"Ödeme tamamlanamadı; oyuncu diskalifiye edildi.";}}
+  if(card.payment){if(pawnProfessions[player]==="Tarla Kralı")desc="Tarla Kralı olduğun için bu ödemeden muafsın.";else if(financeApprenticeActive[player]&&applyFinanceApprenticePayment(player,amount)){desc=amount.toLocaleString("tr-TR")+" ₺ ödeme taksitlendirildi; taksitler Tarla kasasına eklenmez.";}else{const wasFinance=financeApprenticeActive[player]&&amount>0;const paid=await payPublicFundTax(player,amount,card.title);desc=paid?(wasFinance?"Finans Çırağı ödemeyi taksitlendirdi; taksitler Tarla kasasına eklenmez.":amount.toLocaleString("tr-TR")+" ₺ Tarla kasasına ödendi."):"Ödeme tamamlanamadı; oyuncu diskalifiye edildi.";}}
   else{addPlayerIncome(player,amount);desc=amount.toLocaleString("tr-TR")+" ₺ bankadan hesabına aktarıldı.";}updatePlayerPanels();
  }else if(card.special==="audit"){publicFundAudit[player]=5;desc="Sonraki 5 Başlangıç geçişinde 500 ₺ Tarla kasasına ödeyeceksin.";}
  else if(card.special==="noSale"){publicFundNoSale[player]=true;desc="Bir sonraki satın alınabilir arsa, ulaşım veya enerji tapusu sana satılmayacak.";}
