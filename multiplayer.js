@@ -29,24 +29,31 @@
  async function createRoom(name){
   await signIn();
   const room=await rpc("create_barutpoly_room",{p_name:name});
-  attach(room.id);api.room=room;api.version=room.version||0;return room;
+  api.room=room;api.room.host_id=room.players?.[0]?.user_id;api.version=room.version||0;attach(room.id);return room;
  }
  async function joinRoom(code,name){
   await signIn();
   const room=await rpc("join_barutpoly_room",{p_code:String(code).replace(/\D/g,""),p_name:name});
-  attach(room.id);api.room=room;api.version=room.version||0;return room;
+  api.room=room;api.room.host_id=room.players?.[0]?.user_id;api.version=room.version||0;attach(room.id);return room;
+ }
+ function acceptRow(row){
+  if(!row)return;
+  api.room={...api.room,id:row.id,code:row.room_code,host_id:row.host_id,players:row.players,state:row.state,status:row.status};
+  api.version=Number(row.state_version)||0;
+  if(typeof api.onRoomChange==="function")api.onRoomChange(api.room);
+ }
+ async function refreshRoom(roomId){
+  const result=await ready().from("game_rooms").select("*").eq("id",roomId).single();
+  if(result.error)throw result.error;
+  acceptRow(result.data);
+  return api.room;
  }
  function attach(roomId){
   const client=ready();
   if(api.subscription)client.removeChannel(api.subscription);
   api.subscription=client.channel("barutpoly-room-"+roomId)
-   .on("postgres_changes",{event:"UPDATE",schema:"public",table:"game_rooms",filter:"id=eq."+roomId},payload=>{
-    const row=payload.new;
-    if(!row)return;
-    api.room={...api.room,id:row.id,code:row.room_code,host_id:row.host_id,players:row.players,state:row.state,status:row.status};
-    api.version=Number(row.state_version)||0;
-    if(typeof api.onRoomChange==="function")api.onRoomChange(api.room);
-   }).subscribe();
+   .on("postgres_changes",{event:"UPDATE",schema:"public",table:"game_rooms",filter:"id=eq."+roomId},payload=>acceptRow(payload.new))
+   .subscribe(status=>{if(status==="SUBSCRIBED")refreshRoom(roomId).catch(()=>{});});
  }
  async function startGame(roomId,state){
   const result=await rpc("start_barutpoly_game",{p_room_id:roomId,p_initial_state:state});
@@ -63,6 +70,6 @@
   if(api.client&&api.subscription)api.client.removeChannel(api.subscription);
   api.subscription=null;api.room=null;api.version=0;
  }
- Object.assign(api,{ready,signIn,createRoom,joinRoom,resumeRoom,startGame,publishState,disconnect});
+ Object.assign(api,{ready,signIn,createRoom,joinRoom,resumeRoom,refreshRoom,startGame,publishState,disconnect});
  root.BarutpolyMultiplayer=api;
 })(typeof window!=="undefined"?window:globalThis);
