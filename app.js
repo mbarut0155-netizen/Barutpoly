@@ -1277,7 +1277,7 @@ const tradeModal=document.createElement("div");
 tradeModal.id="tradeModal";tradeModal.className="deed-overlay hidden";
 document.body.appendChild(tradeModal);
 const tradeWizard={target:null,requested:[],offered:[],step:""};
-let lastIncomingTradeId=null,lastHandledTradeResultId=null;
+const tradeSnapshotState={tradeSnapshotState.lastIncomingTradeId:null,tradeSnapshotState.lastHandledTradeResultId:null};
 function tradeEscape(value){return String(value??"").replace(/[&<>\"\']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","\'":"&#39;"}[ch]));}
 function tradeAssetList(owner){return Object.keys(gameState.propertyOwnership).map(Number).filter(i=>{const deed=gameState.propertyOwnership[i];return deed&&deed.owner===owner&&(deed.coOwner===undefined||deed.coOwner===null)&&!(Number(deed.houses)||0);}).sort((x,y)=>x-y);}
 function tradeAssetStatus(i){const deed=gameState.propertyOwnership[i];return deed?.mortgaged?"İPOTEKLİ":"İPOTEKSİZ";}
@@ -1349,10 +1349,10 @@ function showTradeResult(result,asProposer){
 }
 function handleTradeSnapshot(){
  const offer=gameState.pendingTrade,result=gameState.lastTradeResult;
- if(onlineState.isOnlineGame&&offer?.status==="pending"&&offer.to===onlineState.onlineSeat&&lastIncomingTradeId!==offer.id){lastIncomingTradeId=offer.id;playerAssetsModal.classList.add("hidden");showIncomingTrade(offer,true);}
- if(onlineState.isOnlineGame&&result?.id&&lastHandledTradeResultId!==result.id){
-  if(result.proposer===onlineState.onlineSeat){lastHandledTradeResultId=result.id;tradeModal.classList.add("hidden");showTradeResult(result,true);}
-  else if(result.recipient===onlineState.onlineSeat&&result.accepted){lastHandledTradeResultId=result.id;tradeModal.classList.add("hidden");showTradeResult(result,false);}
+ if(onlineState.isOnlineGame&&offer?.status==="pending"&&offer.to===onlineState.onlineSeat&&tradeSnapshotState.lastIncomingTradeId!==offer.id){tradeSnapshotState.lastIncomingTradeId=offer.id;playerAssetsModal.classList.add("hidden");showIncomingTrade(offer,true);}
+ if(onlineState.isOnlineGame&&result?.id&&tradeSnapshotState.lastHandledTradeResultId!==result.id){
+  if(result.proposer===onlineState.onlineSeat){tradeSnapshotState.lastHandledTradeResultId=result.id;tradeModal.classList.add("hidden");showTradeResult(result,true);}
+  else if(result.recipient===onlineState.onlineSeat&&result.accepted){tradeSnapshotState.lastHandledTradeResultId=result.id;tradeModal.classList.add("hidden");showTradeResult(result,false);}
  }
 }
 $("openTradeButton").addEventListener("click",()=>{if(uiState.assetsPlayerIndex!==gameState.currentPlayer||gameState.pendingTrade)return;playerAssetsModal.classList.add("hidden");showTradePlayerPicker();});
