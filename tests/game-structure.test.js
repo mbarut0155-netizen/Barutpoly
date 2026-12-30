@@ -9,6 +9,7 @@ const economyModule=require("../economy.js");
 const cardsModule=require("../cards.js");
 const professionModule=require("../professions.js");
 const turnsModule=require("../turns.js");
+const playersModule=require("../players.js");
 
 test("app.js, board.js ve economy.js sözdizimi hatasız",()=>{
  assert.doesNotThrow(()=>new Function(app));
@@ -137,7 +138,7 @@ test("board, economy, cards ve state modülleri doğru sırayla birlikte başlat
 test("index ve servis çalışanı aynı sürümdeki tüm dosyaları yükler",()=>{
  const html=fs.readFileSync(require.resolve("../index.html"),"utf8");
  const sw=fs.readFileSync(require.resolve("../sw.js"),"utf8");
- const names=["board.js","economy.js","cards.js","professions.js","state.js","app.js"];
+ const names=["board.js","economy.js","cards.js","professions.js","players.js","state.js","turns.js","app.js"];
  const positions=names.map(name=>html.indexOf(name));
  assert.ok(positions.every(p=>p>=0));
  assert.deepEqual([...positions],[...positions].sort((a,b)=>a-b));
@@ -221,4 +222,13 @@ test("tur sırası iflas eden oyuncuları atlar ve son oyuncuyu belirler",()=>{
  assert.equal(turnsModule.remainingPlayers([true,false,true,false]),2);
  assert.equal(turnsModule.remainingPlayers([false,false,false,false]),0);
  assert.match(app,/BarutpolyTurns\.nextActivePlayer/);
+});
+
+test("dört oyuncunun başlangıç adları ve piyon renkleri tanımlıdır",()=>{
+ assert.deepEqual(playersModule.names,["Barut","Oyuncu 2","Oyuncu 3","Oyuncu 4"]);
+ assert.deepEqual(playersModule.colors,["blue","red","green","gold"]);
+ assert.equal(playersModule.names.length,4);
+ assert.equal(new Set(playersModule.colors).size,4);
+ assert.match(app,/BarutpolyPlayers\.names/);
+ assert.match(app,/BarutpolyPlayers\.colors/);
 });
