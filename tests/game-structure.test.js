@@ -232,3 +232,12 @@ test("dört oyuncunun başlangıç adları ve piyon renkleri tanımlıdır",()=>
  assert.match(app,/BarutpolyPlayers\.names/);
  assert.match(app,/BarutpolyPlayers\.colors/);
 });
+
+test("ortak tapuda kira, ödeme yapan ortağa değil diğer ortağa gider",()=>{
+ const deed={owner:0,coOwner:1};
+ assert.deepEqual(economyModule.deedRentShares(deed,0,500),[{recipient:1,amount:500}]);
+ assert.deepEqual(economyModule.deedRentShares(deed,1,500),[{recipient:0,amount:500}]);
+ assert.deepEqual(economyModule.deedRentShares(deed,2,501),[{recipient:0,amount:250},{recipient:1,amount:251}]);
+ assert.deepEqual(economyModule.deedRentShares({owner:2},0,700),[{recipient:2,amount:700}]);
+ assert.deepEqual(economyModule.deedRentShares(null,0,700),[]);
+});
