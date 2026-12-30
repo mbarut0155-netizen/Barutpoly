@@ -600,7 +600,7 @@ function forcedBankruptcyNotice(playerIndex){
 }
 function canForceSellHouse(i,playerIndex){
  const own=propertyOwnership[i],level=own?.houses||0,space=spaces[i];
- if(!own||!isDeedOwner(own,playerIndex)||own.mortgaged||!space?.[3]||level<=0)return false;
+ if(!own||own.owner!==playerIndex||own.mortgaged||!space?.[3]||level<=0)return false;
  if(level>=5||own.realEstateKingBuilt)return true;
  const group=cityColorGroup(i),levels=group.map(x=>propertyOwnership[x.n]&&isDeedOwner(propertyOwnership[x.n],playerIndex)&&!propertyOwnership[x.n].mortgaged?(propertyOwnership[x.n].houses||0):0);
  return level===Math.max(...levels)&&Math.max(...levels)-Math.min(...levels)<=1;
@@ -619,7 +619,7 @@ function openForcedInstallmentCollection(playerIndex,debt,shortfall){
  overlay.appendChild(card);document.body.appendChild(overlay);
  return new Promise(resolve=>{
   const render=()=>{
-   const owned=Object.keys(propertyOwnership).map(Number).filter(i=>propertyOwnership[i]&&isDeedOwner(propertyOwnership[i],playerIndex));
+   const owned=Object.keys(propertyOwnership).map(Number).filter(i=>propertyOwnership[i]?.owner===playerIndex);
    let potential=0;
    const rows=owned.map(i=>{
     const own=propertyOwnership[i],v=forcedAssetValue(i,own);potential+=v.mortgage+v.houses;
@@ -670,7 +670,7 @@ async function processInstallments(playerIndex){
   if(debt.remaining[0]<=0){debt.remaining.shift();if(!debt.remaining.length)debts.splice(d,1);else d++;continue;}
   const shortfall=debt.remaining[0];
   let potential=0;
-  Object.keys(propertyOwnership).map(Number).filter(i=>propertyOwnership[i]&&isDeedOwner(propertyOwnership[i],playerIndex)).forEach(i=>{const v=forcedAssetValue(i,propertyOwnership[i]);potential+=v.mortgage+v.houses;});
+  Object.keys(propertyOwnership).map(Number).filter(i=>propertyOwnership[i]?.owner===playerIndex).forEach(i=>{const v=forcedAssetValue(i,propertyOwnership[i]);potential+=v.mortgage+v.houses;});
   if(potential<shortfall){
    bankruptCurrentPlayer(true);forcedBankruptcyNotice(playerIndex);updatePlayerPanels();return false;
   }
@@ -1334,7 +1334,7 @@ function houseBuildCost(cityName){
 function cityColorGroup(i){return spaces.map((s,n)=>({s,n})).filter(x=>x.s[3]&&x.s[3]===spaces[i][3]);}
 function houseBuildStatus(i,playerIndex){
  const s=spaces[i],own=propertyOwnership[i],cost=houseBuildCost(s[0]);
- if(!own||!isDeedOwner(own,playerIndex)||own.mortgaged||!s[3]||cost===null)return {ok:false,reason:"Bu tapuya ev dikilemez.",cost};
+ if(!own||own.owner!==playerIndex||own.mortgaged||!s[3]||cost===null)return {ok:false,reason:"Bu tapuya ev dikilemez.",cost};
  const isRealEstateKing=pawnProfessions[playerIndex]==="Gayrimenkul Kralı";
  const group=cityColorGroup(i);
  if(isRealEstateKing){
