@@ -5,6 +5,8 @@ const vm=require("node:vm");
 
 const app=fs.readFileSync(require.resolve("../app.js"),"utf8");
 const boardModule=require("../board.js");
+const economyModule=require("../economy.js");
+const cardsModule=require("../cards.js");
 
 test("app.js, board.js ve economy.js sözdizimi hatasız",()=>{
  assert.doesNotThrow(()=>new Function(app));
@@ -139,4 +141,26 @@ test("index ve servis çalışanı aynı sürümdeki tüm dosyaları yükler",()
  assert.deepEqual([...positions],[...positions].sort((a,b)=>a-b));
  assert.match(sw,/const CACHE='barutpoly-v182'/);
  for(const name of names) assert.ok(sw.includes("./"+name+"?v=182"),name+" cache sürümü");
+});
+
+test("ekonomi tabloları ve ulaşım kiraları belirlenen kurallarla eşleşir",()=>{
+ assert.deepEqual(economyModule.rentTable("Adana"),[20,40,150,300,800,1600,3500,7000]);
+ assert.deepEqual(economyModule.rentTable("Bingöl"),[50,100,300,600,1400,2800,5000,10000]);
+ assert.deepEqual(economyModule.rentTable("Sinop"),[100,200,500,1000,2300,4600,6500,13000]);
+ assert.deepEqual(economyModule.rentTable("Bursa"),[500,1000,2500,5000,7000,9000,16000,32000]);
+ assert.equal(economyModule.houseCost("Adana"),500);
+ assert.equal(economyModule.houseCost("Sinop"),1000);
+ assert.equal(economyModule.houseCost("Gaziantep"),1500);
+ assert.equal(economyModule.houseCost("Bursa"),2000);
+ assert.deepEqual(economyModule.transportRents,[500,1000,1500,2000]);
+ assert.equal(economyModule.mortgage(2000),800);
+});
+
+test("şans ve kamu fonu kart desteleri eksiksiz ve benzersiz kimliklidir",()=>{
+ assert.equal(cardsModule.chanceCards.length,31);
+ assert.equal(cardsModule.publicFundCards.length,20);
+ assert.deepEqual(cardsModule.chanceCards.map(c=>c.id),Array.from({length:31},(_,i)=>i+1));
+ assert.deepEqual(cardsModule.publicFundCards.map(c=>c.id),Array.from({length:20},(_,i)=>i+1));
+ assert.equal(cardsModule.chanceCards.filter(c=>c.birthday).length,1);
+ assert.equal(cardsModule.publicFundCards.filter(c=>c.special==="noSale").length,1);
 });
