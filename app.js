@@ -585,7 +585,7 @@ async function collectMandatoryAmount(player,amount,recipients=null,spaceIndex=n
  if(remaining>0){
   const debt={recipient:list.length===1?list[0]:null,recipients:list.length>1?list:undefined,spaceIndex,propertyName:label,remaining:[remaining]};
   let potential=0;
-  Object.keys(propertyOwnership).map(Number).filter(i=>propertyOwnership[i]?.owner===player).forEach(i=>{const v=forcedAssetValue(i,propertyOwnership[i]);potential+=v.mortgage+v.houses;});
+  Object.keys(propertyOwnership).map(Number).filter(i=>propertyOwnership[i]&&isDeedOwner(propertyOwnership[i],player)).forEach(i=>{const v=forcedAssetValue(i,propertyOwnership[i]);potential+=v.mortgage+v.houses;});
   if(potential<remaining||!(await openForcedInstallmentCollection(player,debt,remaining))){
    bankruptCurrentPlayer(true,player);forcedBankruptcyNotice(player);updatePlayerPanels();return false;
   }
@@ -600,15 +600,15 @@ function forcedBankruptcyNotice(playerIndex){
 }
 function canForceSellHouse(i,playerIndex){
  const own=propertyOwnership[i],level=own?.houses||0,space=spaces[i];
- if(!own||own.owner!==playerIndex||own.mortgaged||!space?.[3]||level<=0)return false;
+ if(!own||!isDeedOwner(own,playerIndex)||own.mortgaged||!space?.[3]||level<=0)return false;
  if(level>=5||own.realEstateKingBuilt)return true;
- const group=cityColorGroup(i),levels=group.map(x=>propertyOwnership[x.n]?.owner===playerIndex&&!propertyOwnership[x.n]?.mortgaged?(propertyOwnership[x.n].houses||0):0);
+ const group=cityColorGroup(i),levels=group.map(x=>propertyOwnership[x.n]&&isDeedOwner(propertyOwnership[x.n],playerIndex)&&!propertyOwnership[x.n].mortgaged?(propertyOwnership[x.n].houses||0):0);
  return level===Math.max(...levels)&&Math.max(...levels)-Math.min(...levels)<=1;
 }
 function forcedAssetValue(i,own){
  const s=spaces[i];
  const base=transportNames.includes(s[0])||["Elektrik Santrali","Su Deposu"].includes(s[0])?(Number(String(s[1]).replace(/\\./g,""))||0):deedCurrentPrice(i,own);
- const mortgage=own.mortgaged?0:Math.round(base*.4);
+ const mortgage=own.mortgaged||own.coOwner!==undefined&&own.coOwner!==null?0:Math.round(base*.4);
  const houseCost=houseBuildCost(s[0]);
  const houses=canForceSellHouse(i,own.owner)?Math.max(0,own.houses||0)*Math.floor(houseCost/2):0;
  return {mortgage,houseCost,houseRefund:houseCost===null?0:Math.floor(houseCost/2),houses};
@@ -619,7 +619,7 @@ function openForcedInstallmentCollection(playerIndex,debt,shortfall){
  overlay.appendChild(card);document.body.appendChild(overlay);
  return new Promise(resolve=>{
   const render=()=>{
-   const owned=Object.keys(propertyOwnership).map(Number).filter(i=>propertyOwnership[i]?.owner===playerIndex);
+   const owned=Object.keys(propertyOwnership).map(Number).filter(i=>propertyOwnership[i]&&isDeedOwner(propertyOwnership[i],playerIndex));
    let potential=0;
    const rows=owned.map(i=>{
     const own=propertyOwnership[i],v=forcedAssetValue(i,own);potential+=v.mortgage+v.houses;
@@ -633,7 +633,7 @@ function openForcedInstallmentCollection(playerIndex,debt,shortfall){
     return;
    }
    card.querySelectorAll("[data-mortgage]").forEach(button=>button.onclick=()=>{
-    const i=Number(button.dataset.mortgage),own=propertyOwnership[i];if(!own||own.owner!==playerIndex||own.mortgaged)return;
+    const i=Number(button.dataset.mortgage),own=propertyOwnership[i];if(!own||!isDeedOwner(own,playerIndex)||own.mortgaged||own.coOwner!==undefined&&own.coOwner!==null)return;
     const value=forcedAssetValue(i,own).mortgage;if(!value)return;
     own.mortgaged=true;own.mortgagedBy=playerIndex;addPlayerIncome(playerIndex,value);
     const paid=Math.min(pawnBalances[playerIndex],debt.remaining[0]);pawnBalances[playerIndex]-=paid;debt.remaining[0]-=paid;if(debt.remaining[0]<=0){creditInstallment(debt,paid);debt.remaining.shift();overlay.remove();resolve(true);return;}
@@ -670,7 +670,7 @@ async function processInstallments(playerIndex){
   if(debt.remaining[0]<=0){debt.remaining.shift();if(!debt.remaining.length)debts.splice(d,1);else d++;continue;}
   const shortfall=debt.remaining[0];
   let potential=0;
-  Object.keys(propertyOwnership).map(Number).filter(i=>propertyOwnership[i]?.owner===playerIndex).forEach(i=>{const v=forcedAssetValue(i,propertyOwnership[i]);potential+=v.mortgage+v.houses;});
+  Object.keys(propertyOwnership).map(Number).filter(i=>propertyOwnership[i]&&isDeedOwner(propertyOwnership[i],playerIndex)).forEach(i=>{const v=forcedAssetValue(i,propertyOwnership[i]);potential+=v.mortgage+v.houses;});
   if(potential<shortfall){
    bankruptCurrentPlayer(true);forcedBankruptcyNotice(playerIndex);updatePlayerPanels();return false;
   }
@@ -1177,7 +1177,7 @@ async function payPublicFundTax(player,amount,label,forceFieldBank=false){
  if(remaining>0){
   const debt={recipient:null,propertyName:label||"Kamu Fonu ödemesi",remaining:[remaining]};
   let potential=0;
-  Object.keys(propertyOwnership).map(Number).filter(i=>propertyOwnership[i]?.owner===player).forEach(i=>{const v=forcedAssetValue(i,propertyOwnership[i]);potential+=v.mortgage+v.houses;});
+  Object.keys(propertyOwnership).map(Number).filter(i=>propertyOwnership[i]&&isDeedOwner(propertyOwnership[i],player)).forEach(i=>{const v=forcedAssetValue(i,propertyOwnership[i]);potential+=v.mortgage+v.houses;});
   if(potential<remaining||!(await openForcedInstallmentCollection(player,debt,remaining))){
    bankruptCurrentPlayer(true,player);forcedBankruptcyNotice(player);updatePlayerPanels();return false;
   }
@@ -1232,7 +1232,7 @@ function bankruptCurrentPlayer(force=false,targetPlayer=currentPlayer){
  const eliminated=targetPlayer;
  if(!force&&!confirm(pawnNames[eliminated]+" iflas edecek. Tüm tapuları ve mal varlığı bankaya dönecek. Bu işlem geri alınamaz. Onaylıyor musun?"))return;
  if(force){
-  (installmentDebts[eliminated]||[]).forEach(debt=>{const total=(debt.remaining||[]).reduce((sum,n)=>sum+n,0);if(total>0&&Number.isInteger(debt.recipient)&&playerAlive[debt.recipient])addPlayerIncome(debt.recipient,total);});
+  (installmentDebts[eliminated]||[]).forEach(debt=>{const total=(debt.remaining||[]).reduce((sum,n)=>sum+n,0);if(total>0)creditInstallment(debt,total);});
   installmentDebts[eliminated]=[];
  }
  Object.keys(propertyOwnership).forEach(key=>{const deed=propertyOwnership[key];if(!deed)return;if(deed.owner===eliminated){if(deed.coOwner!==undefined&&deed.coOwner!==null){deed.owner=deed.coOwner;delete deed.coOwner;if(deed.mortgaged)deed.mortgagedBy=deed.owner;}else delete propertyOwnership[key];}else if(deed.coOwner===eliminated)delete deed.coOwner;});
@@ -1334,7 +1334,7 @@ function houseBuildCost(cityName){
 function cityColorGroup(i){return spaces.map((s,n)=>({s,n})).filter(x=>x.s[3]&&x.s[3]===spaces[i][3]);}
 function houseBuildStatus(i,playerIndex){
  const s=spaces[i],own=propertyOwnership[i],cost=houseBuildCost(s[0]);
- if(!own||own.owner!==playerIndex||own.mortgaged||!s[3]||cost===null)return {ok:false,reason:"Bu tapuya ev dikilemez.",cost};
+ if(!own||!isDeedOwner(own,playerIndex)||own.mortgaged||!s[3]||cost===null)return {ok:false,reason:"Bu tapuya ev dikilemez.",cost};
  const isRealEstateKing=pawnProfessions[playerIndex]==="Gayrimenkul Kralı";
  const group=cityColorGroup(i);
  if(isRealEstateKing){
@@ -1343,7 +1343,7 @@ function houseBuildStatus(i,playerIndex){
   if(pawnBalances[playerIndex]<(financeApprenticeActive[playerIndex]?Math.ceil(cost/2):cost))return {ok:false,reason:"Ev dikmek için bakiyen yetersiz.",cost};
   return {ok:true,reason:level===4?"Dört ev tamamlandı. Bu işlem yalnızca bu tapuyu otele dönüştürecek.":"Gayrimenkul Kralı avantajı: renk grubu ve eşit dağıtım şartı aranmaz.",cost,hotelReady:level===4,group:[{n:i}]};
  }
- if(!group.length||!group.every(x=>propertyOwnership[x.n]&&propertyOwnership[x.n].owner===playerIndex&&!propertyOwnership[x.n].mortgaged))return {ok:false,reason:"Önce aynı renk grubundaki tüm şehirleri almalısın.",cost};
+ if(!group.length||!group.every(x=>propertyOwnership[x.n]&&isDeedOwner(propertyOwnership[x.n],playerIndex)&&!propertyOwnership[x.n].mortgaged))return {ok:false,reason:"Önce aynı renk grubundaki tüm şehirleri almalısın.",cost};
  const levels=group.map(x=>propertyOwnership[x.n].houses||0),level=own.houses||0;
  if(level>=5)return {ok:false,reason:level===5?"Bu setin oteli var; daha fazla ev dikilemez.":"Bu tapu gökdelene yükseltilmiş.",cost};
  if(Math.max(...levels)-Math.min(...levels)>1||level>Math.min(...levels))return {ok:false,reason:"Evleri tüm set üzerinde eşit dağıtmalısın.",cost};
@@ -1354,9 +1354,9 @@ function houseBuildStatus(i,playerIndex){
 }
 function canSellHouse(i,playerIndex){
  const own=propertyOwnership[i],level=own?.houses||0,s=spaces[i];
- if(!own||own.owner!==playerIndex||own.mortgaged||!s[3]||!playerAlive[playerIndex]||playerIndex!==currentPlayer||level<=0)return false;
+ if(!own||!isDeedOwner(own,playerIndex)||own.mortgaged||!s[3]||!playerAlive[playerIndex]||playerIndex!==currentPlayer||level<=0)return false;
  if(level>=5||own.realEstateKingBuilt)return true;
- const levels=cityColorGroup(i).map(x=>propertyOwnership[x.n]?.owner===playerIndex&&!propertyOwnership[x.n]?.mortgaged?(propertyOwnership[x.n].houses||0):0);
+ const levels=cityColorGroup(i).map(x=>propertyOwnership[x.n]&&isDeedOwner(propertyOwnership[x.n],playerIndex)&&!propertyOwnership[x.n].mortgaged?(propertyOwnership[x.n].houses||0):0);
  return level===Math.max(...levels)&&Math.max(...levels)-Math.min(...levels)<=1;
 }
 function openPlayerAssets(playerIndex){
