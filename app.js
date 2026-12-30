@@ -235,7 +235,7 @@ function showEnergyCard(spaceIndex){
  const mortgage=Math.round(purchasePrice*0.4);
  energyModal.querySelector(".deed-buy").innerHTML=purchasePrice.toLocaleString("tr-TR")+" ₺ <small>SATIN AL</small>";
  $("energyMortgage").textContent=mortgage.toLocaleString("tr-TR")+" ₺";
- const own=getPropertyOwner(spaceIndex);setPropertyCardVisual($("energyPhoto"),photo,own);const count=own?countOwned(own.owner,(idx,item)=>["Elektrik Santrali","Su Deposu"].includes(item[0])):0;const payable=own&&!own.mortgaged&&(!isDeedOwner(own,currentPlayer)||own.coOwner!==undefined&&own.coOwner!==null)?lastDiceTotal*(count>=2?100:40):0;
+ const own=getPropertyOwner(spaceIndex);setPropertyCardVisual($("energyPhoto"),photo,own);const count=own?countOwned(own.owner,(idx,item)=>["Elektrik Santrali","Su Deposu"].includes(item[0])):0;let energyDice=lastDiceTotal;if(own&&pawnProfessions[own.owner]==="Elektrik Baronu"){energyDice+=Object.keys(propertyOwnership).reduce((points,key)=>{const deed=propertyOwnership[key];if(!deed||deed.owner!==currentPlayer||!spaces[Number(key)]?.[3])return points;return points+2+(deed.houses||0);},0);}const payable=own&&!own.mortgaged&&(!isDeedOwner(own,currentPlayer)||own.coOwner!==undefined&&own.coOwner!==null)?energyDice*(count>=2?100:40):0;
  energyModal.classList.remove("hidden");
  return new Promise(resolve=>{window.__barutpolyResolveCard=resolve;configurePropertyAction(spaceIndex,purchasePrice,payable,"energy");});
 }
@@ -652,6 +652,7 @@ const professionIcons={
  "Lojistik Kralı":{icon:"🚚",className:"logistics"},
  "Finans Baronu":{icon:"💰",className:"finance"},
  "Enerji Baronu":{icon:"⚡",className:"energy"},
+ "Elektrik Baronu":{icon:"🔌",className:"energy"},
  "Tarım Ağası":{icon:"🌾",className:"farmer"},
  "Verilmiş Sadakası Olan":{icon:"🛟",className:"charity"},
  "Tarla Kralı":{icon:"🌾",className:"field-king"}
@@ -659,6 +660,7 @@ const professionIcons={
 const pawnProfessions=[null,null,null,null];
 const charityRescueUsed=[false,false,false,false];
 let charityProfessionClaimed=false;
+let electricBaronClaimed=false;
 const startPassCounts=[0,0,0,0];
 const farmApprenticeBonus=[false,false,false,false];
 const professionOfferShown=[false,false,false,false];
@@ -707,7 +709,8 @@ const chanceCards=[
  {id:27,title:"FİNANS BARONUNUN ÇIRAĞI",special:"financeApprentice"},
  {id:28,title:"ENERJİ BARONUNUN ÇIRAĞI",special:"energyApprentice"},
  {id:29,title:"TARLA KRALININ ÇIRAĞI",special:"farmApprentice"},
- {id:30,title:"VERİLMİŞ SADAKASI OLAN",special:"charityApprentice"}
+ {id:30,title:"VERİLMİŞ SADAKASI OLAN",special:"charityApprentice"},
+ {id:31,title:"ELEKTRİK BARONU",special:"electricBaron"}
 ];
 let chanceDeck=[];
 function drawChanceCard(){
@@ -781,6 +784,29 @@ async function handleFieldKingLanding(playerIndex,landedSpaceIndex){
 }
 function showChanceCard(playerIndex){
  const card=drawChanceCard();
+ if(card.special==="electricBaron"){
+  $("chanceCardTitle").textContent="ELEKTRİK BARONU";
+  $("chanceCardDescription").textContent="Elektrik Baronu mesleğini edinirsiniz. Elektrik Santrali ve Su Deposu tapularından kira alırken, ödeme yapan oyuncunun her tapusu 2 puan, her ev/seviye 1 puan olarak atılan zar toplamına eklenir. Başlangıçtan her geçişinizde 4.000 ₺ alırsınız. Meslek yalnızca bir oyuncuya verilir.";
+  $("chanceCardArt").classList.add("charity-apprentice-card-art");
+  $("chanceCardArt").setAttribute("aria-label","Elektrik Baronu mesleği");
+  $("chanceCardArt").innerHTML='<svg viewBox="0 0 640 330" role="img" aria-hidden="true"><defs><linearGradient id="electricSky" x2="0" y2="1"><stop stop-color="#17374b"/><stop offset="1" stop-color="#10171d"/></linearGradient><linearGradient id="electricGold" x2="0" y2="1"><stop stop-color="#fff0a6"/><stop offset="1" stop-color="#b18a32"/></linearGradient></defs><rect width="640" height="330" fill="url(#electricSky)"/><circle cx="320" cy="150" r="125" fill="#e7c45e" opacity=".12"/><path d="M355 45 245 175H320L280 285 410 145H335Z" fill="url(#electricGold)" stroke="#fff0b1" stroke-width="7" stroke-linejoin="round"/><text x="320" y="315" fill="#f6dda0" font-size="20" text-anchor="middle" letter-spacing="4">ELEKTRİK BARONU</text></svg>';
+  const choices=$("chanceCardChoices");choices.innerHTML="";
+  const accept=document.createElement("button");accept.type="button";accept.className="charity-accept";accept.textContent="MESLEĞİ KABUL ET";
+  const reject=document.createElement("button");reject.type="button";reject.className="charity-reject";reject.textContent="REDDET";
+  choices.append(accept,reject);$("closeChanceCard").style.display="none";chanceCardModal.classList.remove("hidden");
+  return new Promise(resolve=>{
+   const finish=accepted=>{
+    if(accepted){
+     if(!electricBaronClaimed&&setPlayerProfession(playerIndex,"Elektrik Baronu")){
+      electricBaronClaimed=true;chanceDeck=chanceDeck.filter(item=>item.special!=="electricBaron");
+      $("rollResult").textContent=pawnNames[playerIndex]+" artık Elektrik Baronu! Başlangıç geçişi 4.000 ₺, enerji kira zarına tapu ve ev puanları eklenir.";
+     }else{chanceDeck.push(card);$("rollResult").textContent="Elektrik Baronu mesleği başka oyuncuya verildiği için edinilemedi.";}
+    }else{chanceDeck.push(card);$("rollResult").textContent=pawnNames[playerIndex]+" Elektrik Baronu teklifini reddetti. Kart Şans destesine geri döndü.";}
+    chanceCardModal.classList.add("hidden");$("chanceCardArt").classList.remove("charity-apprentice-card-art");$("chanceCardArt").innerHTML="";$("chanceCardChoices").innerHTML="";$("closeChanceCard").style.display="";$("closeChanceCard").textContent="KAPAT";updatePlayerPanels();resolve();
+   };
+   accept.addEventListener("click",()=>finish(true),{once:true});reject.addEventListener("click",()=>finish(false),{once:true});
+  });
+ }
  if(card.special==="charityApprentice"){
   $("chanceCardTitle").textContent="VERİLMİŞ SADAKASI OLAN";
   $("chanceCardDescription").textContent="Verilmiş Sadakası Olan mesleğini edindiniz. Bir kereliğine mahsus KURTAR butonuna bastığınızda o ana kadar birikmiş tüm taksitli ödemelerinizi ve sonraki taksitlerinizi banka karşılar. Kendi bakiyenizden ödeme yapmaz, mallarınızı ipotek etmezsiniz. Ayrıca banka hesabınıza 2.000 ₺ yatırır.";
@@ -1487,7 +1513,7 @@ $("rollDice").onclick=async()=>{
  }
  if(passedStart){
    startPassCounts[rollingPlayer]++;
-   const startReward=farmApprenticeBonus[rollingPlayer]?3000:2000;
+   const startReward=pawnProfessions[rollingPlayer]==="Elektrik Baronu"?4000:(farmApprenticeBonus[rollingPlayer]?3000:2000);
    farmApprenticeBonus[rollingPlayer]=false;
    pawnBalances[rollingPlayer]+=startReward;
    const installmentsPaid=await processInstallments(rollingPlayer);
