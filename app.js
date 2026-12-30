@@ -252,9 +252,9 @@ const gameState={
  gameFinished:false,
  moving:false,
  forcedTurnEndThisMove:false,
- gameState.playerAlive:[true,true,true,true],
- gameState.fieldTaxPool:0,
- gameState.startPassCounts:[0,0,0,0]
+ playerAlive:[true,true,true,true],
+ fieldTaxPool:0,
+ startPassCounts:[0,0,0,0]
 };
 const jailSpaceIndex=spaces.findIndex(s=>s[0]==="HAPİSHANE\nZİYARETÇİ");
 
