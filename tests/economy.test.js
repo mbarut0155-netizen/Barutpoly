@@ -51,3 +51,16 @@ test("oyun tahtası 40 kutu ve tanımlı ulaşım alanları içerir",()=>{
  assert.equal(board.spaces.findIndex(space=>space[0]==="BAŞLANGIÇ"),0);
  assert.equal(board.spaces.findIndex(space=>space[0]==="İstanbul"),39);
 });
+
+
+test("sahip olunan tapu sayımı ortaklık, ipotek ve alan filtresini doğru uygular",()=>{
+ const spaces=[["Liman","2000"],["Elektrik Santrali","1500"],["Adana","500","","red"],["Şans","","special"]];
+ const ownership={
+  0:{owner:0},1:{owner:1,coOwner:0},2:{owner:0,mortgaged:true},3:{owner:0}
+ };
+ const onlyTransport=(index,space)=>space[0]==="Liman";
+ assert.equal(economy.countOwned(ownership,0,spaces,onlyTransport),1);
+ assert.equal(economy.countOwned(ownership,0,spaces,(index,space)=>space[0]!=="Şans"),2);
+ assert.equal(economy.countOwned(ownership,1,spaces,()=>true),1);
+ assert.equal(economy.countOwned(ownership,0,spaces,()=>true),2);
+});
