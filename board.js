@@ -36,7 +36,8 @@ const cityPhotos={
        "İstanbul":"https://kizkulesi.gov.tr/images/galeri/38.jpg"
      };
  const transportNames=["Liman","Tren Garı","Havalimanı","Otobüs Terminali"];
- const api={spaces,transportNames,transportPhotos,cityPhotos};
+ const symbols={"BAŞLANGIÇ":"🏁","HAPİSHANE\nZİYARETÇİ":"🏛️","TARLA":"🌾","HAPSE GİR":"🚔","Vergi":"₺","Şans":"✦","Kamu Fonu":"🏛️","Liman":"⚓","Elektrik Santrali":"⚡","Su Deposu":"💧","Tren Garı":"🚆","Havalimanı":"✈️","Otobüs Terminali":"🚌"};
+ const api={spaces,transportNames,transportPhotos,cityPhotos,symbols};
  if(typeof module!=="undefined"&&module.exports) module.exports=api;
  root.BarutpolyBoard=api;
 })(typeof window!=="undefined"?window:globalThis);
