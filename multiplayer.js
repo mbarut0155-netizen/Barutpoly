@@ -1,0 +1,67 @@
+/* Barutpoly multiplayer transport. Requires Supabase JS v2 and multiplayer-config.js. */
+(function(root){
+ "use strict";
+ const api={client:null,user:null,room:null,subscription:null,version:0,onRoomChange:null};
+ function config(){return root.BARUTPOLY_SUPABASE_CONFIG||{};}
+ function ready(){
+  const c=config();
+  if(!root.supabase?.createClient||!c.url||!c.anonKey||c.url.includes("YOUR_")||c.anonKey.includes("YOUR_"))
+   throw new Error("Çevrim içi oyun için Supabase adresi ve anon anahtarı henüz ayarlanmamış.");
+  if(!api.client)api.client=root.supabase.createClient(c.url,c.anonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
+  return api.client;
+ }
+ async function signIn(){
+  const client=ready();
+  const {data,error}=await client.auth.getSession();
+  if(error)throw error;
+  if(data.session){api.user=data.session.user;return api.user;}
+  const result=await client.auth.signInAnonymously();
+  if(result.error)throw result.error;
+  api.user=result.data.user;
+  return api.user;
+ }
+ async function rpc(name,args){
+  const client=ready();
+  const result=await client.rpc(name,args);
+  if(result.error)throw result.error;
+  return result.data;
+ }
+ async function createRoom(name){
+  await signIn();
+  const room=await rpc("create_barutpoly_room",{p_name:name});
+  attach(room.id);api.room=room;api.version=room.version||0;return room;
+ }
+ async function joinRoom(code,name){
+  await signIn();
+  const room=await rpc("join_barutpoly_room",{p_code:String(code).replace(/\D/g,""),p_name:name});
+  attach(room.id);api.room=room;api.version=room.version||0;return room;
+ }
+ function attach(roomId){
+  const client=ready();
+  if(api.subscription)client.removeChannel(api.subscription);
+  api.subscription=client.channel("barutpoly-room-"+roomId)
+   .on("postgres_changes",{event:"UPDATE",schema:"public",table:"game_rooms",filter:"id=eq."+roomId},payload=>{
+    const row=payload.new;
+    if(!row)return;
+    api.room={...api.room,id:row.id,code:row.room_code,players:row.players,state:row.state,status:row.status};
+    api.version=Number(row.state_version)||0;
+    if(typeof api.onRoomChange==="function")api.onRoomChange(api.room);
+   }).subscribe();
+ }
+ async function startGame(roomId,state){
+  const result=await rpc("start_barutpoly_game",{p_room_id:roomId,p_initial_state:state});
+  api.version=Number(result.version)||0;
+  return result;
+ }
+ async function publishState(roomId,state){
+  const result=await rpc("publish_barutpoly_state",{p_room_id:roomId,p_state:state,p_expected_version:api.version});
+  api.version=Number(result.version)||api.version+1;
+  return result;
+ }
+ function disconnect(){
+  if(api.client&&api.subscription)api.client.removeChannel(api.subscription);
+  api.subscription=null;api.room=null;api.version=0;
+ }
+ Object.assign(api,{ready,signIn,createRoom,joinRoom,startGame,publishState,disconnect});
+ root.BarutpolyMultiplayer=api;
+})(typeof window!=="undefined"?window:globalThis);
