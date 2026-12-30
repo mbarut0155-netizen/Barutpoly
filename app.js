@@ -1183,7 +1183,7 @@ function bankruptCurrentPlayer(force=false,targetPlayer=currentPlayer){
  const eliminated=targetPlayer;
  if(!force&&!confirm(pawnNames[eliminated]+" iflas edecek. Tüm tapuları ve mal varlığı bankaya dönecek. Bu işlem geri alınamaz. Onaylıyor musun?"))return;
  if(force){
-  (installmentDebts[eliminated]||[]).forEach(debt=>{const total=(debt.remaining||[]).reduce((sum,n)=>sum+n,0);if(total>0&&playerAlive[debt.recipient])pawnBalances[debt.recipient]+=total;});
+  (installmentDebts[eliminated]||[]).forEach(debt=>{const total=(debt.remaining||[]).reduce((sum,n)=>sum+n,0);if(total>0&&Number.isInteger(debt.recipient)&&playerAlive[debt.recipient])addPlayerIncome(debt.recipient,total);});
   installmentDebts[eliminated]=[];
  }
  Object.keys(propertyOwnership).forEach(key=>{const deed=propertyOwnership[key];if(!deed)return;if(deed.owner===eliminated){if(deed.coOwner!==undefined&&deed.coOwner!==null){deed.owner=deed.coOwner;delete deed.coOwner;if(deed.mortgaged)deed.mortgagedBy=deed.owner;}else delete propertyOwnership[key];}else if(deed.coOwner===eliminated)delete deed.coOwner;});
