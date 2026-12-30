@@ -1171,7 +1171,8 @@ function syncTurnUI(){
  $("rollDice").textContent=finished?"Oyun tamamlandı":"🎲 "+pawnNames[gameState.currentPlayer]+" zar at";
  $("rollDice").disabled=finished;
  document.querySelectorAll(".player").forEach((panel,i)=>panel.classList.toggle("active",!finished&&i===gameState.currentPlayer));
- if(onlineState.isOnlineGame){const localTurn=!finished&&onlineState.onlineSeat===gameState.currentPlayer;$("rollDice").disabled=!localTurn||gameState.moving;$("bankruptPlayer").disabled=!localTurn||gameState.moving;$("rollDice").textContent=finished?"Oyun tamamlandı":(localTurn?"🎲 Zar at":"Sıra: "+pawnNames[gameState.currentPlayer]);}
+ const tradeWaiting=!!gameState.pendingTrade;$("rollDice").disabled=finished||gameState.moving||tradeWaiting;
+ if(onlineState.isOnlineGame){const localTurn=!finished&&onlineState.onlineSeat===gameState.currentPlayer;$("rollDice").disabled=!localTurn||gameState.moving||tradeWaiting;$("bankruptPlayer").disabled=!localTurn||gameState.moving||tradeWaiting;$("rollDice").textContent=finished?"Oyun tamamlandı":(tradeWaiting?"🤝 Takas yanıtı bekleniyor":(localTurn?"🎲 Zar at":"Sıra: "+pawnNames[gameState.currentPlayer]));}
 }
 function bankruptCurrentPlayer(force=false,targetPlayer=gameState.currentPlayer){
  if((gameState.moving&&!force)||gameState.gameFinished||targetPlayer<0||!gameState.playerAlive[targetPlayer])return;
@@ -1390,6 +1391,7 @@ function openPlayerAssets(playerIndex){
  uiState.assetsPlayerIndex=playerIndex;uiState.selectedAssetIndex=null;
  $("playerAssetsTitle").textContent=pawnNames[playerIndex]+" • Tapular";
  $("playerAssetsBalance").textContent=gameState.playerAlive[playerIndex]?gameState.pawnBalances[playerIndex].toLocaleString("tr-TR")+" ₺":"İFLAS ETTİ";
+ const tradeButton=$("openTradeButton");const canOpenTrade=gameState.playerAlive[playerIndex]&&playerIndex===gameState.currentPlayer&&!gameState.moving&&!gameState.gameFinished&&!gameState.pendingTrade&&(!onlineState.isOnlineGame||onlineState.onlineSeat===playerIndex);tradeButton.classList.toggle("hidden",!canOpenTrade);
  const list=$("playerAssetsList");
  const owned=Object.keys(gameState.propertyOwnership).map(Number).filter(i=>gameState.propertyOwnership[i]&&BarutpolyEconomy.isDeedOwner(gameState.propertyOwnership[i],playerIndex));
  list.innerHTML=owned.length?owned.map(i=>'<button type="button" class="player-asset-option" data-asset="'+i+'" aria-pressed="false"><span>'+spaces[i][0]+'</span><small>'+(gameState.propertyOwnership[i].mortgaged?'İPOTEKTE':'İPOTEKSİZ')+'</small></button>').join(""):'<p class="player-assets-empty">Bu oyuncunun henüz tapusu yok.</p>';
@@ -1603,6 +1605,7 @@ function applyOnlineSnapshot(snapshot){
  renderPawns();updatePlayerPanels();refreshBoardDevelopment();refreshTransportStars();syncTurnUI();
  if(snapshot.lastResult!==undefined)$("rollResult").textContent=snapshot.lastResult;
  onlineState.lastSyncedOnlineState=serializeOnlineState();
+ handleTradeSnapshot();
 }
 function setOnlinePlayers(room){
  const players=Array.isArray(room.players)?room.players:[];
