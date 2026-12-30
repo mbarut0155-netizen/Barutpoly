@@ -1510,14 +1510,14 @@ $("rollDice").onclick=async()=>{
  }
  if(landedSpace&&transportNames.includes(landedSpace[0]))await checkLogisticsKingOffer(rollingPlayer);
  if(landedSpace&&landedSpace[0]==="Vergi"){
-  const taxAmount=Number(String(landedSpace[1]).replace(/\./g,""))||0;
+  const taxAmount=2000;
   if(pawnProfessions[rollingPlayer]==="Tarla Kralı"){
    result.textContent+=" • Tarla Kralı olduğun için vergiden muafsın.";await showTaxExemption();
   }else if(financeApprenticeActive[rollingPlayer]&&pawnBalances[rollingPlayer]>=Math.ceil(taxAmount/2)){
    const first=Math.ceil(taxAmount/2),second=taxAmount-first;financeApprenticeActive[rollingPlayer]=false;pawnBalances[rollingPlayer]-=first;
    if(second>0)installmentDebts[rollingPlayer].push({recipient:null,spaceIndex:null,propertyName:"Devlet vergisi",remaining:[second]});
-   result.textContent+=" • Vergi taksitlendirildi. İlk taksit: "+first.toLocaleString("tr-TR")+" ₺";
-  }else{pawnBalances[rollingPlayer]-=taxAmount;addFieldTax(taxAmount);result.textContent+=" • Vergi: "+taxAmount.toLocaleString("tr-TR")+" ₺";}
+   result.textContent+=" • 2.000 ₺ vergi taksitlendirildi. İlk taksit: "+first.toLocaleString("tr-TR")+" ₺";
+  }else{pawnBalances[rollingPlayer]-=taxAmount;addFieldTax(taxAmount);result.textContent+=" • 2.000 ₺ vergi ödendi ve tarla kasasına eklendi.";}
   updatePlayerPanels();
  }
  if(landedSpace&&landedSpace[0]==="Şans"){result.textContent+=" • Şans kartı";await showChanceCard(rollingPlayer);}
