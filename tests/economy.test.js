@@ -94,3 +94,8 @@ test("tahta fiyatları tek yardımcıyla Türkçe binlik ayıracından güvenle 
  assert.equal(economy.priceValue(null),0);
  assert.equal(economy.priceValue("geçersiz"),0);
 });
+
+
+test("ipotek tutarı şehir, ulaşım ve enerji tapularında aynı yüzde 40 kuralını kullanır",()=>{
+ for(const price of [500,1500,2000,4500,10000]) assert.equal(economy.mortgage(price),Math.round(price*0.4));
+});
