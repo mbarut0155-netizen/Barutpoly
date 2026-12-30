@@ -172,8 +172,4 @@ grant execute on function public.start_barutpoly_game(uuid,jsonb) to authenticat
 revoke execute on function public.publish_barutpoly_state(uuid,jsonb,bigint) from public, anon;
 grant execute on function public.publish_barutpoly_state(uuid,jsonb,bigint) to authenticated;
 
-do $ begin
-  if not exists (select 1 from pg_publication_tables where pubname='supabase_realtime' and schemaname='public' and tablename='game_rooms') then
-    alter publication supabase_realtime add table public.game_rooms;
-  end if;
-end $;
+alter publication supabase_realtime add table public.game_rooms;
