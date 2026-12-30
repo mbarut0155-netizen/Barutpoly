@@ -282,7 +282,7 @@ function refreshBoardDevelopment(){
  });
 }
 function getPropertyOwner(i){return gameState.propertyOwnership[i]||null;}
-function deedCurrentPrice(i,owner){const base=Number(String(spaces[i][1]).replaceAll('.',''))||0;const earned=Math.max(0,Math.floor((owner?.totalRentEarned||0)/5000));const value=base+earned*200-(owner?.valuePenalty||0);if(owner&&owner.houses>=5&&owner.houses<6&&base>0&&value>=base*2){owner.houses=6;if(typeof refreshBoardDevelopment==="function")refreshBoardDevelopment();}return value;}
+function deedCurrentPrice(i,owner){const base=Number(String(spaces[i][1]).replaceAll('.',''))||0;const value=BarutpolyEconomy.currentDeedValue(base,owner);if(BarutpolyEconomy.shouldUpgradeToSkyscraper(base,owner,value)){owner.houses=6;if(typeof refreshBoardDevelopment==="function")refreshBoardDevelopment();}return value;}
 function countDeedLap(i,playerIndex){const own=gameState.propertyOwnership[i];if(!own||own.owner!==playerIndex)return;own.lapProgress=(own.lapProgress||0)+1;if(own.lapProgress<2)return;own.lapProgress=0;const required=Math.round(deedCurrentPrice(i,own)*0.1);if((own.rentSinceReview||0)<required)own.valuePenalty=(own.valuePenalty||0)+500;own.rentSinceReview=0;if(deedCurrentPrice(i,own)<0){delete gameState.propertyOwnership[i];refreshBoardDevelopment();}}
 
 function isDeedOwner(own,player){return !!own&&(own.owner===player||own.coOwner===player);}
