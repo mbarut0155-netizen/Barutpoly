@@ -64,3 +64,15 @@ test("sahip olunan tapu sayımı ortaklık, ipotek ve alan filtresini doğru uyg
  assert.equal(economy.countOwned(ownership,1,spaces,()=>true),1);
  assert.equal(economy.countOwned(ownership,0,spaces,()=>true),3);
 });
+
+
+test("oyuncu geliri toplam kazanılan parayı artırır, nakit iadesi artırmaz",()=>{
+ const balances=[15000,15000],earned=[0,0];
+ assert.equal(economy.creditIncome(balances,earned,0,1250),1250);
+ assert.deepEqual(balances,[16250,15000]);assert.deepEqual(earned,[1250,0]);
+ assert.equal(economy.creditCash(balances,0,800),800);
+ assert.deepEqual(balances,[17050,15000]);assert.deepEqual(earned,[1250,0]);
+ assert.equal(economy.creditIncome(balances,earned,1,-100),0);
+ assert.equal(economy.creditCash(balances,1,0),0);
+ assert.deepEqual(balances,[17050,15000]);assert.deepEqual(earned,[1250,0]);
+});
