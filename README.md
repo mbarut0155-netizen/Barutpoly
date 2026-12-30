@@ -1,17 +1,19 @@
-# Barutpoly — ilk mobil prototip
+# Barutpoly — mobil oyun prototipi
 
-Bu klasör Barutpoly'nin ilk arayüz prototipidir.
+Barutpoly, Türkiye şehirleri ve tapu yönetimi üzerine kurulu 2–4 kişilik Monopoly tarzı mobil/web oyunudur.
 
-## Şu anda bulunanlar
-- Telefon ekranına uyumlu Barutpoly giriş ekranı
-- Oda oluştur / odaya katıl görsel akışı
-- 48 kutulu tahta taslağı
-- 28 şehir arsası için renk şeritleri ve fiyatlar
-- Basit zar etkileşimi
-- PWA manifesti ve temel çevrimdışı önbellek
+## Mevcut uygulama
+- 40 kutulu oyun tahtası; 22 şehir tapusu, 4 ulaşım ve 2 enerji tapusu
+- Oyuncu bakiyesi, zarla ilerleme ve sıra sistemi
+- Tapu satın alma, kira, ipotek, ev/otel/gökdelen geliştirmeleri
+- Ortak tapu, anlaşma ve zorunlu ödeme/iflas akışları
+- Şans ve Kamu Fonu kart desteleri
+- Meslek teklifleri, meslek avantajları ve çırağı kartları
+- Hapishane, Tarla kasası ve gelir vergisi mekanikleri
+- Telefon ekranlarına uyumlu arayüz ve temel PWA önbelleği
 
-## Henüz bulunmayanlar
-Gerçek oda sunucusu, oyuncu hesapları, çevrim içi senkronizasyon, gerçek oyun kuralları, kart desteleri, mülk satın alma/kira sistemi ve 3D modeller henüz eklenmedi. Oda kodu şimdilik örnektir; oyuncuları birbirine bağlamaz.
+## Henüz sonraki aşamada
+Gerçek çevrim içi oda sunucusu, farklı telefonlardan eşzamanlı oynama ve sunucu tabanlı oyun senkronizasyonu henüz kurulmadı. Oda kodu şimdilik görsel prototip amaçlıdır.
 
 ## Çalıştırma
-Statik dosyaları HTTPS destekleyen bir web barındırma hizmetine yükleyin. Telefonda tarayıcıdan açıp ana ekrana ekleyebilirsiniz.
+Statik dosyaları HTTPS destekleyen web barındırma hizmetine yükleyin. Telefonda tarayıcıdan açıp ana ekrana ekleyebilirsiniz.
