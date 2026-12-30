@@ -1,5 +1,5 @@
-/* Supabase project settings. Replace both placeholders with your project's public values. */
+/* Public browser settings only. Never place a service_role/secret key here. */
 window.BARUTPOLY_SUPABASE_CONFIG={
- url:"https://YOUR_PROJECT_ID.supabase.co",
- anonKey:"YOUR_SUPABASE_ANON_PUBLIC_KEY"
+ url:"https://xftlhucduueruqcrresf.supabase.co",
+ anonKey:"sb_publishable_kdPTufJx1DTuDHhjpmA8XA_HmFq0KND"
 };
