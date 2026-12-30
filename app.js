@@ -244,7 +244,7 @@ function addPlayerCash(player,amount){return BarutpolyEconomy.creditCash(gameSta
 
 function applyFinanceApprenticePayment(player,amount,recipient=null,spaceIndex=null){
  if(!gameState.financeApprenticeActive[player]||amount<=0)return false;
- const first=Math.ceil(amount/2),second=amount-first;
+ const [first,second]=BarutpolyEconomy.splitPayment(amount);
  if(gameState.pawnBalances[player]<first)return false;
  gameState.financeApprenticeActive[player]=false;
  gameState.pawnBalances[player]-=first;
@@ -489,7 +489,7 @@ async function finishInstallmentAgreement(){
  const first=installments[0],recipientData={recipient:recipients.length===1?recipients[0]:null,recipients:recipients.length>1?recipients:undefined,spaceIndex:a.spaceIndex,propertyName:a.propertyName};
  if(gameState.financeApprenticeActive[a.payer]){
   if(!applyFinanceApprenticePayment(a.payer,first,recipients,a.spaceIndex)){
-   const firstHalf=Math.ceil(first/2),secondHalf=first-firstHalf;gameState.financeApprenticeActive[a.payer]=false;
+   const [firstHalf,secondHalf]=BarutpolyEconomy.splitPayment(first);gameState.financeApprenticeActive[a.payer]=false;
    const paid=await collectMandatoryAmount(a.payer,firstHalf,recipients,a.spaceIndex,a.propertyName+" ilk taksiti");
    if(!paid){installmentApproval.classList.add("hidden");a.modal.classList.add("hidden");gameState.activeAgreement=null;const done=window.__barutpolyResolveCard;window.__barutpolyResolveCard=null;if(done)done();return;}
    const remaining=[...(secondHalf>0?[secondHalf]:[]),...installments.slice(1)];
@@ -620,7 +620,7 @@ async function processInstallments(playerIndex){
   const debt=debts[d],amount=debt.remaining[0]||0;
   if(gameState.financeApprenticeActive[playerIndex]&&amount>0){
    if(!applyFinanceApprenticePayment(playerIndex,amount,Array.isArray(debt.recipients)?debt.recipients:(debt.recipient===null||debt.recipient===undefined?null:debt.recipient),debt.spaceIndex)){
-    const first=Math.ceil(amount/2),second=amount-first;gameState.financeApprenticeActive[playerIndex]=false;
+    const [first,second]=BarutpolyEconomy.splitPayment(amount);gameState.financeApprenticeActive[playerIndex]=false;
     const paid=await collectMandatoryAmount(playerIndex,first,Array.isArray(debt.recipients)?debt.recipients:(debt.recipient===null||debt.recipient===undefined?null:debt.recipient),debt.spaceIndex,debt.propertyName||"Taksit ödemesi");
     if(!paid)return false;
     if(second>0)debt.remaining[0]=second;else debt.remaining.shift();
@@ -1095,7 +1095,7 @@ async function payPublicFundTax(player,amount,label,forceFieldBank=false){
  if(amount<=0||gameState.pawnProfessions[player]==="Tarla Kralı")return true;
  if(!forceFieldBank&&gameState.financeApprenticeActive[player]){
   if(applyFinanceApprenticePayment(player,amount))return true;
-  const first=Math.ceil(amount/2),second=amount-first;gameState.financeApprenticeActive[player]=false;
+  const [first,second]=BarutpolyEconomy.splitPayment(amount);gameState.financeApprenticeActive[player]=false;
   const collected=await collectMandatoryAmount(player,first,null,null,label||"Kamu Fonu ödemesi");
   if(!collected)return false;
   if(second>0)gameState.installmentDebts[player].push({recipient:null,spaceIndex:null,propertyName:label||"Kamu Fonu ödemesi",remaining:[second]});
