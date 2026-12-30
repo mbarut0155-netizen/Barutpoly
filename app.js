@@ -88,7 +88,7 @@ function buildBoard(){
      tile.setAttribute("aria-label","Kamu Fonu - Banka kasaları");
      tile.innerHTML='<span class="tile-name">Kamu Fonu</span>';
     } else if(s[0]==="Gelir Vergisi"){
-     tile.classList.add("income-tax-tile");
+     tile.classList.add("income-tax-tile","tax-office-tile");
      tile.style.setProperty("--tax-photo",'url("https://i.haberglobal.com/storage/files/images/2024/04/03/gelir-vergisi-beyaninda-bulunmayanlara-idari-yaptirim-dc5k.jpg")');
      tile.setAttribute("aria-label","Gelir Vergisi - Kazancın yüzde 5'i");
      tile.innerHTML='<span class="tile-name">Gelir Vergisi</span>';
