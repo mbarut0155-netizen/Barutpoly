@@ -78,3 +78,10 @@ test("taksit borçları, zar toplamı ve bekleyen ödeme işlemleri gameState i�
   assert.doesNotMatch(app,new RegExp("^(?:const|let|var)\\s+"+name+"\\b","m"));
  }
 });
+
+test("meslek ve meslek teklifi durumları gameState içindedir",()=>{
+ for(const name of ["financeApprenticeActive","pawnProfessions","charityRescueUsed","charityProfessionClaimed","electricBaronClaimed","farmApprenticeBonus","professionOfferShown","realEstateKingClaimed","logisticsKingClaimed","logisticsOfferShown","logisticsOfferRejected","logisticsStarredCard","fieldKingOfferResolved"]) {
+  assert.match(app,new RegExp("gameState\\."+name+"\\b"));
+  assert.doesNotMatch(app,new RegExp("^(?:const|let|var)\\s+"+name+"\\b","m"));
+ }
+});
