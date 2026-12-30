@@ -14,6 +14,8 @@ create table if not exists public.game_rooms (
 );
 
 alter table public.game_rooms enable row level security;
+revoke all on table public.game_rooms from anon, authenticated;
+grant select on table public.game_rooms to authenticated;
 drop policy if exists "room members can read their room" on public.game_rooms;
 create policy "room members can read their room" on public.game_rooms
 for select to authenticated
@@ -29,7 +31,7 @@ create or replace function public.create_barutpoly_room(p_name text)
 returns jsonb
 language plpgsql
 security definer
-set search_path = public
+set search_path = ''
 as $$
 declare
   v_code text;
@@ -54,7 +56,7 @@ create or replace function public.join_barutpoly_room(p_code text,p_name text)
 returns jsonb
 language plpgsql
 security definer
-set search_path = public
+set search_path = ''
 as $$
 declare
   v_room public.game_rooms;
@@ -83,7 +85,7 @@ create or replace function public.start_barutpoly_game(p_room_id uuid,p_initial_
 returns jsonb
 language plpgsql
 security definer
-set search_path = public
+set search_path = ''
 as $$
 declare v_room public.game_rooms;
 begin
@@ -101,7 +103,7 @@ create or replace function public.publish_barutpoly_state(p_room_id uuid,p_state
 returns jsonb
 language plpgsql
 security definer
-set search_path = public
+set search_path = ''
 as $$
 declare
   v_room public.game_rooms;
@@ -161,9 +163,13 @@ begin
 end;
 $$;
 
+revoke execute on function public.create_barutpoly_room(text) from public, anon;
 grant execute on function public.create_barutpoly_room(text) to authenticated;
+revoke execute on function public.join_barutpoly_room(text,text) from public, anon;
 grant execute on function public.join_barutpoly_room(text,text) to authenticated;
+revoke execute on function public.start_barutpoly_game(uuid,jsonb) from public, anon;
 grant execute on function public.start_barutpoly_game(uuid,jsonb) to authenticated;
+revoke execute on function public.publish_barutpoly_state(uuid,jsonb,bigint) from public, anon;
 grant execute on function public.publish_barutpoly_state(uuid,jsonb,bigint) to authenticated;
 
 do $ begin
