@@ -111,4 +111,10 @@ test("ev satış iadesi maliyetin yarısıdır ve geçersiz maliyet güvenle sı
 });
 
 
-test("Finans Çırağı ödemeleri tek/çift tutarlarda yukarı yuvarlayarak ikiye böler",()=>{\n assert.deepEqual(economy.splitPayment(1000),[500,500]);\n assert.deepEqual(economy.splitPayment(1001),[501,500]);\n assert.deepEqual(economy.splitPayment(1),[1,0]);\n assert.deepEqual(economy.splitPayment(0),[0,0]);\n assert.deepEqual(economy.splitPayment(-20),[0,0]);\n});\n
+test("Finans Çırağı ödemeleri tek/çift tutarlarda yukarı yuvarlayarak ikiye böler",()=>{
+ assert.deepEqual(economy.splitPayment(1000),[500,500]);
+ assert.deepEqual(economy.splitPayment(1001),[501,500]);
+ assert.deepEqual(economy.splitPayment(1),[1,0]);
+ assert.deepEqual(economy.splitPayment(0),[0,0]);
+ assert.deepEqual(economy.splitPayment(-20),[0,0]);
+});
