@@ -600,7 +600,7 @@ function forcedBankruptcyNotice(playerIndex){
 }
 function canForceSellHouse(i,playerIndex){
  const own=propertyOwnership[i],level=own?.houses||0,space=spaces[i];
- if(!own||own.owner!==playerIndex||own.mortgaged||!space?.[3]||level<=0)return false;
+ if(!own||own.owner!==playerIndex||own.coOwner!==undefined&&own.coOwner!==null||own.mortgaged||!space?.[3]||level<=0)return false;
  if(level>=5||own.realEstateKingBuilt)return true;
  const group=cityColorGroup(i),levels=group.map(x=>propertyOwnership[x.n]&&isDeedOwner(propertyOwnership[x.n],playerIndex)&&!propertyOwnership[x.n].mortgaged?(propertyOwnership[x.n].houses||0):0);
  return level===Math.max(...levels)&&Math.max(...levels)-Math.min(...levels)<=1;
@@ -1354,7 +1354,7 @@ function houseBuildStatus(i,playerIndex){
 }
 function canSellHouse(i,playerIndex){
  const own=propertyOwnership[i],level=own?.houses||0,s=spaces[i];
- if(!own||own.owner!==playerIndex||own.mortgaged||!s[3]||!playerAlive[playerIndex]||playerIndex!==currentPlayer||level<=0)return false;
+ if(!own||own.owner!==playerIndex||own.coOwner!==undefined&&own.coOwner!==null||own.mortgaged||!s[3]||!playerAlive[playerIndex]||playerIndex!==currentPlayer||level<=0)return false;
  if(level>=5||own.realEstateKingBuilt)return true;
  const levels=cityColorGroup(i).map(x=>propertyOwnership[x.n]&&isDeedOwner(propertyOwnership[x.n],playerIndex)&&!propertyOwnership[x.n].mortgaged?(propertyOwnership[x.n].houses||0):0);
  return level===Math.max(...levels)&&Math.max(...levels)-Math.min(...levels)<=1;
