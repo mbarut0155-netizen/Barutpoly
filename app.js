@@ -127,7 +127,7 @@ function showDeedCard(spaceIndex){
  const houseCost=BarutpolyEconomy.houseCost(s[0]);
  deedModal.querySelector(".deed-costs div:first-child b").textContent=houseCost===null?"— ₺":houseCost.toLocaleString("tr-TR")+" ₺";
  const purchasePrice=deedCurrentPrice(spaceIndex,getPropertyOwner(spaceIndex));
- const mortgage=Math.round(purchasePrice*0.4);
+ const mortgage=BarutpolyEconomy.mortgage(purchasePrice);
  $("deedBuy").innerHTML=purchasePrice.toLocaleString("tr-TR")+" ₺ <small>SATIN AL</small>";
  $("deedMortgage").textContent=mortgage.toLocaleString("tr-TR")+" ₺";
  const own=getPropertyOwner(spaceIndex);setPropertyCardVisual($("deedPhoto"),photo,own);const payable=own&&!own.mortgaged&&(!BarutpolyEconomy.isDeedOwner(own,gameState.currentPlayer)||own.coOwner!==undefined&&own.coOwner!==null)?cityRentFor(spaceIndex,own.owner):0;
@@ -169,7 +169,7 @@ function showTransportCard(spaceIndex){
  const basePrice=BarutpolyEconomy.priceValue(s[1]);
  const heldCount=transportOwnedCount(gameState.currentPlayer);
  const purchasePrice=gameState.pawnProfessions[gameState.currentPlayer]==="Lojistik Kralı"?(heldCount+1)*basePrice:basePrice;
- const mortgage=Math.round(basePrice*0.4);
+ const mortgage=BarutpolyEconomy.mortgage(basePrice);
  transportModal.querySelector(".deed-buy").innerHTML=purchasePrice.toLocaleString("tr-TR")+" ₺ <small>SATIN AL</small>";
  $("transportMortgage").textContent=mortgage.toLocaleString("tr-TR")+" ₺";
  const own=getPropertyOwner(spaceIndex);setPropertyCardVisual($("transportPhoto"),photo,own);const count=own?countOwned(own.owner,(idx,item)=>transportNames.includes(item[0])):0;const logisticsPlayer=gameState.pawnProfessions.findIndex(x=>x==="Lojistik Kralı"),logisticsOwn=!!own&&logisticsPlayer>=0&&BarutpolyEconomy.isDeedOwner(own,logisticsPlayer);let payable=own&&!own.mortgaged&&(!BarutpolyEconomy.isDeedOwner(own,gameState.currentPlayer)||own.coOwner!==undefined&&own.coOwner!==null)?transportRents[Math.max(0,count-1)]:0;if(logisticsOwn)payable*=2;if(logisticsOwn&&gameState.logisticsStarredCard===spaceIndex)payable*=2;if(own&&own.nextRentDouble)payable*=2;transportModal.classList.toggle("transport-card-starred",gameState.logisticsStarredCard===spaceIndex&&logisticsOwn);
@@ -205,7 +205,7 @@ function showEnergyCard(spaceIndex){
  const photo=tile?getComputedStyle(tile).backgroundImage:"";
  $("energyTitle").textContent=s[0];
  const purchasePrice=BarutpolyEconomy.priceValue(s[1]);
- const mortgage=Math.round(purchasePrice*0.4);
+ const mortgage=BarutpolyEconomy.mortgage(purchasePrice);
  energyModal.querySelector(".deed-buy").innerHTML=purchasePrice.toLocaleString("tr-TR")+" ₺ <small>SATIN AL</small>";
  $("energyMortgage").textContent=mortgage.toLocaleString("tr-TR")+" ₺";
  const own=getPropertyOwner(spaceIndex);setPropertyCardVisual($("energyPhoto"),photo,own);const count=own?countOwned(own.owner,(idx,item)=>["Elektrik Santrali","Su Deposu"].includes(item[0])):0;const electricBaronPlayer=gameState.pawnProfessions.findIndex(x=>x==="Elektrik Baronu"),electricBaronOwn=!!own&&electricBaronPlayer>=0&&BarutpolyEconomy.isDeedOwner(own,electricBaronPlayer);let energyDice=gameState.lastDiceTotal;if(electricBaronOwn){energyDice+=Object.keys(gameState.propertyOwnership).reduce((points,key)=>{const deed=gameState.propertyOwnership[key];if(!deed||!BarutpolyEconomy.isDeedOwner(deed,gameState.currentPlayer)||!spaces[Number(key)]?.[3])return points;return points+2+(deed.houses||0);},0);}const payable=own&&!own.mortgaged&&(!BarutpolyEconomy.isDeedOwner(own,gameState.currentPlayer)||own.coOwner!==undefined&&own.coOwner!==null)?energyDice*(count>=2?100:40):0;
@@ -570,7 +570,7 @@ function canForceSellHouse(i,playerIndex){
 function forcedAssetValue(i,own){
  const s=spaces[i];
  const base=transportNames.includes(s[0])||["Elektrik Santrali","Su Deposu"].includes(s[0])?BarutpolyEconomy.priceValue(s[1]):deedCurrentPrice(i,own);
- const mortgage=own.mortgaged||own.coOwner!==undefined&&own.coOwner!==null?0:Math.round(base*.4);
+ const mortgage=own.mortgaged||own.coOwner!==undefined&&own.coOwner!==null?0:BarutpolyEconomy.mortgage(base);
  const houseCost=houseBuildCost(s[0]);
  const houses=canForceSellHouse(i,own.owner)?Math.max(0,own.houses||0)*Math.floor(houseCost/2):0;
  return {mortgage,houseCost,houseRefund:houseCost===null?0:Math.floor(houseCost/2),houses};
@@ -1305,7 +1305,7 @@ function openPlayerAssets(playerIndex){
 function renderSelectedAsset(){
  const preview=$("playerAssetPreview"),i=uiState.selectedAssetIndex,own=i===null?null:gameState.propertyOwnership[i];
  if(!own||!BarutpolyEconomy.isDeedOwner(own,uiState.assetsPlayerIndex)){preview.innerHTML='<p>Görüntülemek istediğin tapuya dokun.</p>';return;}
- const s=spaces[i],price=transportNames.includes(s[0])?(Number(String(s[1]).replace(/\./g,""))||2000):deedCurrentPrice(i,own),mortgage=Math.round(price*.4),houseCost=houseBuildCost(s[0]);
+ const s=spaces[i],price=transportNames.includes(s[0])?(Number(String(s[1]).replace(/\./g,""))||2000):deedCurrentPrice(i,own),mortgage=BarutpolyEconomy.mortgage(price),houseCost=houseBuildCost(s[0]);
  const tile=document.querySelector('.tile[data-slot="'+boardState.tileOrder.indexOf(i)+'"]');
  const photo=tile?(tile.style.getPropertyValue("--city-photo")||tile.style.getPropertyValue("--transport-photo")||getComputedStyle(tile).backgroundImage):"";
  const build=houseBuildStatus(i,uiState.assetsPlayerIndex);
