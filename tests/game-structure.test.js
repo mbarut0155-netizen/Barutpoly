@@ -85,3 +85,10 @@ test("meslek ve meslek teklifi durumları gameState içindedir",()=>{
   assert.doesNotMatch(app,new RegExp("^(?:const|let|var)\\s+"+name+"\\b","m"));
  }
 });
+
+test("şans ve kamu fonu desteleri ile kart etkileri gameState içindedir",()=>{
+ for(const name of ["chanceDeck","publicFundDeck","publicFundNoSale","publicFundAudit"]) {
+  assert.match(app,new RegExp("gameState\\."+name+"\\b"));
+  assert.doesNotMatch(app,new RegExp("^(?:const|let|var)\\s+"+name+"\\b","m"));
+ }
+});
