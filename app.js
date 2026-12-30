@@ -262,9 +262,9 @@ jailChoiceModal.className="chance-card-overlay hidden";
 jailChoiceModal.innerHTML='<section class="chance-card-panel" role="dialog" aria-modal="true"><div class="chance-card-art">🔒</div><div class="chance-card-kicker">BARUTPOLY • HAPİSHANE</div><h2>HAPİSHANEDE BEKLİYORSUN</h2><p id="jailChoiceText"></p><div class="jail-choice-actions"><button type="button" id="payJailFee">500 ₺ ÖDE VE ÇIK</button><button type="button" id="rollForJail">ZAR AT</button></div></section>';
 document.body.appendChild(jailChoiceModal);
 function showJailChoice(player){
- $("jailChoiceText").textContent=jailTurns[player]>=2?"Bu üçüncü hakkın. Zar atınca 500 ₺ zorunlu olarak tahsil edilecek ve zar kadar ilerleyeceksin.":"500 ₺ ödeyerek hemen çıkabilir veya çift zar atarak çıkmayı deneyebilirsin. Çift gelmezse hapishanede kalırsın.";
+ $("jailChoiceText").textContent="Hapishaneden çıkmak için 500 ₺ ödeyebilir veya çift zar atmayı deneyebilirsin. Çift gelmezse bu tur ilerleyemezsin.";
  jailChoiceModal.classList.remove("hidden");
- return new Promise(resolve=>{const done=value=>{jailChoiceModal.classList.add("hidden");resolve(value);};$("payJailFee").style.display=jailTurns[player]>=2?"none":"";$("payJailFee").onclick=()=>done("pay");$("rollForJail").onclick=()=>done("roll");});
+ return new Promise(resolve=>{const done=value=>{jailChoiceModal.classList.add("hidden");resolve(value);};$("payJailFee").style.display="";$("payJailFee").onclick=()=>done("pay");$("rollForJail").onclick=()=>done("roll");});
 }
 async function collectJailFee(player){
  return await payPublicFundTax(player,500,"Hapishane çıkış ücreti");
@@ -1198,7 +1198,8 @@ async function showIncomeTaxModal(player,earned,taxAmount){
   overlay.remove();resolve(success);
  },{once:true});});
 }
-async function resolvePublicFundLanding(player,index){const x=spaces[index];if(!x||!playerAlive[player])return;if(x[0]==="Gelir Vergisi"){const earned=totalEarned[player],taxAmount=Math.floor(earned*0.10);if(pawnProfessions[player]==="Tarla Kralı")await showTaxExemption();else await showIncomeTaxModal(player,earned,taxAmount);updatePlayerPanels();}else if(x[0]==="Vergi"){if(pawnProfessions[player]==="Tarla Kralı")await showTaxExemption();else await payPublicFundTax(player,2000,"Vergi Dairesi ödemesi");updatePlayerPanels();}else if(x[0]==="TARLA"){await checkFieldKingOffer(player,index);await handleFieldKingLanding(player,index);}else if(x[0]==="Şans")await showChanceCard(player);else if(x[0]==="Kamu Fonu")await showPublicFundCard(player);else if(x[0]==="HAPSE GİR"){if(pawnProfessions[player]!=="Tarla Kralı"){jailedPlayers[player]=true;jailTurns[player]=0;}}else if(x[3])await showDeedCard(index);else if(transportNames.includes(x[0])){await checkLogisticsKingOffer(player);await showTransportCard(index);}else if(["Elektrik Santrali","Su Deposu"].includes(x[0]))await showEnergyCard(index);}
+function sendPlayerToJail(player){if(pawnProfessions[player]==="Tarla Kralı")return false;jailedPlayers[player]=true;jailTurns[player]=0;const slot=tileOrder.indexOf(jailSpaceIndex);if(slot>=0)pawnPositions[player]=slot;renderPawns();return true;}
+async function resolvePublicFundLanding(player,index){const x=spaces[index];if(!x||!playerAlive[player])return;if(x[0]==="Gelir Vergisi"){const earned=totalEarned[player],taxAmount=Math.floor(earned*0.10);if(pawnProfessions[player]==="Tarla Kralı")await showTaxExemption();else await showIncomeTaxModal(player,earned,taxAmount);updatePlayerPanels();}else if(x[0]==="Vergi"){if(pawnProfessions[player]==="Tarla Kralı")await showTaxExemption();else await payPublicFundTax(player,2000,"Vergi Dairesi ödemesi");updatePlayerPanels();}else if(x[0]==="TARLA"){await checkFieldKingOffer(player,index);await handleFieldKingLanding(player,index);}else if(x[0]==="Şans")await showChanceCard(player);else if(x[0]==="Kamu Fonu")await showPublicFundCard(player);else if(x[0]==="HAPSE GİR"){if(!sendPlayerToJail(player))await showJailExemption();}else if(x[3])await showDeedCard(index);else if(transportNames.includes(x[0])){await checkLogisticsKingOffer(player);await showTransportCard(index);}else if(["Elektrik Santrali","Su Deposu"].includes(x[0]))await showEnergyCard(index);}
 async function showPublicFundCard(player){
  const card=drawPublicFund(),kicker=chanceCardModal.querySelector(".chance-card-kicker"),old=kicker.textContent;
  kicker.textContent="BARUTPOLY • KAMU FONU KARTI";$("chanceCardTitle").textContent=card.title;
@@ -1565,14 +1566,20 @@ $("rollDice").onclick=async()=>{
  forcedTurnEndThisMove=false;
  await checkRealEstateKingOffer(currentPlayer);
  const jailPlayer=currentPlayer;
- let jailAttempt=false;
+ let jailAction="none";
  if(jailedPlayers[jailPlayer]){
-  const choice=await showJailChoice(jailPlayer);
-  if(choice==="pay"){
+  if(jailTurns[jailPlayer]>=2){
    const paid=await collectJailFee(jailPlayer);if(!paid)return;
-   jailedPlayers[jailPlayer]=false;jailTurns[jailPlayer]=0;
-   $("rollResult").textContent=pawnNames[jailPlayer]+" 500 ₺ ödeyerek hapishaneden çıktı.";
-  }else jailAttempt=true;
+   jailedPlayers[jailPlayer]=false;jailTurns[jailPlayer]=0;jailAction="forced-payment";
+   $("rollResult").textContent=pawnNames[jailPlayer]+" üçüncü gelişinde zorunlu 500 ₺ ödeyerek hapishaneden çıktı.";
+  }else{
+   const choice=await showJailChoice(jailPlayer);
+   if(choice==="pay"){
+    const paid=await collectJailFee(jailPlayer);if(!paid)return;
+    jailedPlayers[jailPlayer]=false;jailTurns[jailPlayer]=0;jailAction="paid";
+    $("rollResult").textContent=pawnNames[jailPlayer]+" 500 ₺ ödeyerek hapishaneden çıktı.";
+   }else jailAction="double-attempt";
+  }
  }
  moving=true;
  const button=$("rollDice");button.disabled=true;
@@ -1603,6 +1610,13 @@ $("rollDice").onclick=async()=>{
  const steps=a+b;
   lastDiceTotal=steps;
  const rollingPlayer=currentPlayer;
+ if(jailAction==="double-attempt"&&a!==b){
+  jailTurns[rollingPlayer]++;
+  result.textContent=pawnNames[rollingPlayer]+" çift zar atamadı; hapishanede kalıyor.";
+  currentPlayer=nextActivePlayer(rollingPlayer);if(currentPlayer<0)gameFinished=true;
+  syncTurnUI();moving=false;button.disabled=false;return;
+ }
+ if(jailAction==="double-attempt"&&a===b){jailedPlayers[rollingPlayer]=false;jailTurns[rollingPlayer]=0;jailAction="released-double";}
  dice.innerHTML="<span>"+faces[a-1]+"</span><span>"+faces[b-1]+"</span>";
  result.textContent=a+" + "+b+" = "+steps+" adım";
  let passedStart=false;
@@ -1647,7 +1661,10 @@ $("rollDice").onclick=async()=>{
  }
  if(landedSpace&&landedSpace[0]==="Şans"){result.textContent+=" • Şans kartı";await showChanceCard(rollingPlayer);}
  if(landedSpace&&landedSpace[0]==="Kamu Fonu"){result.textContent+=" • Kamu Fonu kartı";await showPublicFundCard(rollingPlayer);if(forcedTurnEndThisMove){currentPlayer=nextActivePlayer(rollingPlayer);if(currentPlayer<0)gameFinished=true;syncTurnUI();moving=false;button.disabled=false;return;}}
- if(landedSpace && landedSpace[3]){
+ if(landedSpace&&landedSpace[0]==="HAPSE GİR"){
+   if(sendPlayerToJail(rollingPlayer))result.textContent+=" • Hapse girdin; çift zar hakkın olsa bile bu tur sona erdi.";
+   else{result.textContent+=" • Tarla Kralı olduğun için hapisten muafsın.";await showJailExemption();}
+ }else if(landedSpace && landedSpace[3]){
    result.textContent+=" • "+landedSpace[0]+" tapusu";
    await showDeedCard(landedSpaceIndex);
  }else if(landedSpace && ["Liman","Tren Garı","Havalimanı","Otobüs Terminali"].includes(landedSpace[0])){
@@ -1662,7 +1679,7 @@ $("rollDice").onclick=async()=>{
    if(currentPlayer<0)gameFinished=true;
  }else if(jailedPlayers[rollingPlayer]){
    currentPlayer=nextActivePlayer(rollingPlayer);
- }else if(a===b){
+ }else if(a===b&&jailAction==="none"){
    result.textContent+=" • ÇİFT ZAR! "+pawnNames[rollingPlayer]+" tekrar oynayacak.";
    currentPlayer=rollingPlayer;
  }else{
