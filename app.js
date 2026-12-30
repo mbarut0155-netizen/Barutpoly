@@ -66,7 +66,7 @@ function buildBoard(){
      tile.setAttribute("aria-label","Vergi Dairesi Başkanlığı - Vergi Öde - "+s[1]+" TL");
      tile.innerHTML='<span class="tile-name">Vergi Öde</span><span class="price">'+s[1]+' ₺</span>';
    } else {
-     const symbols={"BAŞLANGIÇ":"🏁","HAPİSHANE\nZİYARETÇİ":"🏛️","TARLA":"🌾","HAPSE GİR":"🚔","Vergi":"₺","Şans":"✦","Kamu Fonu":"🏛️","Liman":"⚓","Elektrik Santrali":"⚡","Su Deposu":"💧","Tren Garı":"🚆","Havalimanı":"✈️","Otobüs Terminali":"🚌"};
+      const symbols=BarutpolyBoard.symbols;
      const symbol=symbols[s[0]]||"◆";
      tile.innerHTML=`<span class="tile-symbol">${symbol}</span><span class="tile-name">${s[0]}</span>${s[1]?`<span class="price">${s[1]} ₺</span>`:""}`;
    }
@@ -1462,7 +1462,6 @@ async function checkRealEstateKingOffer(playerIndex){
   const own=gameState.propertyOwnership[key],space=spaces[Number(key)];
   if(own&&isDeedOwner(own,playerIndex)&&space&&space[3])groups.add(space[3]);
  });
- const transportNames=["Liman","Tren Garı","Havalimanı","Otobüs Terminali"];
  const hasTransport=Object.keys(gameState.propertyOwnership).some(key=>gameState.propertyOwnership[key]&&isDeedOwner(gameState.propertyOwnership[key],playerIndex)&&transportNames.includes(spaces[Number(key)]?.[0]));
  if(groups.size<5||!hasTransport||gameState.startPassCounts[playerIndex]<3)return;
  gameState.professionOfferShown[playerIndex]=true;
