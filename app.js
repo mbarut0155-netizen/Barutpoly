@@ -1149,6 +1149,17 @@ async function payPublicFundTax(player,amount,label,forceFieldBank=false){
 }
 async function chargePublicFundAudit(player){if(publicFundAudit[player]<=0)return;publicFundAudit[player]--;await payPublicFundTax(player,500,"Sıkı denetim vergisi",true);}
 async function publicFundMove(player,steps){let passed=false;for(let n=0;n<steps;n++){const next=(pawnPositions[player]+1)%tileOrder.length;if(next===0)passed=true;pawnPositions[player]=next;renderPawns();await new Promise(r=>setTimeout(r,150));}if(passed){startPassCounts[player]++;const reward=pawnProfessions[player]==="Elektrik Baronu"?4000:(farmApprenticeBonus[player]?3000:2000);farmApprenticeBonus[player]=false;addPlayerIncome(player,reward);await chargePublicFundAudit(player);await processInstallments(player);}await resolvePublicFundLanding(player,tileOrder[pawnPositions[player]]);}
+async function showIncomeTaxModal(player,earned,taxAmount){
+ const overlay=document.createElement("div");overlay.className="modal income-tax-modal";
+ overlay.innerHTML='<div class="income-tax-panel"><div class="income-tax-emblem">🏛️</div><div class="income-tax-kicker">T.C. • GELİR İDARESİ</div><h2>GELİR VERGİSİ</h2><p>Şu ana kadar oyun boyunca kazandığınız toplam para:</p><strong class="income-earned">'+earned.toLocaleString("tr-TR")+' ₺</strong><div class="income-tax-equation"><span>Ödenecek vergi (%10)</span><b>'+taxAmount.toLocaleString("tr-TR")+' ₺</b></div><p class="income-tax-note">Kazancınızın yüzde 10\'unu Tarla kasasına ödüyorsunuz.</p><button type="button" class="income-tax-pay">VERGİYİ ÖDE</button></div>';
+ document.body.appendChild(overlay);const button=overlay.querySelector(".income-tax-pay");
+ return await new Promise(resolve=>{button.addEventListener("click",async()=>{
+  button.disabled=true;button.textContent="İŞLEM YAPILIYOR...";let success=true;
+  if(financeApprenticeActive[player]&&taxAmount>0)success=applyFinanceApprenticePayment(player,taxAmount);
+  else if(taxAmount>0)success=await payPublicFundTax(player,taxAmount,"Gelir vergisi");
+  overlay.remove();resolve(success);
+ },{once:true});});
+}
 async function resolvePublicFundLanding(player,index){const x=spaces[index];if(!x)return;if(x[0]==="Vergi"){if(pawnProfessions[player]==="Tarla Kralı")await showTaxExemption();else await payPublicFundTax(player,2000,"Vergi Dairesi ödemesi");updatePlayerPanels();}else if(x[0]==="TARLA"){await checkFieldKingOffer(player,index);await handleFieldKingLanding(player,index);}else if(x[0]==="Şans")await showChanceCard(player);else if(x[0]==="Kamu Fonu")await showPublicFundCard(player);else if(x[0]==="HAPSE GİR"){if(pawnProfessions[player]!=="Tarla Kralı"){jailedPlayers[player]=true;jailTurns[player]=0;}}else if(x[3])await showDeedCard(index);else if(transportNames.includes(x[0]))await showTransportCard(index);else if(["Elektrik Santrali","Su Deposu"].includes(x[0]))await showEnergyCard(index);}
 async function showPublicFundCard(player){
  const card=drawPublicFund(),kicker=chanceCardModal.querySelector(".chance-card-kicker"),old=kicker.textContent;
@@ -1590,14 +1601,9 @@ $("rollDice").onclick=async()=>{
  }
  if(landedSpace&&transportNames.includes(landedSpace[0]))await checkLogisticsKingOffer(rollingPlayer);
  if(landedSpace&&landedSpace[0]==="Gelir Vergisi"){
-  const taxAmount=Math.floor(totalEarned[rollingPlayer]*0.05);
-  if(pawnProfessions[rollingPlayer]==="Tarla Kralı"){
-   result.textContent+=" • Tarla Kralı olduğun için vergiden muafsın.";await showTaxExemption();
-  }else if(financeApprenticeActive[rollingPlayer]&&pawnBalances[rollingPlayer]>=Math.ceil(taxAmount/2)){
-   const first=Math.ceil(taxAmount/2),second=taxAmount-first;financeApprenticeActive[rollingPlayer]=false;pawnBalances[rollingPlayer]-=first;
-   if(second>0)installmentDebts[rollingPlayer].push({recipient:null,spaceIndex:null,propertyName:"Devlet vergisi",remaining:[second]});
-   result.textContent+=" • Gelir vergisi ("+taxAmount.toLocaleString("tr-TR")+" ₺) taksitlendirildi. İlk taksit: "+first.toLocaleString("tr-TR")+" ₺";
-  }else{pawnBalances[rollingPlayer]-=taxAmount;addFieldTax(taxAmount);result.textContent+=" • "+taxAmount.toLocaleString("tr-TR")+" ₺ gelir vergisi ödendi ve Tarla kasasına eklendi.";}
+  const earned=totalEarned[rollingPlayer],taxAmount=Math.floor(earned*0.10);
+  if(pawnProfessions[rollingPlayer]==="Tarla Kralı"){result.textContent+=" • Tarla Kralı olduğun için vergiden muafsın.";await showTaxExemption();}
+  else{const paid=await showIncomeTaxModal(rollingPlayer,earned,taxAmount);if(paid)result.textContent+=" • "+taxAmount.toLocaleString("tr-TR")+" ₺ gelir vergisi ödendi.";else result.textContent+=" • Gelir vergisi ödemesi tamamlanamadı.";}
   updatePlayerPanels();
  }
  if(landedSpace&&landedSpace[0]==="Şans"){result.textContent+=" • Şans kartı";await showChanceCard(rollingPlayer);}
