@@ -23,4 +23,10 @@ test("ulaşım kira basamakları ve ipotek hesabı",()=>{
 });
 
 
-test("renk grupları bir kez oluşturulabilir ve özel alanları dışarıda bırakır",()=>{\n const spaces=[["Başlangıç","","corner"],["Adana","500","","red"],["Şans","","special"],["Şanlıurfa","500","","red"],["Liman","2000","special"]];\n const groups=economy.groupByColor(spaces);\n assert.deepEqual(groups.red.map(x=>x.n),[1,3]);\n assert.equal(groups.red[0].s[0],"Adana");\n assert.equal(groups.blue,undefined);\n});\n
+test("renk grupları bir kez oluşturulabilir ve özel alanları dışarıda bırakır",()=>{
+ const spaces=[["Başlangıç","","corner"],["Adana","500","","red"],["Şans","","special"],["Şanlıurfa","500","","red"],["Liman","2000","special"]];
+ const groups=economy.groupByColor(spaces);
+ assert.deepEqual(groups.red.map(x=>x.n),[1,3]);
+ assert.equal(groups.red[0].s[0],"Adana");
+ assert.equal(groups.blue,undefined);
+});
