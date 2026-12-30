@@ -1340,7 +1340,7 @@ function renderTradeAssetSelection(){
  const title=isRequested?"ALMAK İSTEDİKLERİN":"VERECEKLERİN";
  const subtitle=isRequested?pawnNames[owner]+" oyuncusunun takasa uygun tapuları":"Kendi takas edeceğin tapuları seç";
  const assets=tradeAssetList(owner),selected=isRequested?tradeWizard.requested:tradeWizard.offered;
- tradeModal.innerHTML='<section class="agreement-menu-card trade-card" role="dialog" aria-modal="true"><div class="trade-kicker">BARUTPOLY • TAKAS</div><h2>'+title+'</h2><p>'+tradeEscape(subtitle)+'</p><div class="trade-asset-list">' +(assets.length?assets.map(i=>'<label class="trade-asset-row"><input type="checkbox" value="'+i+'" '+(selected.includes(i)?"checked":"")+'><span>'+tradeEscape(spaces[i][0])+'</span><small>'+tradeAssetStatus(i)+'</small></label>').join(""):'<p class="player-assets-empty">Bu oyuncunun takasa uygun tapusu yok. Ortak tapular takas edilemez.</p>')+'</div>'+tradeSelectionPreview(isRequested,selected)+'<p class="trade-footnote">İpotekli tapular ipotekleriyle devredilir. Ortak tapular takasa uygun değildir. Şehir tapuları takas edilebilir. Üzerindeki ev, otel veya gökdelen otomatik satılır; satış bedeli eski sahibine ödenir ve tapu boş olarak devredilir.</p><div class="trade-actions"><button type="button" class="agreement-menu-back" id="tradeBack">GERİ</button><button type="button" class="agreement-menu-option" id="tradeDone" '+(selected.length?"":"disabled")+'>TAMAM</button></div></section>';
+ tradeModal.innerHTML='<section class="agreement-menu-card trade-card" role="dialog" aria-modal="true"><div class="trade-kicker">BARUTPOLY • TAKAS</div><h2>'+title+'</h2><p>'+tradeEscape(subtitle)+'</p><div class="trade-asset-list">' +(assets.length?assets.map(i=>'<label class="trade-asset-row"><input type="checkbox" value="'+i+'" '+(selected.includes(i)?"checked":"")+'><span>'+tradeEscape(spaces[i][0])+'</span><small>'+tradeAssetStatus(i)+'</small></label>').join(""):'<p class="player-assets-empty">Bu oyuncunun takasa uygun tapusu yok. Ortak tapular takas edilemez.</p>')+'</div>'+tradeSelectionPreview(isRequested,selected)+'<p class="trade-footnote">İpotekli tapular ipotekleriyle devredilir. Ortak tapular takasa uygun değildir. Şehir tapuları takas edilebilir. Üzerindeki ev, otel veya gökdelen otomatik satılır; satış bedeli eski sahibine ödenir ve tapu boş olarak devredilir. Gayrimenkul Kralı'nın seti takasla bozulursa geride kalan tapularındaki 3 evi aşan yapılar da otomatik satılır.</p><div class="trade-actions"><button type="button" class="agreement-menu-back" id="tradeBack">GERİ</button><button type="button" class="agreement-menu-option" id="tradeDone" '+(selected.length?"":"disabled")+'>TAMAM</button></div></section>';
  const list=tradeModal.querySelector(".trade-asset-list");
  list.querySelectorAll('input[type="checkbox"]').forEach(input=>input.addEventListener("change",()=>{const values=[...list.querySelectorAll('input:checked')].map(x=>Number(x.value));if(isRequested)tradeWizard.requested=values;else tradeWizard.offered=values;const preview=tradeModal.querySelector(".trade-selection-value");if(preview)preview.outerHTML=tradeSelectionPreview(isRequested,values);$("tradeDone").disabled=values.length===0;}));
  $("tradeBack").onclick=()=>{if(isRequested)showTradePlayerPicker();else{tradeWizard.step="requested";renderTradeAssetSelection();}};
@@ -1353,7 +1353,24 @@ function applyTradeOwnership(offer,valuation=tradeValuation(offer)){
  if(valuation.proposerCash>gameState.pawnBalances[offer.from]||valuation.recipientCash>gameState.pawnBalances[offer.to])return false;
  if(valuation.proposerCash){gameState.pawnBalances[offer.from]-=valuation.proposerCash;addPlayerCash(offer.to,valuation.proposerCash);}
  if(valuation.recipientCash){gameState.pawnBalances[offer.to]-=valuation.recipientCash;addPlayerCash(offer.from,valuation.recipientCash);}
- transfers.forEach(({index,from,to})=>{const deed=gameState.propertyOwnership[index];const level=Math.max(0,Number(deed.houses)||0);if(level){const refund=level*BarutpolyEconomy.houseSaleRefund(houseBuildCost(spaces[index][0]));addPlayerCash(from,refund);deed.houses=0;}deed.owner=to;if(deed.mortgaged)deed.mortgagedBy=to;});
+ const affectedKingGroups=new Map();
+ transfers.forEach(({index,from,to})=>{
+  const deed=gameState.propertyOwnership[index],color=spaces[index]?.[3],group=CITY_GROUPS[color]||[];
+  if(group.length&&gameState.pawnProfessions[from]==="Gayrimenkul Kralı")affectedKingGroups.set(from+":"+color,{owner:from,group});
+  const level=Math.max(0,Number(deed.houses)||0);
+  if(level){const refund=level*BarutpolyEconomy.houseSaleRefund(houseBuildCost(spaces[index][0]));addPlayerCash(from,refund);deed.houses=0;}
+  deed.owner=to;if(deed.mortgaged)deed.mortgagedBy=to;
+ });
+ affectedKingGroups.forEach(({owner,group})=>{
+  if(colorSetIsComplete(group,owner))return;
+  group.forEach(({n})=>{
+   const deed=gameState.propertyOwnership[n],level=Math.max(0,Number(deed?.houses)||0);
+   if(!deed||deed.owner!==owner||deed.coOwner!==undefined&&deed.coOwner!==null||level<=3)return;
+   const refund=(level-3)*BarutpolyEconomy.houseSaleRefund(houseBuildCost(spaces[n][0]));
+   if(refund>0)addPlayerCash(owner,refund);
+   deed.houses=3;
+  });
+ });
  if(transfers.some(item=>item.index===gameState.logisticsStarredCard))gameState.logisticsStarredCard=null;
  return true;
 }

@@ -320,3 +320,19 @@ test("Gayrimenkul Kralı set tamamlanana kadar tapu başına en fazla 3 ev diker
  for(let n=0;n<3;n++){assert.equal(context.houseBuildStatus(sanliurfa,0).ok,true);state.propertyOwnership[sanliurfa].houses++;}
  assert.equal(context.houseBuildStatus(adana,0).ok,true,"diğer tapu 3 eve ulaşınca 4. ev mümkün olmalı");
 });
+
+test("Gayrimenkul Kralı renk setinden tapu verince kalan tapudaki gökdelen 3 eve düşer ve fazla yapılar için para iade edilir",()=>{
+ const start=app.indexOf("function canTransferTradeAsset("),end=app.indexOf("function sendTradeOffer(",start);
+ const block=app.slice(start,end);
+ const groups={};
+ boardModule.spaces.forEach((s,n)=>{if(s[3])(groups[s[3]]||(groups[s[3]]=[])).push({n});});
+ const state={propertyOwnership:{1:{owner:0,houses:6,mortgaged:false},3:{owner:0,houses:6,mortgaged:false}},pawnProfessions:["Gayrimenkul Kralı","Normal"],pawnBalances:[0,0],logisticsStarredCard:null};
+ const context={gameState:state,spaces:boardModule.spaces,CITY_GROUPS:groups,BarutpolyEconomy:{houseSaleRefund:()=>250},houseBuildCost:()=>500,addPlayerCash:(player,amount)=>{state.pawnBalances[player]+=amount;},tradeValuation:()=>({proposerCash:0,recipientCash:0}),colorSetIsComplete:(group,owner)=>group.every(({n})=>state.propertyOwnership[n]&&(state.propertyOwnership[n].owner===owner||state.propertyOwnership[n].coOwner===owner)&&!state.propertyOwnership[n].mortgaged)};
+ vm.createContext(context);vm.runInContext(block,context);
+ const apply=context.applyTradeOwnership;
+ assert.equal(apply({from:0,to:1,requested:[],offered:[3]},{proposerCash:0,recipientCash:0}),true);
+ assert.equal(state.propertyOwnership[3].owner,1);
+ assert.equal(state.propertyOwnership[3].houses,0,"devredilen tapudaki yapılar eski sahibine satılmalı");
+ assert.equal(state.propertyOwnership[1].houses,3,"set bozulunca kalan tapudaki gökdelen 3 eve düşmeli");
+ assert.equal(state.pawnBalances[0],2250,"devredilen tapunun 6 seviyesi ve kalan tapunun fazla 3 seviyesi iade edilmeli");
+});
