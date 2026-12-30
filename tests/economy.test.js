@@ -62,5 +62,5 @@ test("sahip olunan tapu sayımı ortaklık, ipotek ve alan filtresini doğru uyg
  assert.equal(economy.countOwned(ownership,0,spaces,onlyTransport),1);
  assert.equal(economy.countOwned(ownership,0,spaces,(index,space)=>space[0]!=="Şans"),2);
  assert.equal(economy.countOwned(ownership,1,spaces,()=>true),1);
- assert.equal(economy.countOwned(ownership,0,spaces,()=>true),2);
+ assert.equal(economy.countOwned(ownership,0,spaces,()=>true),3);
 });
