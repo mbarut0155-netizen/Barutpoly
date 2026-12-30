@@ -215,7 +215,7 @@ function showEnergyCard(spaceIndex){
 
 
 
-const jailSpaceIndex=spaces.findIndex(s=>s[0]==="HAPİSHANE\nZİYARETÇİ");
+const jailSpaceIndex=BarutpolyBoard.jailSpaceIndex;
 
 const jailExemptionModal=document.createElement("div");
 jailExemptionModal.className="chance-card-overlay hidden";
@@ -663,7 +663,7 @@ const professionIcons=BarutpolyProfessions.icons;
 
 
 
-const fieldSpaceIndices=spaces.map((s,i)=>s[0]==="TARLA"?i:-1).filter(i=>i>=0);
+const fieldSpaceIndices=BarutpolyBoard.fieldSpaceIndices;
 const transportNames=BarutpolyBoard.transportNames;
 function transportOwnedCount(p){return Object.keys(gameState.propertyOwnership).filter(k=>gameState.propertyOwnership[k]&&isDeedOwner(gameState.propertyOwnership[k],p)&&transportNames.includes(spaces[Number(k)]?.[0])).length;}
 function selectLogisticsStar(i){const p=gameState.pawnProfessions.findIndex(x=>x==="Lojistik Kralı");if(p<0||gameState.currentPlayer!==p||transportOwnedCount(p)!==4||gameState.propertyOwnership[i]?.owner!==p){$("rollResult").textContent="Yıldız seçmek için dört ulaşım kartının tamamına sahip olmalısın.";return false;}gameState.logisticsStarredCard=i;refreshTransportStars();$("rollResult").textContent=spaces[i][0]+" yıldızlı kartın oldu.";return true;}
