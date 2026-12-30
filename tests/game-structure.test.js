@@ -59,6 +59,11 @@ test("gökdelen ve otel satışı her işlemde yalnızca bir seviye düşürür"
  assert.doesNotMatch(app,/if\(houses>=5\)\{own\.houses=4;\}/);
 });
 
+test("çevrim içi KURTAR yalnızca kendi sırası gelen oyuncunun kendi mesleğini kullanır ve eşitlenir",()=>{
+ assert.match(app,/rescue\.disabled=onlineState\.isOnlineGame&&\(onlineState\.onlineSeat!==i\|\|onlineState\.onlineSeat!==gameState\.currentPlayer\)/);
+ assert.match(app,/if\(useCharityRescue\(i\)\)await syncOnlineMutation\(\)/);
+});
+
 test("çevrim içi tapu profili işlemleri (ipotek, ev alım/satım ve ulaşım yıldızı) anında eşitlenir",()=>{
  assert.match(app,/async function syncOnlineMutation\(\)/);
  assert.match(app,/toggleAssetMortgage["']\)\.addEventListener\("click",async/);
@@ -158,8 +163,8 @@ test("index ve servis çalışanı aynı sürümdeki tüm dosyaları yükler",()
  const positions=names.map(name=>html.indexOf(name));
  assert.ok(positions.every(p=>p>=0));
  assert.deepEqual([...positions],[...positions].sort((a,b)=>a-b));
- assert.match(sw,/const CACHE='barutpoly-v212'/);
- for(const name of names) assert.ok(sw.includes("./"+name+"?v=212"),name+" cache sürümü");
+ assert.match(sw,/const CACHE='barutpoly-v213'/);
+ for(const name of names) assert.ok(sw.includes("./"+name+"?v=213"),name+" cache sürümü");
  assert.match(app,/Ödenecek tutar:/,"Şans ve Kamu Fonu ödemelerinde tutar açıkça gösterilmeli");
  assert.match(app,/Ödenecek toplam tutar:/,"Finans Çırağı taksitli ödeme toplamını göstermeli");
  assert.match(app,/anonymous_provider_disabled/,"Anonim giriş kapalıysa oda hatası anlaşılır gösterilmeli");
