@@ -54,6 +54,20 @@ test("oyuncu bakiyeleri ve kazanç toplamları gameState içinde tutulur",()=>{
  }
 });
 
+test("gökdelen ve otel satışı her işlemde yalnızca bir seviye düşürür",()=>{
+ assert.match(app,/own\.houses=Math\.max\(0,houses-1\)/);
+ assert.doesNotMatch(app,/if\(houses>=5\)\{own\.houses=4;\}/);
+});
+
+test("çevrim içi tapu profili işlemleri (ipotek, ev alım/satım ve ulaşım yıldızı) anında eşitlenir",()=>{
+ assert.match(app,/async function syncOnlineMutation\(\)/);
+ assert.match(app,/toggleAssetMortgage["']\)\.addEventListener\("click",async/);
+ assert.match(app,/sellAssetHouse["']\)\.addEventListener\("click",async/);
+ assert.match(app,/buildAssetHouse["']\)\.addEventListener\("click",async/);
+ assert.match(app,/selectLogisticsStar\(i\).*syncOnlineMutation\(\)/);
+ assert.ok((app.match(/await syncOnlineMutation\(\)/g)||[]).length>=3);
+});
+
 test("oyun sırası ve bitiş durumu gameState içinde tutulur",()=>{
  for(const name of ["currentPlayer","gameFinished"]) {
   assert.match(app,new RegExp("gameState\\."+name+"\\b"));
@@ -144,8 +158,8 @@ test("index ve servis çalışanı aynı sürümdeki tüm dosyaları yükler",()
  const positions=names.map(name=>html.indexOf(name));
  assert.ok(positions.every(p=>p>=0));
  assert.deepEqual([...positions],[...positions].sort((a,b)=>a-b));
- assert.match(sw,/const CACHE='barutpoly-v211'/);
- for(const name of names) assert.ok(sw.includes("./"+name+"?v=211"),name+" cache sürümü");
+ assert.match(sw,/const CACHE='barutpoly-v212'/);
+ for(const name of names) assert.ok(sw.includes("./"+name+"?v=212"),name+" cache sürümü");
  assert.match(app,/Ödenecek tutar:/,"Şans ve Kamu Fonu ödemelerinde tutar açıkça gösterilmeli");
  assert.match(app,/Ödenecek toplam tutar:/,"Finans Çırağı taksitli ödeme toplamını göstermeli");
  assert.match(app,/anonymous_provider_disabled/,"Anonim giriş kapalıysa oda hatası anlaşılır gösterilmeli");

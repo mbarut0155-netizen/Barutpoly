@@ -669,7 +669,7 @@ const professionIcons=BarutpolyProfessions.icons;
 const fieldSpaceIndices=BarutpolyBoard.fieldSpaceIndices;
 const transportNames=BarutpolyBoard.transportNames;
 function transportOwnedCount(p){return BarutpolyEconomy.countOwned(gameState.propertyOwnership,p,spaces,(index,space)=>transportNames.includes(space?.[0]),true);}
-function selectLogisticsStar(i){const p=gameState.pawnProfessions.findIndex(x=>x==="Lojistik Kralı");if(p<0||gameState.currentPlayer!==p||transportOwnedCount(p)!==4||gameState.propertyOwnership[i]?.owner!==p){$("rollResult").textContent="Yıldız seçmek için dört ulaşım kartının tamamına sahip olmalısın.";return false;}gameState.logisticsStarredCard=i;refreshTransportStars();$("rollResult").textContent=spaces[i][0]+" yıldızlı kartın oldu.";return true;}
+function selectLogisticsStar(i){const p=gameState.pawnProfessions.findIndex(x=>x==="Lojistik Kralı");if(p<0||gameState.currentPlayer!==p||transportOwnedCount(p)!==4||gameState.propertyOwnership[i]?.owner!==p){$("rollResult").textContent="Yıldız seçmek için dört ulaşım kartının tamamına sahip olmalısın.";return false;}gameState.logisticsStarredCard=i;refreshTransportStars();syncOnlineMutation();$("rollResult").textContent=spaces[i][0]+" yıldızlı kartın oldu.";return true;}
 function refreshTransportStars(){transportNames.forEach(name=>{const i=spaces.findIndex(s=>s[0]===name),tile=document.querySelector('.tile[data-slot="'+boardState.tileOrder.indexOf(i)+'"]');if(!tile)return;const b=tile.querySelector(".transport-star-button"),p=gameState.pawnProfessions.findIndex(x=>x==="Lojistik Kralı"),star=gameState.logisticsStarredCard===i&&p>=0;tile.classList.remove("transport-starred");if(b){b.textContent=star?"★":"☆";b.classList.toggle("is-starred",star);b.disabled=p<0||gameState.currentPlayer!==p||transportOwnedCount(p)!==4||gameState.propertyOwnership[i]?.owner!==p;}});}
 
 /* Şans kartları: her kart destede bir kez çıkar, deste bitince yeniden karıştırılır. */
@@ -1501,28 +1501,27 @@ function renderSelectedAsset(){
  const photoEl=preview.querySelector(".player-asset-photo");
  if(own.mortgaged){photoEl.innerHTML='<div class="mortgage-banner">İPOTEKTE</div><div class="mortgage-owner">İpoteğe veren: '+pawnNames[own.mortgagedBy??own.owner]+'</div>';}
  else photoEl.style.backgroundImage=photo||"linear-gradient(135deg,#6b5945,#25232a)";
- $("toggleAssetMortgage").addEventListener("click",()=>{
+ $("toggleAssetMortgage").addEventListener("click",async()=>{
   if(uiState.assetsPlayerIndex!==gameState.currentPlayer||!gameState.playerAlive[uiState.assetsPlayerIndex])return;
   if(own.mortgaged){if(gameState.financeApprenticeActive[uiState.assetsPlayerIndex]){if(!applyFinanceApprenticePayment(uiState.assetsPlayerIndex,price))return;}else{if(gameState.pawnBalances[uiState.assetsPlayerIndex]<price)return;gameState.pawnBalances[uiState.assetsPlayerIndex]-=price;}own.mortgaged=false;delete own.mortgagedBy;}
   else{addPlayerCash(uiState.assetsPlayerIndex,mortgage);own.mortgaged=true;own.mortgagedBy=uiState.assetsPlayerIndex;}
-  updatePlayerPanels();openPlayerAssets(uiState.assetsPlayerIndex);const again=$("playerAssetsList").querySelector('button[data-asset="'+i+'"]');if(again){again.checked=true;uiState.selectedAssetIndex=i;renderSelectedAsset();}
+  await syncOnlineMutation();updatePlayerPanels();openPlayerAssets(uiState.assetsPlayerIndex);const again=$("playerAssetsList").querySelector('button[data-asset="'+i+'"]');if(again){again.checked=true;uiState.selectedAssetIndex=i;renderSelectedAsset();}
  });
- $("sellAssetHouse").addEventListener("click",()=>{
+ $("sellAssetHouse").addEventListener("click",async()=>{
   if(!canSellHouse(i,uiState.assetsPlayerIndex))return;
   const refund=BarutpolyEconomy.houseSaleRefund(houseCost);
-  if(houses>=5){own.houses=4;}
-  else{own.houses=Math.max(0,(own.houses||0)-1);}
+  own.houses=Math.max(0,houses-1);
   addPlayerCash(uiState.assetsPlayerIndex,refund);
-  updatePlayerPanels();$("playerAssetsBalance").textContent=gameState.pawnBalances[uiState.assetsPlayerIndex].toLocaleString("tr-TR")+" ₺";
+  await syncOnlineMutation();updatePlayerPanels();$("playerAssetsBalance").textContent=gameState.pawnBalances[uiState.assetsPlayerIndex].toLocaleString("tr-TR")+" ₺";
   refreshBoardDevelopment();renderSelectedAsset();
  });
- $("buildAssetHouse").addEventListener("click",()=>{
+ $("buildAssetHouse").addEventListener("click",async()=>{
   const status=houseBuildStatus(i,uiState.assetsPlayerIndex);
   if(!status.ok||uiState.assetsPlayerIndex!==gameState.currentPlayer||!gameState.playerAlive[uiState.assetsPlayerIndex])return;
   if(gameState.financeApprenticeActive[uiState.assetsPlayerIndex]){if(!applyFinanceApprenticePayment(uiState.assetsPlayerIndex,status.cost))return;}else gameState.pawnBalances[uiState.assetsPlayerIndex]-=status.cost;
    if(status.hotelReady){own.houses=5;}
    else{own.houses=(own.houses||0)+1;}
-  deedCurrentPrice(i,own);
+  deedCurrentPrice(i,own);await syncOnlineMutation();
   updatePlayerPanels();$("playerAssetsBalance").textContent=gameState.pawnBalances[uiState.assetsPlayerIndex].toLocaleString("tr-TR")+" ₺";refreshBoardDevelopment();renderSelectedAsset();
  });
 }
@@ -1672,6 +1671,19 @@ function serializeOnlineState(){
  state.boardTileOrder=[...boardState.tileOrder];
  state.lastResult=$("rollResult")?.textContent||"";
  return state;
+}
+async function syncOnlineMutation(){
+ if(!onlineState.isOnlineGame||!onlineState.activeOnlineRoom)return true;
+ try{
+  const snapshot=serializeOnlineState();
+  await BarutpolyMultiplayer.publishState(onlineState.activeOnlineRoom.id,snapshot);
+  onlineState.lastSyncedOnlineState=snapshot;
+  return true;
+ }catch(error){
+  if(onlineState.lastSyncedOnlineState)applyOnlineSnapshot(onlineState.lastSyncedOnlineState);
+  $("rollResult").textContent="Değişiklik diğer telefonlara aktarılamadı: "+(error.message||"Son kayıtlı durum geri yüklendi.");
+  return false;
+ }
 }
 function applyOnlineSnapshot(snapshot){
  if(!snapshot||typeof snapshot!=="object")return;
