@@ -138,7 +138,7 @@ test("board, economy, cards ve state modülleri doğru sırayla birlikte başlat
 test("index ve servis çalışanı aynı sürümdeki tüm dosyaları yükler",()=>{
  const html=fs.readFileSync(require.resolve("../index.html"),"utf8");
  const sw=fs.readFileSync(require.resolve("../sw.js"),"utf8");
- const names=["board.js","economy.js","cards.js","professions.js","players.js","state.js","turns.js","app.js"];
+ const names=["board.js","economy.js","cards.js","professions.js","state.js","turns.js","players.js","app.js"];
  const positions=names.map(name=>html.indexOf(name));
  assert.ok(positions.every(p=>p>=0));
  assert.deepEqual([...positions],[...positions].sort((a,b)=>a-b));
