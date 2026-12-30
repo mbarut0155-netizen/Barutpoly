@@ -57,3 +57,10 @@ test("hareket kilidi ve zorunlu tur sonu gameState içinde tutulur",()=>{
   assert.doesNotMatch(app,new RegExp("^(?:const|let|var)\\s+"+name+"\\b","m"));
  }
 });
+
+test("oyuncu hayatta kalma, tarla kasası ve başlangıç geçişleri gameState içindedir",()=>{
+ for(const name of ["playerAlive","fieldTaxPool","startPassCounts"]) {
+  assert.match(app,new RegExp("gameState\\."+name+"\\b"));
+  assert.doesNotMatch(app,new RegExp("^(?:const|let|var)\\s+"+name+"\\b","m"));
+ }
+});
