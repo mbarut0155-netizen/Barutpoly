@@ -59,6 +59,11 @@ test("gökdelen ve otel satışı her işlemde yalnızca bir seviye düşürür"
  assert.doesNotMatch(app,/if\(houses>=5\)\{own\.houses=4;\}/);
 });
 
+test("çevrim içi KURTAR yalnızca kendi sırası gelen oyuncunun kendi mesleğini kullanır ve eşitlenir",()=>{
+ assert.match(app,/rescue\.disabled=onlineState\.isOnlineGame&&\(onlineState\.onlineSeat!==i\|\|onlineState\.onlineSeat!==gameState\.currentPlayer\)/);
+ assert.match(app,/if\(useCharityRescue\(i\)\)await syncOnlineMutation\(\)/);
+});
+
 test("çevrim içi tapu profili işlemleri (ipotek, ev alım/satım ve ulaşım yıldızı) anında eşitlenir",()=>{
  assert.match(app,/async function syncOnlineMutation\(\)/);
  assert.match(app,/toggleAssetMortgage["']\)\.addEventListener\("click",async/);
