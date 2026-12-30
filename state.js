@@ -1,5 +1,5 @@
 // Barutpoly: merkezi oyun, tahta ve arayüz durumu.
-const boardState={tileOrder:spaces.map((_,i)=>i)};
+const boardState={tileOrder:BarutpolyBoard.spaces.map((_,i)=>i)};
 const gameState={
  pawnPositions:[0,0,0,0],
  jailedPlayers:[false,false,false,false],
