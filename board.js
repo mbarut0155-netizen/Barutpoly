@@ -37,7 +37,9 @@ const cityPhotos={
      };
  const transportNames=["Liman","Tren Garı","Havalimanı","Otobüs Terminali"];
  const symbols={"BAŞLANGIÇ":"🏁","HAPİSHANE\nZİYARETÇİ":"🏛️","TARLA":"🌾","HAPSE GİR":"🚔","Vergi":"₺","Şans":"✦","Kamu Fonu":"🏛️","Liman":"⚓","Elektrik Santrali":"⚡","Su Deposu":"💧","Tren Garı":"🚆","Havalimanı":"✈️","Otobüs Terminali":"🚌"};
- const api={spaces,transportNames,transportPhotos,cityPhotos,symbols};
+ const fieldSpaceIndices=spaces.map((s,i)=>s[0]==="TARLA"?i:-1).filter(i=>i>=0);
+ const jailSpaceIndex=spaces.findIndex(s=>s[0]==="HAPİSHANE\nZİYARETÇİ");
+ const api={spaces,transportNames,transportPhotos,cityPhotos,symbols,fieldSpaceIndices,jailSpaceIndex};
  if(typeof module!=="undefined"&&module.exports) module.exports=api;
  root.BarutpolyBoard=api;
 })(typeof window!=="undefined"?window:globalThis);
