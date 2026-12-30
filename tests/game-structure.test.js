@@ -107,8 +107,8 @@ test("tahta sırası ve tapu ekranı seçimi ayrı durum nesnelerinde tutulur",(
 test("merkezi durum modülü ayrıdır ve uygulamadan önce yüklenir",()=>{
  const state=fs.readFileSync(require.resolve("../state.js"),"utf8");
  assert.doesNotThrow(()=>new Function(state));
- assert.match(state,/const gameState=\\{/);
- assert.match(state,/const boardState=\\{/);
- assert.match(state,/const uiState=\\{/);
+ assert.match(state,/const gameState=\{/);
+ assert.match(state,/const boardState=\{/);
+ assert.match(state,/const uiState=\{/);
  for(const name of ["gameState","boardState","uiState"]) assert.doesNotMatch(app,new RegExp("const\\s+"+name+"\\s*="));
 });
