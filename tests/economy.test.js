@@ -76,3 +76,12 @@ test("oyuncu geliri toplam kazanılan parayı artırır, nakit iadesi artırmaz"
  assert.equal(economy.creditCash(balances,1,0),0);
  assert.deepEqual(balances,[17050,15000]);assert.deepEqual(earned,[1250,0]);
 });
+
+
+test("ulaşım tapusu sayımı ipotekli kartları da lojistik sahiplik hesabına dahil eder",()=>{
+ const spaces=[["Liman","2000"],["Tren Garı","2000"],["Adana","500","","red"]];
+ const ownership={0:{owner:0},1:{owner:0,mortgaged:true},2:{owner:0,mortgaged:true}};
+ const isTransport=(index,space)=>["Liman","Tren Garı"].includes(space?.[0]);
+ assert.equal(economy.countOwned(ownership,0,spaces,isTransport),1);
+ assert.equal(economy.countOwned(ownership,0,spaces,isTransport,true),2);
+});
