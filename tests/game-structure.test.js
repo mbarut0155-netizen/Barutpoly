@@ -50,3 +50,10 @@ test("oyun sırası ve bitiş durumu gameState içinde tutulur",()=>{
   assert.doesNotMatch(app,new RegExp("^(?:const|let|var)\\s+"+name+"\\b","m"));
  }
 });
+
+test("hareket kilidi ve zorunlu tur sonu gameState içinde tutulur",()=>{
+ for(const name of ["moving","forcedTurnEndThisMove"]) {
+  assert.match(app,new RegExp("gameState\\."+name+"\\b"));
+  assert.doesNotMatch(app,new RegExp("^(?:const|let|var)\\s+"+name+"\\b","m"));
+ }
+});
