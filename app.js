@@ -248,8 +248,10 @@ const gameState={
  jailTurns:[0,0,0,0],
  pawnBalances:[15000,15000,15000,15000],
  totalEarned:[0,0,0,0],
- gameState.currentPlayer:0,
- gameState.gameFinished:false
+ currentPlayer:0,
+ gameFinished:false,
+ moving:false,
+ forcedTurnEndThisMove:false
 };
 const jailSpaceIndex=spaces.findIndex(s=>s[0]==="HAPİSHANE\nZİYARETÇİ");
 
