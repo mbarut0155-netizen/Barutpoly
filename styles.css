@@ -908,3 +908,14 @@ body{background:radial-gradient(ellipse at 50% 8%,#3a2b20 0,#15151c 42%,#07080c 
 .field-king-teleport-panel .farm-destination-cancel{margin-top:0}
 
 .jail-choice-actions{display:grid;gap:10px;margin-top:18px}.jail-choice-actions button{border:1px solid #d7ad58;background:linear-gradient(135deg,#d8b25f,#8b6228);color:#17120a;border-radius:12px;padding:13px;font-weight:900}.jail-choice-actions button+button{background:#202630;color:#f8f4eb;border-color:#ffffff35}
+
+.income-tax-modal{position:fixed;inset:0;z-index:10050;display:grid;place-items:center;padding:18px;background:#05070be8;backdrop-filter:blur(7px)}
+.income-tax-panel{width:min(100%,390px);padding:25px 22px 22px;border:1px solid #d8b45e;border-radius:20px;background:linear-gradient(155deg,#252b35,#10141c 70%);box-shadow:0 20px 70px #000c;text-align:center;color:#f7f0df}
+.income-tax-emblem{font-size:42px;margin-bottom:5px}.income-tax-kicker{font-size:10px;letter-spacing:2px;color:#d9bb77;font-weight:900}
+.income-tax-panel h2{font-size:24px;letter-spacing:1px;color:#ffe1a0;margin:9px 0 16px}.income-tax-panel p{font-size:13px;line-height:1.5;color:#d7dce5;margin:8px 0}
+.income-earned{display:block;font-size:27px;color:#fff;font-weight:1000;margin:8px 0 17px}
+.income-tax-equation{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 12px;border:1px solid #d7ad5866;border-radius:12px;background:#d7ad5815;text-align:left}
+.income-tax-equation span{font-size:12px;color:#f1dba8}.income-tax-equation b{font-size:23px;color:#ffdf91;white-space:nowrap}
+.income-tax-panel .income-tax-note{font-size:11px;color:#bfc5cf;margin:14px 0 18px}
+.income-tax-panel .income-tax-pay{width:100%;min-height:52px;border:1px solid #f2d58f;border-radius:12px;background:linear-gradient(135deg,#f2d58f,#b27b2d);color:#211707;font-size:14px;font-weight:1000;letter-spacing:1px}
+.income-tax-panel .income-tax-pay:disabled{opacity:.65}
