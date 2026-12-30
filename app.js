@@ -236,8 +236,8 @@ async function collectJailFee(player){
  return await payPublicFundTax(player,500,"Hapishane çıkış ücreti");
 }
 
-const pawnColors=["blue","red","green","gold"];
-const pawnNames=["Barut","Oyuncu 2","Oyuncu 3","Oyuncu 4"];
+const pawnColors=BarutpolyPlayers.colors;
+const pawnNames=BarutpolyPlayers.names;
 
 function addPlayerIncome(player,amount){const value=Math.max(0,Number(amount)||0);if(value>0){gameState.pawnBalances[player]+=value;gameState.totalEarned[player]+=value;}return value;}
 function addPlayerCash(player,amount){const value=Math.max(0,Number(amount)||0);if(value>0)gameState.pawnBalances[player]+=value;return value;}
