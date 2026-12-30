@@ -715,7 +715,7 @@ function drawChanceCard(){
   chanceDeck=chanceCards.filter(item=>!(item.special==="charityApprentice"&&charityProfessionClaimed));
   for(let i=chanceDeck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[chanceDeck[i],chanceDeck[j]]=[chanceDeck[j],chanceDeck[i]];}
  }
- return chanceDeck.pop();
+ return chanceDeck.shift();
 }
 const chanceCardModal=document.createElement("div");
 chanceCardModal.id="chanceCardModal";
@@ -1069,7 +1069,7 @@ function showChanceCard(playerIndex){
    $("chanceCardChoices").innerHTML="";
    $("closeChanceCard").textContent="KAPAT";
    chanceCardModal.classList.remove("hidden");
-   return new Promise(resolve=>{const close=()=>{chanceCardModal.classList.add("hidden");$("chanceCardArt").classList.remove("field-king-art");$("chanceCardArt").innerHTML="";$("closeChanceCard").removeEventListener("click",close);resolve();};$("closeChanceCard").addEventListener("click",close,{once:true});});
+   return new Promise(resolve=>{const close=()=>{chanceDeck.push(card);chanceCardModal.classList.add("hidden");$("chanceCardArt").classList.remove("field-king-art");$("chanceCardArt").innerHTML="";$("closeChanceCard").removeEventListener("click",close);resolve();};$("closeChanceCard").addEventListener("click",close,{once:true});});
   }else{
    pawnBalances[playerIndex]-=card.amount;addFieldTax(card.amount);
    description=card.amount.toLocaleString("tr-TR")+" ₺ ödeme bakiyenden düşüldü ve tarla kasasına eklendi.";
@@ -1083,7 +1083,7 @@ function showChanceCard(playerIndex){
  $("chanceCardDescription").textContent=description;
  chanceCardModal.classList.remove("hidden");
  return new Promise(resolve=>{
-  const close=()=>{chanceCardModal.classList.add("hidden");$("closeChanceCard").removeEventListener("click",close);resolve();};
+  const close=()=>{chanceDeck.push(card);chanceCardModal.classList.add("hidden");$("closeChanceCard").removeEventListener("click",close);resolve();};
   $("closeChanceCard").addEventListener("click",close,{once:true});
  });
 }
