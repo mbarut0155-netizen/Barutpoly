@@ -41,3 +41,13 @@ test("kart modülü mevcut Şans ve Kamu Fonu kartlarını tekil kimliklerle ta�
  assert.equal(cards.chanceCards.find(c=>c.special==="electricBaron")?.id,31);
  assert.equal(cards.publicFundCards.find(c=>c.special==="noSale")?.id,19);
 });
+
+
+test("oyun tahtası 40 kutu ve tanımlı ulaşım alanları içerir",()=>{
+ const board=require("../board.js");
+ assert.equal(board.spaces.length,40);
+ assert.equal(board.spaces.filter(space=>space[3]).length,22);
+ assert.deepEqual(board.transportNames,["Liman","Tren Garı","Havalimanı","Otobüs Terminali"]);
+ assert.equal(board.spaces.findIndex(space=>space[0]==="BAŞLANGIÇ"),0);
+ assert.equal(board.spaces.findIndex(space=>space[0]==="İstanbul"),39);
+});
