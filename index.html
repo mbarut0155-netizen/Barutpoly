@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#101015" />
   <meta name="description" content="Barutpoly - Türkiye'nin çevrim içi emlak ve strateji oyunu." />
   <link rel="manifest" href="manifest.webmanifest" />
-  <link rel="stylesheet" href="styles.css?v=200" />
+  <link rel="stylesheet" href="styles.css?v=202" />
   <title>Barutpoly</title>
 </head>
 <body>
@@ -66,21 +66,29 @@
       </div>
       <div class="room-panel hidden" id="roomPanel">
         <div class="panel-title" id="roomTitle">Oda oluşturuldu</div>
-        <div class="room-code" id="roomCode">----</div>
-        <p id="roomHint">Bu prototipte oda kodu örnek olarak gösterilir. Gerçek çevrim içi bağlantı sonraki aşamada eklenecek.</p>
+        <div class="room-code" id="roomCode">------</div>
+        <div class="room-form"><label>Oyuncu adın<input id="roomPlayerName" maxlength="20" value="Barut" autocomplete="nickname" /></label><label id="joinCodeRow" class="hidden">6 haneli oda kodu<input id="joinRoomCode" inputmode="numeric" maxlength="6" placeholder="123456" /></label></div>
+        <button class="primary" id="confirmRoomAction">ODA OLUŞTUR</button>
+        <div id="roomPlayers" class="room-players"></div>
+        <button class="primary hidden" id="startOnlineGame">OYUNU BAŞLAT</button>
+        <button class="secondary hidden" id="returnOnlineGame">OYUNA DÖN</button>
+        <p id="roomHint">Oda oluştur veya mevcut bir odaya katıl.</p>
         <button class="secondary" id="backLobby">Geri dön</button>
       </div>
     </section>
 
     <footer>BARUTPOLY <span>•</span> İlk prototip</footer>
   </main>
-  <script src="board.js?v=200"></script>
-  <script src="economy.js?v=200"></script>
-  <script src="cards.js?v=200"></script>
-  <script src="professions.js?v=200"></script>
-  <script src="state.js?v=200"></script>
-  <script src="turns.js?v=200"></script>
-  <script src="players.js?v=200"></script>
-  <script src="app.js?v=200"></script>
+  <script src="board.js?v=202"></script>
+  <script src="economy.js?v=202"></script>
+  <script src="cards.js?v=202"></script>
+  <script src="professions.js?v=202"></script>
+  <script src="state.js?v=202"></script>
+  <script src="turns.js?v=202"></script>
+  <script src="players.js?v=202"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4"></script>
+  <script src="multiplayer-config.js?v=202"></script>
+  <script src="multiplayer.js?v=202"></script>
+  <script src="app.js?v=202"></script>
 </body>
 </html>

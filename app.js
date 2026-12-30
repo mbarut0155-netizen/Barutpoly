@@ -1,5 +1,7 @@
 const $ = (id) => document.getElementById(id);
 const spaces=BarutpolyBoard.spaces;
+const initialGameSnapshot=JSON.parse(JSON.stringify(gameState));
+const onlineState={isOnlineGame:false,onlineSeat:-1,onlinePlayerCount:4,activeOnlineRoom:null,lastSyncedOnlineState:null,onlineRoomMode:"create"};
 const CITY_GROUPS=BarutpolyEconomy.groupByColor(spaces);
 
 try{
@@ -1154,6 +1156,7 @@ function syncTurnUI(){
  $("rollDice").textContent=finished?"Oyun tamamlandı":"🎲 "+pawnNames[gameState.currentPlayer]+" zar at";
  $("rollDice").disabled=finished;
  document.querySelectorAll(".player").forEach((panel,i)=>panel.classList.toggle("active",!finished&&i===gameState.currentPlayer));
+ if(onlineState.isOnlineGame){const localTurn=!finished&&onlineState.onlineSeat===gameState.currentPlayer;$("rollDice").disabled=!localTurn||gameState.moving;$("bankruptPlayer").disabled=!localTurn||gameState.moving;$("rollDice").textContent=finished?"Oyun tamamlandı":(localTurn?"🎲 Zar at":"Sıra: "+pawnNames[gameState.currentPlayer]);}
 }
 function bankruptCurrentPlayer(force=false,targetPlayer=gameState.currentPlayer){
  if((gameState.moving&&!force)||gameState.gameFinished||targetPlayer<0||!gameState.playerAlive[targetPlayer])return;
@@ -1214,6 +1217,8 @@ function renderPawns(){
 }
 function updatePlayerPanels(){
  document.querySelectorAll(".player").forEach((panel,i)=>{
+   panel.style.display=onlineState.isOnlineGame&&i>=onlineState.onlinePlayerCount?"none":"";
+   const playerLabel=panel.querySelector("b");if(playerLabel)playerLabel.textContent=pawnNames[i];
    const money=panel.querySelector("small");
    panel.classList.toggle("player-eliminated",!gameState.playerAlive[i]);
    if(money)money.textContent=gameState.playerAlive[i]?gameState.pawnBalances[i].toLocaleString("tr-TR")+" ₺":"İFLAS ETTİ";
@@ -1232,7 +1237,7 @@ function updatePlayerPanels(){
    if(profession==="Verilmiş Sadakası Olan"&&!gameState.charityRescueUsed[i]&&gameState.playerAlive[i]){
      if(!rescue){rescue=document.createElement("button");rescue.type="button";rescue.className="charity-rescue-button";panel.querySelector("div").appendChild(rescue);}
      rescue.textContent="🛟 KURTAR";
-     rescue.onclick=event=>{event.stopPropagation();useCharityRescue(i);};
+     rescue.onclick=event=>{event.stopPropagation();if(onlineState.isOnlineGame&&onlineState.onlineSeat!==gameState.currentPlayer)return;useCharityRescue(i);};
    }else if(rescue){rescue.remove();}
    if(profession){
      if(!job){job=document.createElement("em");job.className="player-profession";panel.querySelector("div").appendChild(job);}
@@ -1475,12 +1480,102 @@ syncTurnUI();
 $("createRoom").onclick=()=>showRoom(true);
 $("joinRoom").onclick=()=>showRoom(false);
 function showRoom(create){
- $("lobby").classList.remove("hidden"); $("game").classList.add("hidden"); $("roomPanel").classList.remove("hidden");
- $("roomTitle").textContent=create?"Oda oluşturuldu":"Odaya katıl";
- $("roomCode").textContent=create?"BARU-27":"KOD BEKLENİYOR";
- $("roomHint").textContent="Bu ilk taslakta oda kodu görsel amaçlıdır. Gerçek internet bağlantısı ve oda eşleştirme sonraki aşamada kurulacak.";
+ onlineState.onlineRoomMode=create?"create":"join";
+ $("lobby").classList.remove("hidden");$("game").classList.add("hidden");$("roomPanel").classList.remove("hidden");
+ $("roomTitle").textContent=create?"Yeni oda oluştur":"Odaya katıl";
+ $("roomCode").textContent="------";
+ $("roomHint").textContent=create?"Oyuncu adını gir ve oda oluştur. Oda kodunu arkadaşlarınla paylaş.":"Oyuncu adını ve arkadaşının paylaştığı 6 haneli kodu gir.";
+ $("joinCodeRow").classList.toggle("hidden",create);
+ $("confirmRoomAction").textContent=create?"ODA OLUŞTUR":"ODAYA KATIL";$("confirmRoomAction").classList.remove("hidden");
+ $("roomPlayers").innerHTML="";
+ $("startOnlineGame").classList.add("hidden");
 }
+function serializeOnlineState(){
+ const state=JSON.parse(JSON.stringify(gameState));
+ state.boardTileOrder=[...boardState.tileOrder];
+ state.lastResult=$("rollResult")?.textContent||"";
+ return state;
+}
+function applyOnlineSnapshot(snapshot){
+ if(!snapshot||typeof snapshot!=="object")return;
+ Object.keys(gameState).forEach(key=>{if(Object.prototype.hasOwnProperty.call(snapshot,key))gameState[key]=snapshot[key];});
+ if(Array.isArray(snapshot.boardTileOrder)&&snapshot.boardTileOrder.length===spaces.length){boardState.tileOrder=snapshot.boardTileOrder;buildBoard();}
+ renderPawns();updatePlayerPanels();refreshBoardDevelopment();refreshTransportStars();syncTurnUI();
+ if(snapshot.lastResult!==undefined)$("rollResult").textContent=snapshot.lastResult;
+ onlineState.lastSyncedOnlineState=serializeOnlineState();
+}
+function setOnlinePlayers(room){
+ const players=Array.isArray(room.players)?room.players:[];
+ onlineState.onlinePlayerCount=players.length;
+ const ownId=BarutpolyMultiplayer.user?.id;
+ onlineState.onlineSeat=players.findIndex(player=>player.user_id===ownId);
+ players.forEach((player,index)=>{pawnNames[index]=player.name||("Oyuncu "+(index+1));});
+ for(let i=players.length;i<4;i++)pawnNames[i]="Oyuncu "+(i+1);
+ updatePlayerPanels();
+}
+function showOnlineGame(){
+ $("lobby").classList.add("hidden");$("roomPanel").classList.add("hidden");$("game").classList.remove("hidden");
+ const note=document.querySelector(".prototype-note");if(note)note.textContent="Çevrim içi oyun: Her oyuncu kendi telefonundan yalnızca kendi sırası geldiğinde hamle yapabilir.";
+ renderPawns();updatePlayerPanels();syncTurnUI();
+}
+function renderOnlineRoom(room){
+ onlineState.activeOnlineRoom=room;setOnlinePlayers(room);
+ $("roomCode").textContent=room.code||"------";
+ $("roomTitle").textContent=room.status==="playing"?"Oyun başladı":"Oda hazır";
+ const list=$("roomPlayers");list.innerHTML="";
+ (room.players||[]).forEach((player,index)=>{
+  const item=document.createElement("div");item.className="room-player";
+  const label=document.createElement("span");label.textContent=(index===0?"👑 ":"")+" "+(player.name||("Oyuncu "+(index+1)));
+  const state=document.createElement("small");state.textContent=index===0?"Oda sahibi":"Katıldı";
+  item.append(label,state);list.appendChild(item);
+ });
+ const isHost=(room.players||[])[0]?.user_id===BarutpolyMultiplayer.user?.id;
+ $("startOnlineGame").classList.toggle("hidden",!(isHost&&room.players.length>=2&&room.status==="waiting"));
+ $("confirmRoomAction").classList.toggle("hidden",room.status!=="waiting"||!isHost&&onlineState.onlineRoomMode==="create");
+ $("roomHint").textContent=room.status==="playing"?"Oyun devam ediyor. Bağlantı kesilirse aynı cihazdan bu kodla yeniden katılabilirsin.":("Oyuncular: "+room.players.length+"/4. Oyun için en az 2 oyuncu gerekli.");
+}
+async function openRoom(create){
+ const name=$("roomPlayerName").value.trim();
+ if(name.length<2||name.length>20){$("roomHint").textContent="Oyuncu adı 2–20 karakter olmalı.";return;}
+ const button=$("confirmRoomAction");button.disabled=true;
+ try{
+  const room=create?await BarutpolyMultiplayer.createRoom(name):await BarutpolyMultiplayer.joinRoom($("joinRoomCode").value,name);
+  onlineState.activeOnlineRoom=room;setOnlinePlayers(room);
+  localStorage.setItem("barutpolyOnlineRoom",room.code);localStorage.setItem("barutpolyOnlineName",name);
+  renderOnlineRoom(room);
+  $("roomCode").textContent=room.code;
+  $("roomHint").textContent=create?"Oda oluşturuldu. Kodu arkadaşlarınla paylaş; en az bir oyuncu katılınca oyunu başlat.":"Odaya başarıyla katıldın. Oda sahibinin oyunu başlatmasını bekle.";
+  if(room.status==="playing"&&room.state){onlineState.isOnlineGame=true;applyOnlineSnapshot(room.state);showOnlineGame();}
+ }catch(error){$("roomHint").textContent="Bağlantı hatası: "+(error.message||"Supabase bağlantısı kurulamadı.")+(String(error.message||"").toLowerCase().includes("anonymous")?" Supabase panelinde Authentication → Sign In / Providers → Anonymous Sign-Ins seçeneğini etkinleştir.":"");}
+ finally{button.disabled=false;}
+}
+$("confirmRoomAction").onclick=()=>openRoom(onlineState.onlineRoomMode==="create");
+$("startOnlineGame").onclick=async()=>{
+ if(!onlineState.activeOnlineRoom||onlineState.activeOnlineRoom.players.length<2)return;
+ const button=$("startOnlineGame");button.disabled=true;
+ try{
+  Object.assign(gameState,JSON.parse(JSON.stringify(initialGameSnapshot)));
+  gameState.playerAlive=[0,1,2,3].map(i=>i<onlineState.activeOnlineRoom.players.length);
+  gameState.currentPlayer=0;gameState.gameFinished=false;gameState.moving=false;
+  const result=await BarutpolyMultiplayer.startGame(onlineState.activeOnlineRoom.id,serializeOnlineState());
+  onlineState.activeOnlineRoom.status="playing";onlineState.activeOnlineRoom.state=result.state;
+  onlineState.isOnlineGame=true;setOnlinePlayers(onlineState.activeOnlineRoom);applyOnlineSnapshot(result.state);showOnlineGame();
+ }catch(error){$("roomHint").textContent="Oyun başlatılamadı: "+(error.message||"Bilinmeyen hata.");}
+ finally{button.disabled=false;}
+};
+BarutpolyMultiplayer.onRoomChange=room=>{
+ renderOnlineRoom(room);
+ if(room.status==="playing"&&room.state){onlineState.isOnlineGame=true;applyOnlineSnapshot(room.state);showOnlineGame();}
+};
 $("backLobby").onclick=()=>{$("roomPanel").classList.add("hidden");};
+$("returnOnlineGame").onclick=showOnlineGame;
+const savedRoomCode=localStorage.getItem("barutpolyOnlineRoom");
+if(savedRoomCode){
+ $("roomPlayerName").value=localStorage.getItem("barutpolyOnlineName")||"Oyuncu";
+ $("roomPanel").classList.remove("hidden");$("lobby").classList.remove("hidden");$("game").classList.add("hidden");
+ $("roomTitle").textContent="Önceki oyuna bağlanılıyor";$("roomCode").textContent=savedRoomCode;
+ (async()=>{try{const room=await BarutpolyMultiplayer.joinRoom(savedRoomCode,$("roomPlayerName").value);renderOnlineRoom(room);if(room.status==="playing"&&room.state){onlineState.isOnlineGame=true;applyOnlineSnapshot(room.state);showOnlineGame();}}catch(error){$("roomHint").textContent="Önceki odaya bağlanılamadı. Oda kapanmış olabilir veya bağlantı ayarlarını kontrol et.";}})();
+}
 $("rollDice").onclick=async()=>{
  if(gameState.moving||gameState.gameFinished||gameState.currentPlayer<0||!gameState.playerAlive[gameState.currentPlayer])return;
  gameState.forcedTurnEndThisMove=false;
@@ -1609,6 +1704,25 @@ $("rollDice").onclick=async()=>{
  syncTurnUI();
  gameState.moving=false;button.disabled=false;
 };
-$("bankruptPlayer").onclick=bankruptCurrentPlayer;
-$("exitGame").onclick=()=>{$("game").classList.add("hidden");$("lobby").classList.remove("hidden");};
+const localRollHandler=$("rollDice").onclick;
+$("rollDice").onclick=async()=>{
+ if(onlineState.isOnlineGame&&onlineState.onlineSeat!==gameState.currentPlayer)return;
+ await localRollHandler();
+ if(onlineState.isOnlineGame&&onlineState.activeOnlineRoom){
+  try{await BarutpolyMultiplayer.publishState(onlineState.activeOnlineRoom.id,serializeOnlineState());onlineState.lastSyncedOnlineState=serializeOnlineState();}
+  catch(error){if(onlineState.lastSyncedOnlineState)applyOnlineSnapshot(onlineState.lastSyncedOnlineState);$("rollResult").textContent="Senkronizasyon başarısız: "+(error.message||"Son oyun durumu geri yüklendi.");}
+ }
+};
+$("bankruptPlayer").onclick=async()=>{
+ if(onlineState.isOnlineGame&&onlineState.onlineSeat!==gameState.currentPlayer)return;
+ const before=JSON.stringify(serializeOnlineState());bankruptCurrentPlayer();
+ if(onlineState.isOnlineGame&&before!==JSON.stringify(serializeOnlineState())&&onlineState.activeOnlineRoom){
+  try{await BarutpolyMultiplayer.publishState(onlineState.activeOnlineRoom.id,serializeOnlineState());onlineState.lastSyncedOnlineState=serializeOnlineState();}
+  catch(error){if(onlineState.lastSyncedOnlineState)applyOnlineSnapshot(onlineState.lastSyncedOnlineState);$("rollResult").textContent="İflas işlemi eşitlenemedi; son kayıtlı durum geri yüklendi.";}
+ }
+};
+$("exitGame").onclick=()=>{
+ if(onlineState.isOnlineGame){$("game").classList.add("hidden");$("lobby").classList.remove("hidden");$("roomPanel").classList.remove("hidden");$("roomTitle").textContent="Çevrim içi oyun";$("roomHint").textContent="Oyun diğer telefonlarda devam ediyor."; $("returnOnlineGame").classList.remove("hidden");}
+ else{$("game").classList.add("hidden");$("lobby").classList.remove("hidden");}
+};
 if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));}

@@ -142,8 +142,8 @@ test("index ve servis çalışanı aynı sürümdeki tüm dosyaları yükler",()
  const positions=names.map(name=>html.indexOf(name));
  assert.ok(positions.every(p=>p>=0));
  assert.deepEqual([...positions],[...positions].sort((a,b)=>a-b));
- assert.match(sw,/const CACHE='barutpoly-v200'/);
- for(const name of names) assert.ok(sw.includes("./"+name+"?v=200"),name+" cache sürümü");
+ assert.match(sw,/const CACHE='barutpoly-v202'/);
+ for(const name of names) assert.ok(sw.includes("./"+name+"?v=202"),name+" cache sürümü");
 });
 
 test("ekonomi tabloları ve ulaşım kiraları belirlenen kurallarla eşleşir",()=>{
