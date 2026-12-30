@@ -1411,7 +1411,7 @@ function renderSelectedAsset(){
   const refund=Math.floor(houseCost/2);
   if(houses>=5){own.houses=4;}
   else{own.houses=Math.max(0,(own.houses||0)-1);}
-  addPlayerIncome(assetsPlayerIndex,refund);
+  addPlayerCash(assetsPlayerIndex,refund);
   updatePlayerPanels();$("playerAssetsBalance").textContent=pawnBalances[assetsPlayerIndex].toLocaleString("tr-TR")+" ₺";
   refreshBoardDevelopment();renderSelectedAsset();
  });
