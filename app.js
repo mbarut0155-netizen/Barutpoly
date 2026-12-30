@@ -1510,7 +1510,7 @@ function renderSelectedAsset(){
  $("sellAssetHouse").addEventListener("click",async()=>{
   if(!canSellHouse(i,uiState.assetsPlayerIndex))return;
   const refund=BarutpolyEconomy.houseSaleRefund(houseCost);
-  if(houses>=5){own.houses=4;}
+  own.houses=Math.max(0,houses-1);
   else{own.houses=Math.max(0,(own.houses||0)-1);}
   addPlayerCash(uiState.assetsPlayerIndex,refund);
   await syncOnlineMutation();updatePlayerPanels();$("playerAssetsBalance").textContent=gameState.pawnBalances[uiState.assetsPlayerIndex].toLocaleString("tr-TR")+" ₺";
