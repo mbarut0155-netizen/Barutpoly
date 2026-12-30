@@ -257,10 +257,10 @@ const gameState={
  startPassCounts:[0,0,0,0],
  propertyOwnership:{},
  pendingCoOwnership:null,
- gameState.installmentDebts:[[],[],[],[]],
- gameState.lastDiceTotal:0,
- gameState.activeAgreement:null,
- gameState.pendingDeedPayment:null
+ installmentDebts:[[],[],[],[]],
+ lastDiceTotal:0,
+ activeAgreement:null,
+ pendingDeedPayment:null
 };
 const jailSpaceIndex=spaces.findIndex(s=>s[0]==="HAPİSHANE\nZİYARETÇİ");
 
