@@ -166,7 +166,7 @@ function showTransportCard(spaceIndex){
  $("transportTitle").textContent=s[0];
  const transportRents=BarutpolyEconomy.transportRents;
  transportModal.querySelector(".transport-rent-grid").innerHTML=transportRents.map((rent,index)=>`<div><span>${index+1} istasyon</span><b>${rent.toLocaleString("tr-TR")} ₺</b></div>`).join("");
- const basePrice=Number(String(s[1]).replace(/\./g,""))||0;
+ const basePrice=BarutpolyEconomy.priceValue(s[1]);
  const heldCount=transportOwnedCount(gameState.currentPlayer);
  const purchasePrice=gameState.pawnProfessions[gameState.currentPlayer]==="Lojistik Kralı"?(heldCount+1)*basePrice:basePrice;
  const mortgage=Math.round(basePrice*0.4);
@@ -204,7 +204,7 @@ function showEnergyCard(spaceIndex){
  const tile=document.querySelector('.tile[data-slot="'+gameState.pawnPositions[gameState.currentPlayer]+'"]');
  const photo=tile?getComputedStyle(tile).backgroundImage:"";
  $("energyTitle").textContent=s[0];
- const purchasePrice=Number(String(s[1]).replace(/\./g,""))||0;
+ const purchasePrice=BarutpolyEconomy.priceValue(s[1]);
  const mortgage=Math.round(purchasePrice*0.4);
  energyModal.querySelector(".deed-buy").innerHTML=purchasePrice.toLocaleString("tr-TR")+" ₺ <small>SATIN AL</small>";
  $("energyMortgage").textContent=mortgage.toLocaleString("tr-TR")+" ₺";
@@ -282,7 +282,7 @@ function refreshBoardDevelopment(){
  });
 }
 function getPropertyOwner(i){return gameState.propertyOwnership[i]||null;}
-function deedCurrentPrice(i,owner){const base=Number(String(spaces[i][1]).replaceAll('.',''))||0;const value=BarutpolyEconomy.currentDeedValue(base,owner);if(BarutpolyEconomy.shouldUpgradeToSkyscraper(base,owner,value)){owner.houses=6;if(typeof refreshBoardDevelopment==="function")refreshBoardDevelopment();}return value;}
+function deedCurrentPrice(i,owner){const base=BarutpolyEconomy.priceValue(spaces[i][1]);const value=BarutpolyEconomy.currentDeedValue(base,owner);if(BarutpolyEconomy.shouldUpgradeToSkyscraper(base,owner,value)){owner.houses=6;if(typeof refreshBoardDevelopment==="function")refreshBoardDevelopment();}return value;}
 function countDeedLap(i,playerIndex){const own=gameState.propertyOwnership[i];if(!own||own.owner!==playerIndex)return;own.lapProgress=(own.lapProgress||0)+1;if(own.lapProgress<2)return;own.lapProgress=0;const required=Math.round(deedCurrentPrice(i,own)*0.1);if((own.rentSinceReview||0)<required)own.valuePenalty=(own.valuePenalty||0)+500;own.rentSinceReview=0;if(deedCurrentPrice(i,own)<0){delete gameState.propertyOwnership[i];refreshBoardDevelopment();}}
 
 function countOwned(owner,predicate){return BarutpolyEconomy.countOwned(gameState.propertyOwnership,owner,spaces,predicate);}
@@ -569,7 +569,7 @@ function canForceSellHouse(i,playerIndex){
 }
 function forcedAssetValue(i,own){
  const s=spaces[i];
- const base=transportNames.includes(s[0])||["Elektrik Santrali","Su Deposu"].includes(s[0])?(Number(String(s[1]).replace(/\\./g,""))||0):deedCurrentPrice(i,own);
+ const base=transportNames.includes(s[0])||["Elektrik Santrali","Su Deposu"].includes(s[0])?BarutpolyEconomy.priceValue(s[1]):deedCurrentPrice(i,own);
  const mortgage=own.mortgaged||own.coOwner!==undefined&&own.coOwner!==null?0:Math.round(base*.4);
  const houseCost=houseBuildCost(s[0]);
  const houses=canForceSellHouse(i,own.owner)?Math.max(0,own.houses||0)*Math.floor(houseCost/2):0;
