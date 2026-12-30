@@ -380,7 +380,7 @@ function showDeedPaymentSelection(){
  const a=activeAgreement;
  if(!a||!playerAlive[a.payer]||!playerAlive[a.recipient])return;
  if((a.recipients||[a.recipient]).length>1){$("agreementMenuDescription").textContent="Bu tapu ortaklı. Tapuyla ödeme için iki ortağın onay sistemi henüz desteklenmiyor; normal ödeme veya iki ortağın onayladığı taksitli ödeme kullanılabilir.";return;}
- const owned=Object.keys(propertyOwnership).map(Number).filter(i=>propertyOwnership[i]?.owner===a.payer&&!propertyOwnership[i]?.coOwner);
+ const owned=Object.keys(propertyOwnership).map(Number).filter(i=>propertyOwnership[i]?.owner===a.payer&&(propertyOwnership[i]?.coOwner===undefined||propertyOwnership[i]?.coOwner===null));
  $("deedPaymentSelectionDescription").textContent=pawnNames[a.payer]+" oyuncusu, "+a.amount.toLocaleString("tr-TR")+" ₺ borcuna karşılık devretmek istediği tapuları seçsin. Seçilen tapular karşı oyuncunun onayına sunulacak.";
  $("deedPaymentOwnedList").innerHTML=owned.length?owned.map(i=>{
   const own=propertyOwnership[i];
@@ -404,7 +404,7 @@ $("sendDeedPayment").addEventListener("click",()=>{
 $("acceptDeedPayment").addEventListener("click",()=>{
  const offer=pendingDeedPayment;
  if(!offer||!playerAlive[offer.payer]||!playerAlive[offer.recipient])return;
- const valid=offer.selected.filter(i=>propertyOwnership[i]?.owner===offer.payer&&!propertyOwnership[i]?.coOwner);
+ const valid=offer.selected.filter(i=>propertyOwnership[i]?.owner===offer.payer&&(propertyOwnership[i]?.coOwner===undefined||propertyOwnership[i]?.coOwner===null));
  if(!valid.length){$("deedPaymentApprovalDescription").textContent="Seçilen tapular artık devredilemiyor.";return;}
  valid.forEach(i=>{
   propertyOwnership[i].owner=offer.recipient;
@@ -462,7 +462,7 @@ function showCoOwnershipSelection(){
  const a=activeAgreement;
  if(!a||!playerAlive[a.payer]||!playerAlive[a.recipient])return;
  if((a.recipients||[a.recipient]).length>1){$("agreementMenuDescription").textContent="Bu tapu zaten ortaklı. Üçüncü ortak eklenemez; taksitli ödeme için iki ortağın da onayı gerekir.";return;}
- const owned=Object.keys(propertyOwnership).map(Number).filter(i=>propertyOwnership[i]?.owner===a.payer&&!propertyOwnership[i]?.coOwner&&!propertyOwnership[i]?.mortgaged);
+ const owned=Object.keys(propertyOwnership).map(Number).filter(i=>propertyOwnership[i]?.owner===a.payer&&(propertyOwnership[i]?.coOwner===undefined||propertyOwnership[i]?.coOwner===null)&&!propertyOwnership[i]?.mortgaged);
  $("coOwnershipSelectionDescription").textContent=pawnNames[a.payer]+" oyuncusu, "+a.amount.toLocaleString("tr-TR")+" ₺ kira borcuna karşılık kendi tapularından birinin %50 hissesini "+pawnNames[a.recipient]+" oyuncusuna teklif edebilir. Ortak tapuya üçüncü kişi eklenemez.";
  $("coOwnershipOwnedList").innerHTML=owned.length?owned.map(i=>'<label class="deed-payment-choice"><input type="radio" name="coOwnershipDeed" value="'+i+'"><span><b>'+spaces[i][0]+'</b><small>%100 senin tapun • %50 hisse teklif edilecek</small></span></label>').join(""):'<p>Ortaklığa açabileceğin ipoteksiz ve tek sahipli tapun bulunmuyor.</p>';
  agreementMenu.classList.add("hidden");
@@ -485,7 +485,7 @@ $("acceptCoOwnership").addEventListener("click",()=>{
  const offer=pendingCoOwnership;
  if(!offer||!playerAlive[offer.payer]||!playerAlive[offer.recipient])return;
  const deed=propertyOwnership[offer.selected];
- if(!deed||deed.owner!==offer.payer||deed.coOwner||deed.mortgaged){
+ if(!deed||deed.owner!==offer.payer||(deed.coOwner!==undefined&&deed.coOwner!==null)||deed.mortgaged){
   $("coOwnershipApprovalDescription").textContent="Bu tapu artık ortaklığa uygun değil.";return;
  }
  deed.coOwner=offer.recipient;
@@ -827,6 +827,23 @@ async function handleFieldKingLanding(playerIndex,landedSpaceIndex){
 }
 async function showChanceCard(playerIndex){
  const card=drawChanceCard();
+ const apprenticeProfession={
+  realEstateApprentice:"Gayrimenkul Kralı",
+  logisticsApprentice:"Lojistik Kralı",
+  financeApprentice:"Finans Baronu",
+  energyApprentice:"Enerji Baronu",
+  farmApprentice:"Tarla Kralı"
+ };
+ if(apprenticeProfession[card.special]===pawnProfessions[playerIndex]){
+  $("chanceCardTitle").textContent=card.title;
+  $("chanceCardDescription").textContent="Bu mesleğe zaten sahip olduğunuz için kendi mesleğinizin çırağı olamazsınız. Şans kartından yararlanamadınız.";
+  $("chanceCardArt").classList.remove("charity-apprentice-card-art","energy-apprentice-card-art","farm-apprentice-card-art");
+  $("chanceCardArt").innerHTML='<div class="public-fund-symbol">🚫</div>';
+  $("chanceCardChoices").innerHTML="";
+  $("closeChanceCard").textContent="KAPAT";
+  chanceCardModal.classList.remove("hidden");
+  return new Promise(resolve=>{$("closeChanceCard").onclick=()=>{chanceCardModal.classList.add("hidden");chanceDeck.push(card);$("chanceCardArt").innerHTML="";$("closeChanceCard").textContent="KAPAT";updatePlayerPanels();resolve();};});
+ }
  if(card.special==="electricBaron"){
   $("chanceCardTitle").textContent="ELEKTRİK BARONU";
   $("chanceCardDescription").textContent="Elektrik Baronu mesleğini edinirsiniz. Elektrik Santrali ve Su Deposu tapularından kira alırken, ödeme yapan oyuncunun her tapusu 2 puan, her ev/seviye 1 puan olarak atılan zar toplamına eklenir. Başlangıçtan her geçişinizde 4.000 ₺ alırsınız. Meslek yalnızca bir oyuncuya verilir.";
@@ -1350,10 +1367,10 @@ function houseBuildStatus(i,playerIndex){
  const levels=group.map(x=>propertyOwnership[x.n].houses||0),level=own.houses||0;
  if(level>=5)return {ok:false,reason:level===5?"Bu setin oteli var; daha fazla ev dikilemez.":"Bu tapu gökdelene yükseltilmiş.",cost};
  if(Math.max(...levels)-Math.min(...levels)>1||level>Math.min(...levels))return {ok:false,reason:"Evleri tüm set üzerinde eşit dağıtmalısın.",cost};
- const hotelReady=levels.every(n=>n===4);
+ const hotelReady=level===4&&levels.every(n=>n===4);
  if(level===4&&!hotelReady)return {ok:false,reason:"Önce setteki diğer tüm tapuları 4 eve tamamlamalısın.",cost};
  if(pawnBalances[playerIndex]<(financeApprenticeActive[playerIndex]?Math.ceil(cost/2):cost))return {ok:false,reason:"Ev dikmek için bakiyen yetersiz.",cost};
- return {ok:true,reason:hotelReady?"Setin tüm tapuları 4 evde. Bu işlem bütün seti otele dönüştürecek.":"Evleri dengeli şekilde dikmeye hazırsın.",cost,hotelReady,group};
+ return {ok:true,reason:hotelReady?"Bu tapu 4 evden otele yükseltilecek.":"Evleri dengeli şekilde dikmeye hazırsın.",cost,hotelReady,group};
 }
 function canSellHouse(i,playerIndex){
  const own=propertyOwnership[i],level=own?.houses||0,s=spaces[i];
@@ -1391,8 +1408,8 @@ function renderSelectedAsset(){
  const photo=tile?(tile.style.getPropertyValue("--city-photo")||tile.style.getPropertyValue("--transport-photo")||getComputedStyle(tile).backgroundImage):"";
  const build=houseBuildStatus(i,assetsPlayerIndex);
  const houses=own.houses||0;
- const canMortgage=!own.mortgaged&&!own.coOwner&&own.owner===assetsPlayerIndex&&playerAlive[assetsPlayerIndex]&&assetsPlayerIndex===currentPlayer;
- const canRelease=own.mortgaged&&!own.coOwner&&own.owner===assetsPlayerIndex&&playerAlive[assetsPlayerIndex]&&assetsPlayerIndex===currentPlayer&&pawnBalances[assetsPlayerIndex]>=price;
+ const canMortgage=!own.mortgaged&&(own.coOwner===undefined||own.coOwner===null)&&own.owner===assetsPlayerIndex&&playerAlive[assetsPlayerIndex]&&assetsPlayerIndex===currentPlayer;
+ const canRelease=own.mortgaged&&(own.coOwner===undefined||own.coOwner===null)&&own.owner===assetsPlayerIndex&&playerAlive[assetsPlayerIndex]&&assetsPlayerIndex===currentPlayer&&pawnBalances[assetsPlayerIndex]>=price;
  const cardRent=cityRentFor(i,assetsPlayerIndex);
  const rentLabel=s[3]?"Taban kira: "+cardRent.toLocaleString("tr-TR")+" ₺":"";const income=(own.income||0).toLocaleString("tr-TR");
  preview.innerHTML='<div class="player-asset-card deed-card"><div class="player-asset-photo deed-photo"></div><div class="player-asset-details"><div class="deed-kicker">BARUTPOLY • TAPU KARTI</div><h3>'+s[0]+'</h3>'+(own.coOwner!==undefined&&own.coOwner!==null?'<p>Ortak sahipler: '+pawnNames[own.owner]+' %50 • '+pawnNames[own.coOwner]+' %50</p>':'<p>Tek sahip: '+pawnNames[own.owner]+' %100</p>')+'<p>Tapu bedeli: '+price.toLocaleString("tr-TR")+' ₺</p>'+(rentLabel?'<p>'+rentLabel+'</p>':'')+'<p>Bu tapunun sağladığı toplam kira geliri: '+income+' ₺</p>'+(s[3]?'<p>Yapı seviyesi: '+(houses>=6?'Gökdelen':houses===5?'Otel':houses+' / 4 ev')+'</p><p>Ev dikme bedeli: '+houseCost.toLocaleString("tr-TR")+' ₺</p>':'')+'<p>İpotek bedeli: '+mortgage.toLocaleString("tr-TR")+' ₺</p><p class="player-asset-status">'+(own.mortgaged?'İPOTEKTE':'İPOTEKSİZ')+'</p><div class="player-asset-buttons"><button type="button" id="toggleAssetMortgage" class="player-asset-action" '+(!canMortgage&&!canRelease?'disabled':'')+'>'+(own.mortgaged?'İPOTEĞİ KALDIR • '+price.toLocaleString("tr-TR")+' ₺':'İPOTEK ET • '+mortgage.toLocaleString("tr-TR")+' ₺')+'</button>'+ (s[3] ? '<button type="button" id="buildAssetHouse" class="player-asset-action house-build-action" '+(!build.ok||assetsPlayerIndex!==currentPlayer||!playerAlive[assetsPlayerIndex]?'disabled':'')+'>EV DİK • '+(houseCost===null?'—':houseCost.toLocaleString("tr-TR")+' ₺')+'</button><button type="button" id="sellAssetHouse" class="player-asset-action house-sell-action" '+(!canSellHouse(i,assetsPlayerIndex)?'disabled':'')+'>EV SAT • '+(houseCost===null?'—':Math.floor(houseCost/2).toLocaleString("tr-TR")+' ₺')+'</button><p class="house-build-note">'+build.reason+'</p>' : (transportNames.includes(s[0])&&pawnProfessions[assetsPlayerIndex]==="Lojistik Kralı" ? '<button type="button" id="transportProfileStar" class="player-asset-action transport-star-action" '+(assetsPlayerIndex!==currentPlayer||transportOwnedCount(assetsPlayerIndex)!==4||!isDeedOwner(own,assetsPlayerIndex)||!playerAlive[assetsPlayerIndex]?'disabled':'')+'>'+(logisticsStarredCard===i?'★ YILDIZLI':'☆ YILDIZLA')+'</button>' : ''))+'</div><p class="house-build-note">'+(build.ok?build.reason:build.reason)+'</p></div></div>';
@@ -1404,7 +1421,7 @@ function renderSelectedAsset(){
   if(assetsPlayerIndex!==currentPlayer||!playerAlive[assetsPlayerIndex])return;
   if(own.mortgaged){if(financeApprenticeActive[assetsPlayerIndex]){if(!applyFinanceApprenticePayment(assetsPlayerIndex,price))return;}else{if(pawnBalances[assetsPlayerIndex]<price)return;pawnBalances[assetsPlayerIndex]-=price;}own.mortgaged=false;delete own.mortgagedBy;}
   else{addPlayerCash(assetsPlayerIndex,mortgage);own.mortgaged=true;own.mortgagedBy=assetsPlayerIndex;}
-  updatePlayerPanels();openPlayerAssets(assetsPlayerIndex);const again=$("playerAssetsList").querySelector('input[data-asset="'+i+'"]');if(again){again.checked=true;selectedAssetIndex=i;renderSelectedAsset();}
+  updatePlayerPanels();openPlayerAssets(assetsPlayerIndex);const again=$("playerAssetsList").querySelector('button[data-asset="'+i+'"]');if(again){again.checked=true;selectedAssetIndex=i;renderSelectedAsset();}
  });
  $("sellAssetHouse").addEventListener("click",()=>{
   if(!canSellHouse(i,assetsPlayerIndex))return;
@@ -1419,7 +1436,7 @@ function renderSelectedAsset(){
   const status=houseBuildStatus(i,assetsPlayerIndex);
   if(!status.ok||assetsPlayerIndex!==currentPlayer||!playerAlive[assetsPlayerIndex])return;
   if(financeApprenticeActive[assetsPlayerIndex]){if(!applyFinanceApprenticePayment(assetsPlayerIndex,status.cost))return;}else pawnBalances[assetsPlayerIndex]-=status.cost;
-  if(status.hotelReady){status.group.forEach(x=>{propertyOwnership[x.n].houses=5;if(pawnProfessions[assetsPlayerIndex]==="Gayrimenkul Kralı")propertyOwnership[x.n].realEstateKingBuilt=true;});}
+  if(status.hotelReady){own.houses=5;if(pawnProfessions[assetsPlayerIndex]==="Gayrimenkul Kralı")own.realEstateKingBuilt=true;}
   else{own.houses=(own.houses||0)+1;if(pawnProfessions[assetsPlayerIndex]==="Gayrimenkul Kralı")own.realEstateKingBuilt=true;}
   deedCurrentPrice(i,own);
   updatePlayerPanels();$("playerAssetsBalance").textContent=pawnBalances[assetsPlayerIndex].toLocaleString("tr-TR")+" ₺";refreshBoardDevelopment();renderSelectedAsset();
