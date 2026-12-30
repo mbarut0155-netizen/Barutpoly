@@ -21,3 +21,100 @@ test("ev yapım maliyetleri her renk grubu için tek kaynaktan gelir",()=>{
 test("ulaşım kira basamakları ve ipotek hesabı",()=>{
  assert.deepEqual(economy.transportRents,[500,1000,1500,2000]);assert.equal(economy.mortgage(1500),600);assert.equal(economy.mortgage(2000),800);assert.equal(economy.mortgage(0),0);
 });
+
+
+test("renk grupları bir kez oluşturulabilir ve özel alanları dışarıda bırakır",()=>{
+ const spaces=[["Başlangıç","","corner"],["Adana","500","","red"],["Şans","","special"],["Şanlıurfa","500","","red"],["Liman","2000","special"]];
+ const groups=economy.groupByColor(spaces);
+ assert.deepEqual(groups.red.map(x=>x.n),[1,3]);
+ assert.equal(groups.red[0].s[0],"Adana");
+ assert.equal(groups.blue,undefined);
+});
+
+
+test("kart modülü mevcut Şans ve Kamu Fonu kartlarını tekil kimliklerle taşır",()=>{
+ const cards=require("../cards.js");
+ assert.equal(cards.chanceCards.length,31);
+ assert.equal(cards.publicFundCards.length,20);
+ assert.equal(new Set(cards.chanceCards.map(c=>c.id)).size,31);
+ assert.equal(new Set(cards.publicFundCards.map(c=>c.id)).size,20);
+ assert.equal(cards.chanceCards.find(c=>c.special==="electricBaron")?.id,31);
+ assert.equal(cards.publicFundCards.find(c=>c.special==="noSale")?.id,19);
+});
+
+
+test("oyun tahtası 40 kutu ve tanımlı ulaşım alanları içerir",()=>{
+ const board=require("../board.js");
+ assert.equal(board.spaces.length,40);
+ assert.equal(board.spaces.filter(space=>space[3]).length,22);
+ assert.deepEqual(board.transportNames,["Liman","Tren Garı","Havalimanı","Otobüs Terminali"]);
+ assert.equal(board.spaces.findIndex(space=>space[0]==="BAŞLANGIÇ"),0);
+ assert.equal(board.spaces.findIndex(space=>space[0]==="İstanbul"),39);
+});
+
+
+test("sahip olunan tapu sayımı ortaklık, ipotek ve alan filtresini doğru uygular",()=>{
+ const spaces=[["Liman","2000"],["Elektrik Santrali","1500"],["Adana","500","","red"],["Şans","","special"]];
+ const ownership={
+  0:{owner:0},1:{owner:1,coOwner:0},2:{owner:0,mortgaged:true},3:{owner:0}
+ };
+ const onlyTransport=(index,space)=>space[0]==="Liman";
+ assert.equal(economy.countOwned(ownership,0,spaces,onlyTransport),1);
+ assert.equal(economy.countOwned(ownership,0,spaces,(index,space)=>space[0]!=="Şans"),2);
+ assert.equal(economy.countOwned(ownership,1,spaces,()=>true),1);
+ assert.equal(economy.countOwned(ownership,0,spaces,()=>true),3);
+});
+
+
+test("oyuncu geliri toplam kazanılan parayı artırır, nakit iadesi artırmaz",()=>{
+ const balances=[15000,15000],earned=[0,0];
+ assert.equal(economy.creditIncome(balances,earned,0,1250),1250);
+ assert.deepEqual(balances,[16250,15000]);assert.deepEqual(earned,[1250,0]);
+ assert.equal(economy.creditCash(balances,0,800),800);
+ assert.deepEqual(balances,[17050,15000]);assert.deepEqual(earned,[1250,0]);
+ assert.equal(economy.creditIncome(balances,earned,1,-100),0);
+ assert.equal(economy.creditCash(balances,1,0),0);
+ assert.deepEqual(balances,[17050,15000]);assert.deepEqual(earned,[1250,0]);
+});
+
+
+test("ulaşım tapusu sayımı ipotekli kartları da lojistik sahiplik hesabına dahil eder",()=>{
+ const spaces=[["Liman","2000"],["Tren Garı","2000"],["Adana","500","","red"]];
+ const ownership={0:{owner:0},1:{owner:0,mortgaged:true},2:{owner:0,mortgaged:true}};
+ const isTransport=(index,space)=>["Liman","Tren Garı"].includes(space?.[0]);
+ assert.equal(economy.countOwned(ownership,0,spaces,isTransport),1);
+ assert.equal(economy.countOwned(ownership,0,spaces,isTransport,true),2);
+});
+
+
+test("tahta fiyatları tek yardımcıyla Türkçe binlik ayıracından güvenle okunur",()=>{
+ assert.equal(economy.priceValue("2.000"),2000);
+ assert.equal(economy.priceValue("1.500"),1500);
+ assert.equal(economy.priceValue("2000"),2000);
+ assert.equal(economy.priceValue(null),0);
+ assert.equal(economy.priceValue("geçersiz"),0);
+});
+
+
+test("ipotek tutarı şehir, ulaşım ve enerji tapularında aynı yüzde 40 kuralını kullanır",()=>{
+ for(const price of [500,1500,2000,4500,10000]) assert.equal(economy.mortgage(price),Math.round(price*0.4));
+});
+
+
+test("ev satış iadesi maliyetin yarısıdır ve geçersiz maliyet güvenle sıfır döner",()=>{
+ assert.equal(economy.houseSaleRefund(500),250);
+ assert.equal(economy.houseSaleRefund(1000),500);
+ assert.equal(economy.houseSaleRefund(1500),750);
+ assert.equal(economy.houseSaleRefund(2000),1000);
+ assert.equal(economy.houseSaleRefund(null),0);
+ assert.equal(economy.houseSaleRefund(-100),0);
+});
+
+
+test("Finans Çırağı ödemeleri tek/çift tutarlarda yukarı yuvarlayarak ikiye böler",()=>{
+ assert.deepEqual(economy.splitPayment(1000),[500,500]);
+ assert.deepEqual(economy.splitPayment(1001),[501,500]);
+ assert.deepEqual(economy.splitPayment(1),[1,0]);
+ assert.deepEqual(economy.splitPayment(0),[0,0]);
+ assert.deepEqual(economy.splitPayment(-20),[0,0]);
+});
