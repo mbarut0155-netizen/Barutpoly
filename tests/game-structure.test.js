@@ -138,5 +138,5 @@ test("index ve servis çalışanı aynı sürümdeki tüm dosyaları yükler",()
  assert.ok(positions.every(p=>p>=0));
  assert.deepEqual([...positions],[...positions].sort((a,b)=>a-b));
  assert.match(sw,/const CACHE='barutpoly-v182'/);
- for(const name of names) assert.ok(sw.includes("./"+name+"?v=181"),name+" cache sürümü");
+ for(const name of names) assert.ok(sw.includes("./"+name+"?v=182"),name+" cache sürümü");
 });
