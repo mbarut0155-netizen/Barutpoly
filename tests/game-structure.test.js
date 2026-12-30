@@ -7,6 +7,7 @@ const app=fs.readFileSync(require.resolve("../app.js"),"utf8");
 const boardModule=require("../board.js");
 const economyModule=require("../economy.js");
 const cardsModule=require("../cards.js");
+const professionModule=require("../professions.js");
 
 test("app.js, board.js ve economy.js sözdizimi hatasız",()=>{
  assert.doesNotThrow(()=>new Function(app));
@@ -135,12 +136,12 @@ test("board, economy, cards ve state modülleri doğru sırayla birlikte başlat
 test("index ve servis çalışanı aynı sürümdeki tüm dosyaları yükler",()=>{
  const html=fs.readFileSync(require.resolve("../index.html"),"utf8");
  const sw=fs.readFileSync(require.resolve("../sw.js"),"utf8");
- const names=["board.js","economy.js","cards.js","state.js","app.js"];
+ const names=["board.js","economy.js","cards.js","professions.js","state.js","app.js"];
  const positions=names.map(name=>html.indexOf(name));
  assert.ok(positions.every(p=>p>=0));
  assert.deepEqual([...positions],[...positions].sort((a,b)=>a-b));
- assert.match(sw,/const CACHE='barutpoly-v182'/);
- for(const name of names) assert.ok(sw.includes("./"+name+"?v=182"),name+" cache sürümü");
+ assert.match(sw,/const CACHE='barutpoly-v183'/);
+ for(const name of names) assert.ok(sw.includes("./"+name+"?v=183"),name+" cache sürümü");
 });
 
 test("ekonomi tabloları ve ulaşım kiraları belirlenen kurallarla eşleşir",()=>{
@@ -163,4 +164,15 @@ test("şans ve kamu fonu kart desteleri eksiksiz ve benzersiz kimliklidir",()=>{
  assert.deepEqual(cardsModule.publicFundCards.map(c=>c.id),Array.from({length:20},(_,i)=>i+1));
  assert.equal(cardsModule.chanceCards.filter(c=>c.birthday).length,1);
  assert.equal(cardsModule.publicFundCards.filter(c=>c.special==="noSale").length,1);
+});
+
+test("oyundaki tüm mesleklerin piyon simgeleri ve CSS sınıfları tanımlıdır",()=>{
+ const expected=["Gayrimenkul Kralı","Lojistik Kralı","Finans Baronu","Enerji Baronu","Elektrik Baronu","Tarım Kralı","Verilmiş Sadakası Olan","Tarla Kralı"];
+ assert.deepEqual(Object.keys(professionModule.icons),expected);
+ for(const name of expected) {
+  const meta=professionModule.icons[name];
+  assert.ok(meta.icon,name+" simgesi");
+  assert.ok(meta.className,name+" CSS sınıfı");
+ }
+ assert.match(app,/const professionIcons=BarutpolyProfessions\.icons/);
 });
