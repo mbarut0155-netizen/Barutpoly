@@ -196,3 +196,17 @@ test("tahta kutu simgeleri ve ulaşım listesi tek kaynakta tutulur",()=>{
  assert.match(app,/BarutpolyBoard\.symbols/);
  assert.doesNotMatch(app,/const transportNames=\["Liman","Tren Garı","Havalimanı","Otobüs Terminali"\]/);
 });
+
+test("tapu değeri kira artışını ve 500₺ değer cezasını doğru hesaplar",()=>{
+ assert.equal(economyModule.currentDeedValue(1500,{totalRentEarned:4999,valuePenalty:0}),1500);
+ assert.equal(economyModule.currentDeedValue(1500,{totalRentEarned:5000,valuePenalty:0}),1700);
+ assert.equal(economyModule.currentDeedValue(1500,{totalRentEarned:10000,valuePenalty:500}),1900);
+ assert.equal(economyModule.currentDeedValue(500,{totalRentEarned:0,valuePenalty:600}),-100);
+});
+
+test("otel yalnızca tapu değeri başlangıç değerinin iki katına ulaştığında gökdelene yükselir",()=>{
+ assert.equal(economyModule.shouldUpgradeToSkyscraper(500,{houses:5,totalRentEarned:5000},700),false);
+ assert.equal(economyModule.shouldUpgradeToSkyscraper(500,{houses:5,totalRentEarned:12500},1000),true);
+ assert.equal(economyModule.shouldUpgradeToSkyscraper(500,{houses:4,totalRentEarned:12500},1000),false);
+ assert.equal(economyModule.shouldUpgradeToSkyscraper(500,{houses:6,totalRentEarned:20000},1300),false);
+});
