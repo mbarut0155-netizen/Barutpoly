@@ -192,8 +192,7 @@ test("şehir ve ulaşım görselleri tahta veri modülünde eksiksiz tanımlıd�
 
 test("tahta kutu simgeleri ve ulaşım listesi tek kaynakta tutulur",()=>{
  assert.deepEqual(boardModule.transportNames,["Liman","Tren Garı","Havalimanı","Otobüs Terminali"]);
- for(const name of ["BAŞLANGIÇ","HAPİSHANE
-ZİYARETÇİ","TARLA","HAPSE GİR","Vergi","Şans","Kamu Fonu","Liman","Elektrik Santrali","Su Deposu","Tren Garı","Havalimanı","Otobüs Terminali"]) {
+ for(const name of ["BAŞLANGIÇ","HAPİSHANE\nZİYARETÇİ","TARLA","HAPSE GİR","Vergi","Şans","Kamu Fonu","Liman","Elektrik Santrali","Su Deposu","Tren Garı","Havalimanı","Otobüs Terminali"]) {
   assert.ok(boardModule.symbols[name],name+" simgesi");
  }
  assert.match(app,/BarutpolyBoard\.symbols/);
