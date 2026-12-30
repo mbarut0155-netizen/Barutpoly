@@ -76,6 +76,6 @@
   if(api.client&&api.subscription)api.client.removeChannel(api.subscription);
   api.subscription=null;api.room=null;api.version=0;
  }
- Object.assign(api,{ready,signIn,createRoom,joinRoom,resumeRoom,refreshRoom,startGame,publishState,disconnect});
+ Object.assign(api,{ready,signIn,createRoom,joinRoom,resumeRoom,refreshRoom,startGame,publishState,respondToTrade,disconnect});
  root.BarutpolyMultiplayer=api;
 })(typeof window!=="undefined"?window:globalThis);
