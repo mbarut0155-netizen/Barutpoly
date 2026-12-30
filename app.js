@@ -1174,7 +1174,7 @@ function bankruptCurrentPlayer(force=false,targetPlayer=gameState.currentPlayer)
  gameState.playerAlive[eliminated]=false;
  renderPawns();
  updatePlayerPanels();
- const remaining=gameState.playerAlive.filter(Boolean).length;
+ const remaining=BarutpolyTurns.remainingPlayers(gameState.playerAlive);
  if(remaining<=1){
   gameState.gameFinished=true;
   gameState.currentPlayer=gameState.playerAlive.findIndex(Boolean);
