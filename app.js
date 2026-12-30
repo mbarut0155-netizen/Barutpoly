@@ -1,7 +1,7 @@
 const $ = (id) => document.getElementById(id);
 const spaces=BarutpolyBoard.spaces;
 const CITY_GROUPS=BarutpolyEconomy.groupByColor(spaces);
-const boardState={tileOrder:spaces.map((_,i)=>i)};
+
 try{
  const saved=JSON.parse(localStorage.getItem("barutpolyTileOrder")||"null");
  if(Array.isArray(saved)&&saved.length===spaces.length&&new Set(saved).size===spaces.length&&saved.every(n=>Number.isInteger(n)&&n>=0&&n<spaces.length)) boardState.tileOrder=saved;
@@ -242,43 +242,7 @@ function showEnergyCard(spaceIndex){
 }
 
 
-const gameState={
- pawnPositions:[0,0,0,0],
- jailedPlayers:[false,false,false,false],
- jailTurns:[0,0,0,0],
- pawnBalances:[15000,15000,15000,15000],
- totalEarned:[0,0,0,0],
- currentPlayer:0,
- gameFinished:false,
- moving:false,
- forcedTurnEndThisMove:false,
- playerAlive:[true,true,true,true],
- fieldTaxPool:0,
- startPassCounts:[0,0,0,0],
- propertyOwnership:{},
- pendingCoOwnership:null,
- installmentDebts:[[],[],[],[]],
- lastDiceTotal:0,
- activeAgreement:null,
- pendingDeedPayment:null,
- financeApprenticeActive:[false,false,false,false],
- pawnProfessions:[null,null,null,null],
- charityRescueUsed:[false,false,false,false],
- charityProfessionClaimed:false,
- electricBaronClaimed:false,
- farmApprenticeBonus:[false,false,false,false],
- professionOfferShown:[false,false,false,false],
- realEstateKingClaimed:false,
- logisticsKingClaimed:false,
- logisticsOfferShown:[false,false,false,false],
- logisticsOfferRejected:[false,false,false,false],
- logisticsStarredCard:null,
- fieldKingOfferResolved:false,
- chanceDeck:[],
- publicFundDeck:[],
- publicFundNoSale:[false,false,false,false],
- publicFundAudit:[0,0,0,0]
-};
+
 const jailSpaceIndex=spaces.findIndex(s=>s[0]==="HAPİSHANE\nZİYARETÇİ");
 
 const jailExemptionModal=document.createElement("div");
@@ -1328,7 +1292,7 @@ playerAssetsModal.innerHTML=`
 <div class="player-assets-layout"><div class="player-assets-list" id="playerAssetsList"></div><div class="player-asset-preview" id="playerAssetPreview"><p>Bir tapu seçerek kartını görüntüle.</p></div></div>
 </section>`;
 document.body.appendChild(playerAssetsModal);
-const uiState={assetsPlayerIndex:0,selectedAssetIndex:null};
+
 function houseBuildCost(cityName){return BarutpolyEconomy.houseCost(cityName);}
 function cityColorGroup(i){return CITY_GROUPS[spaces[i]?.[3]]||[];}
 function houseBuildStatus(i,playerIndex){
