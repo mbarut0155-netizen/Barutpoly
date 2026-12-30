@@ -54,6 +54,11 @@ test("oyuncu bakiyeleri ve kazanç toplamları gameState içinde tutulur",()=>{
  }
 });
 
+test("gökdelen ve otel satışı her işlemde yalnızca bir seviye düşürür",()=>{
+ assert.match(app,/own\.houses=Math\.max\(0,houses-1\)/);
+ assert.doesNotMatch(app,/if\(houses>=5\)\{own\.houses=4;\}/);
+});
+
 test("çevrim içi tapu profili işlemleri (ipotek, ev alım/satım ve ulaşım yıldızı) anında eşitlenir",()=>{
  assert.match(app,/async function syncOnlineMutation\(\)/);
  assert.match(app,/toggleAssetMortgage["']\)\.addEventListener\("click",async/);
