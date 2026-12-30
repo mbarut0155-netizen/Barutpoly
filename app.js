@@ -695,7 +695,7 @@ const professionIcons={
  "Finans Baronu":{icon:"💰",className:"finance"},
  "Enerji Baronu":{icon:"⚡",className:"energy"},
  "Elektrik Baronu":{icon:"🔌",className:"energy"},
- "Tarım Ağası":{icon:"🌾",className:"farmer"},
+ "Tarım Kralı":{icon:"🌾",className:"farmer"},
  "Verilmiş Sadakası Olan":{icon:"🛟",className:"charity"},
  "Tarla Kralı":{icon:"🌾",className:"field-king"}
 };
