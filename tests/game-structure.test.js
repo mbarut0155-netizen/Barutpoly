@@ -10,6 +10,8 @@ const cardsModule=require("../cards.js");
 const professionModule=require("../professions.js");
 const turnsModule=require("../turns.js");
 const playersModule=require("../players.js");
+const stateSource=fs.readFileSync(require.resolve("../state.js"),"utf8");
+const multiplayerSource=fs.readFileSync(require.resolve("../multiplayer.js"),"utf8");
 
 test("app.js, board.js ve economy.js sözdizimi hatasız",()=>{
  assert.doesNotThrow(()=>new Function(app));
@@ -279,4 +281,20 @@ test("tarla ve hapishane kutularının indeksleri tahta modülünden gelir",()=>
 test("app.js içinde merkezî durum dışında üst düzey let/var değişkeni kalmamıştır",()=>{
  assert.doesNotMatch(app,/^(?:let|var)\s/m);
  for(const name of ["gameState","boardState","uiState"]) assert.match(app,new RegExp(name+"\."));
+});
+
+
+test("oyuncular arası tapu takası iki aşamalı teklif ve alıcı onayıyla çalışacak şekilde bağlanır",()=>{
+ assert.match(stateSource,/pendingTrade:null/);
+ assert.match(stateSource,/lastTradeResult:null/);
+ assert.match(app,/openTradeButton/);
+ assert.match(app,/showTradePlayerPicker/);
+ assert.match(app,/renderTradeAssetSelection/);
+ assert.match(app,/showIncomingTrade/);
+ assert.match(app,/showTradeResult/);
+ assert.match(app,/respondToTrade/);
+ assert.match(app,/coOwner===undefined\|\|deed\.coOwner===null/);
+ assert.match(app,/Number\(deed\.houses\)\|\|0/);
+ assert.match(multiplayerSource,/respond_barutpoly_trade/);
+ assert.match(multiplayerSource,/respondToTrade/);
 });
