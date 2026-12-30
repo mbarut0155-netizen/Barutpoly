@@ -142,7 +142,7 @@ test("index ve servis çalışanı aynı sürümdeki tüm dosyaları yükler",()
  const positions=names.map(name=>html.indexOf(name));
  assert.ok(positions.every(p=>p>=0));
  assert.deepEqual([...positions],[...positions].sort((a,b)=>a-b));
- assert.match(sw,/const CACHE='barutpoly-v203'/);
+ assert.match(sw,/const CACHE='barutpoly-v204'/);
  for(const name of names) assert.ok(sw.includes("./"+name+"?v=203"),name+" cache sürümü");
  assert.match(app,/Ödenecek tutar:/,"Şans ve Kamu Fonu ödemelerinde tutar açıkça gösterilmeli");
  assert.match(app,/Ödenecek toplam tutar:/,"Finans Çırağı taksitli ödeme toplamını göstermeli");
@@ -222,11 +222,12 @@ test("şehir kirası tam renk grubu ve ev seviyesine göre doğru hesaplanır",(
  assert.equal(economyModule.cityRent(rents,0,false),20);
 });
 
-test("tapu değeri kira artışını ve 500₺ değer cezasını doğru hesaplar",()=>{
- assert.equal(economyModule.currentDeedValue(1500,{totalRentEarned:4999,valuePenalty:0}),1500);
- assert.equal(economyModule.currentDeedValue(1500,{totalRentEarned:5000,valuePenalty:0}),1700);
- assert.equal(economyModule.currentDeedValue(1500,{totalRentEarned:10000,valuePenalty:500}),1400);
- assert.equal(economyModule.currentDeedValue(500,{totalRentEarned:0,valuePenalty:600}),-100);
+test("tapu değeri her 2500₺ kira için 300₺ artar ve 700₺ değer cezasını doğru hesaplar",()=>{
+ assert.equal(economyModule.currentDeedValue(1500,{totalRentEarned:2499,valuePenalty:0}),1500);
+ assert.equal(economyModule.currentDeedValue(1500,{totalRentEarned:2500,valuePenalty:0}),1800);
+ assert.equal(economyModule.currentDeedValue(1500,{totalRentEarned:5000,valuePenalty:0}),2100);
+ assert.equal(economyModule.currentDeedValue(1500,{totalRentEarned:5000,valuePenalty:700}),1400);
+ assert.equal(economyModule.currentDeedValue(500,{totalRentEarned:0,valuePenalty:700}),-200);
 });
 
 test("otel yalnızca tapu değeri başlangıç değerinin iki katına ulaştığında gökdelene yükselir",()=>{
