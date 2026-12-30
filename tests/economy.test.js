@@ -99,3 +99,13 @@ test("tahta fiyatları tek yardımcıyla Türkçe binlik ayıracından güvenle 
 test("ipotek tutarı şehir, ulaşım ve enerji tapularında aynı yüzde 40 kuralını kullanır",()=>{
  for(const price of [500,1500,2000,4500,10000]) assert.equal(economy.mortgage(price),Math.round(price*0.4));
 });
+
+
+test("ev satış iadesi maliyetin yarısıdır ve geçersiz maliyet güvenle sıfır döner",()=>{
+ assert.equal(economy.houseSaleRefund(500),250);
+ assert.equal(economy.houseSaleRefund(1000),500);
+ assert.equal(economy.houseSaleRefund(1500),750);
+ assert.equal(economy.houseSaleRefund(2000),1000);
+ assert.equal(economy.houseSaleRefund(null),0);
+ assert.equal(economy.houseSaleRefund(-100),0);
+});
