@@ -1255,7 +1255,8 @@ function updatePlayerPanels(){
    if(profession==="Verilmiş Sadakası Olan"&&!gameState.charityRescueUsed[i]&&gameState.playerAlive[i]){
      if(!rescue){rescue=document.createElement("button");rescue.type="button";rescue.className="charity-rescue-button";panel.querySelector("div").appendChild(rescue);}
      rescue.textContent="🛟 KURTAR";
-     rescue.onclick=event=>{event.stopPropagation();if(onlineState.isOnlineGame&&onlineState.onlineSeat!==gameState.currentPlayer)return;useCharityRescue(i);};
+     rescue.disabled=onlineState.isOnlineGame&&(onlineState.onlineSeat!==i||onlineState.onlineSeat!==gameState.currentPlayer);
+     rescue.onclick=async event=>{event.stopPropagation();if(onlineState.isOnlineGame&&(onlineState.onlineSeat!==i||onlineState.onlineSeat!==gameState.currentPlayer))return;if(useCharityRescue(i))await syncOnlineMutation();};
    }else if(rescue){rescue.remove();}
    if(profession){
      if(!job){job=document.createElement("em");job.className="player-profession";panel.querySelector("div").appendChild(job);}
