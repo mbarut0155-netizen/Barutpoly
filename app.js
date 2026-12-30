@@ -1277,7 +1277,7 @@ const tradeModal=document.createElement("div");
 tradeModal.id="tradeModal";tradeModal.className="deed-overlay hidden";
 document.body.appendChild(tradeModal);
 const tradeWizard={target:null,requested:[],offered:[],step:""};
-const tradeSnapshotState={tradeSnapshotState.lastIncomingTradeId:null,tradeSnapshotState.lastHandledTradeResultId:null};
+const tradeSnapshotState={lastIncomingTradeId:null,lastHandledTradeResultId:null};
 function tradeEscape(value){return String(value??"").replace(/[&<>\"\']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","\'":"&#39;"}[ch]));}
 function tradeAssetList(owner){return Object.keys(gameState.propertyOwnership).map(Number).filter(i=>{const deed=gameState.propertyOwnership[i];return deed&&deed.owner===owner&&(deed.coOwner===undefined||deed.coOwner===null)&&!(Number(deed.houses)||0);}).sort((x,y)=>x-y);}
 function tradeAssetStatus(i){const deed=gameState.propertyOwnership[i];return deed?.mortgaged?"İPOTEKLİ":"İPOTEKSİZ";}
