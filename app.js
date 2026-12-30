@@ -1148,10 +1148,7 @@ async function showPublicFundCard(player){
  return new Promise(resolve=>{const close=async()=>{chanceCardModal.classList.add("hidden");$("closeChanceCard").removeEventListener("click",close);if(card.special==="advance3")await publicFundMove(player,3);if(card.special==="nearestTax"){let d=1;while(d<=boardState.tileOrder.length&&spaces[boardState.tileOrder[(gameState.pawnPositions[player]+d)%boardState.tileOrder.length]]?.[0]!=="Vergi")d++;if(d<=boardState.tileOrder.length)await publicFundMove(player,d);}gameState.publicFundDeck.push(card);kicker.textContent=old;$("chanceCardArt").innerHTML="";$("closeChanceCard").textContent="KAPAT";updatePlayerPanels();resolve();};$("closeChanceCard").addEventListener("click",close,{once:true});});
 }
 
-function nextActivePlayer(from){
- for(let step=1;step<=pawnNames.length;step++){const candidate=(from+step)%pawnNames.length;if(gameState.playerAlive[candidate])return candidate;}
- return -1;
-}
+function nextActivePlayer(from){return BarutpolyTurns.nextActivePlayer(from,gameState.playerAlive);}
 function syncTurnUI(){
  const finished=gameState.gameFinished||gameState.currentPlayer<0||!gameState.playerAlive[gameState.currentPlayer];
  $("turnName").textContent=finished?"Oyun bitti":pawnNames[gameState.currentPlayer];
