@@ -664,7 +664,7 @@ const professionIcons=BarutpolyProfessions.icons;
 
 const fieldSpaceIndices=BarutpolyBoard.fieldSpaceIndices;
 const transportNames=BarutpolyBoard.transportNames;
-function transportOwnedCount(p){return Object.keys(gameState.propertyOwnership).filter(k=>gameState.propertyOwnership[k]&&BarutpolyEconomy.isDeedOwner(gameState.propertyOwnership[k],p)&&transportNames.includes(spaces[Number(k)]?.[0])).length;}
+function transportOwnedCount(p){return BarutpolyEconomy.countOwned(gameState.propertyOwnership,p,spaces,(index,space)=>transportNames.includes(space?.[0]),true);}
 function selectLogisticsStar(i){const p=gameState.pawnProfessions.findIndex(x=>x==="Lojistik Kralı");if(p<0||gameState.currentPlayer!==p||transportOwnedCount(p)!==4||gameState.propertyOwnership[i]?.owner!==p){$("rollResult").textContent="Yıldız seçmek için dört ulaşım kartının tamamına sahip olmalısın.";return false;}gameState.logisticsStarredCard=i;refreshTransportStars();$("rollResult").textContent=spaces[i][0]+" yıldızlı kartın oldu.";return true;}
 function refreshTransportStars(){transportNames.forEach(name=>{const i=spaces.findIndex(s=>s[0]===name),tile=document.querySelector('.tile[data-slot="'+boardState.tileOrder.indexOf(i)+'"]');if(!tile)return;const b=tile.querySelector(".transport-star-button"),p=gameState.pawnProfessions.findIndex(x=>x==="Lojistik Kralı"),star=gameState.logisticsStarredCard===i&&p>=0;tile.classList.remove("transport-starred");if(b){b.textContent=star?"★":"☆";b.classList.toggle("is-starred",star);b.disabled=p<0||gameState.currentPlayer!==p||transportOwnedCount(p)!==4||gameState.propertyOwnership[i]?.owner!==p;}});}
 
