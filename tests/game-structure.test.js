@@ -222,6 +222,7 @@ test("tur sırası iflas eden oyuncuları atlar ve son oyuncuyu belirler",()=>{
  assert.equal(turnsModule.remainingPlayers([true,false,true,false]),2);
  assert.equal(turnsModule.remainingPlayers([false,false,false,false]),0);
  assert.match(app,/BarutpolyTurns\.nextActivePlayer/);
+ assert.match(app,/BarutpolyTurns\.remainingPlayers/);
 });
 
 test("dört oyuncunun başlangıç adları ve piyon renkleri tanımlıdır",()=>{
