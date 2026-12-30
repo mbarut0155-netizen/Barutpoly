@@ -1,0 +1,132 @@
+-- Barutpoly online rooms (Supabase)
+-- Run this file in Supabase SQL Editor. Enable Anonymous Sign-Ins and Realtime for public.game_rooms.
+
+create table if not exists public.game_rooms (
+  id uuid primary key default gen_random_uuid(),
+  room_code text not null unique check (room_code ~ '^[0-9]{6}$'),
+  host_id uuid not null,
+  players jsonb not null default '[]'::jsonb,
+  state jsonb,
+  state_version bigint not null default 0,
+  status text not null default 'waiting' check (status in ('waiting','playing','finished')),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+alter table public.game_rooms enable row level security;
+drop policy if exists "room members can read their room" on public.game_rooms;
+create policy "room members can read their room" on public.game_rooms
+for select to authenticated
+using (
+  host_id = auth.uid()
+  or exists (
+    select 1 from jsonb_array_elements(players) p
+    where p->>'user_id' = auth.uid()::text
+  )
+);
+
+create or replace function public.create_barutpoly_room(p_name text)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_code text;
+  v_room public.game_rooms;
+begin
+  if auth.uid() is null then raise exception 'Oturum bulunamadı.'; end if;
+  if length(trim(coalesce(p_name,''))) < 2 or length(trim(p_name)) > 20 then
+    raise exception 'Oyuncu adı 2-20 karakter olmalı.';
+  end if;
+  loop
+    v_code := lpad((floor(random()*1000000))::int::text,6,'0');
+    exit when not exists(select 1 from public.game_rooms where room_code=v_code and status <> 'finished');
+  end loop;
+  insert into public.game_rooms(room_code,host_id,players)
+  values(v_code,auth.uid(),jsonb_build_array(jsonb_build_object('user_id',auth.uid(),'name',trim(p_name),'seat',0)))
+  returning * into v_room;
+  return jsonb_build_object('id',v_room.id,'code',v_room.room_code,'players',v_room.players,'state',v_room.state,'version',v_room.state_version,'status',v_room.status);
+end;
+$$;
+
+create or replace function public.join_barutpoly_room(p_code text,p_name text)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_room public.game_rooms;
+  v_players jsonb;
+  v_seat int;
+begin
+  if auth.uid() is null then raise exception 'Oturum bulunamadı.'; end if;
+  if length(trim(coalesce(p_name,''))) < 2 or length(trim(p_name)) > 20 then
+    raise exception 'Oyuncu adı 2-20 karakter olmalı.';
+  end if;
+  select * into v_room from public.game_rooms where room_code=trim(p_code) and status='waiting' for update;
+  if not found then raise exception 'Oda bulunamadı veya oyun başlamış.'; end if;
+  if exists(select 1 from jsonb_array_elements(v_room.players) p where p->>'user_id'=auth.uid()::text) then
+    return jsonb_build_object('id',v_room.id,'code',v_room.room_code,'players',v_room.players,'state',v_room.state,'version',v_room.state_version,'status',v_room.status);
+  end if;
+  if jsonb_array_length(v_room.players)>=4 then raise exception 'Oda dolu. En fazla 4 oyuncu katılabilir.'; end if;
+  v_seat := jsonb_array_length(v_room.players);
+  v_players := v_room.players || jsonb_build_array(jsonb_build_object('user_id',auth.uid(),'name',trim(p_name),'seat',v_seat));
+  update public.game_rooms set players=v_players,updated_at=now() where id=v_room.id returning * into v_room;
+  return jsonb_build_object('id',v_room.id,'code',v_room.room_code,'players',v_room.players,'state',v_room.state,'version',v_room.state_version,'status',v_room.status);
+end;
+$$;
+
+create or replace function public.start_barutpoly_game(p_room_id uuid,p_initial_state jsonb)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare v_room public.game_rooms;
+begin
+  select * into v_room from public.game_rooms where id=p_room_id for update;
+  if not found or v_room.host_id <> auth.uid() then raise exception 'Yalnızca oda sahibi oyunu başlatabilir.'; end if;
+  if jsonb_array_length(v_room.players)<2 then raise exception 'Oyun için en az 2 oyuncu gerekli.'; end if;
+  if v_room.status <> 'waiting' then raise exception 'Oyun zaten başlatılmış.'; end if;
+  update public.game_rooms set state=p_initial_state,status='playing',state_version=state_version+1,updated_at=now()
+  where id=p_room_id returning * into v_room;
+  return jsonb_build_object('state',v_room.state,'version',v_room.state_version,'status',v_room.status,'players',v_room.players);
+end;
+$$;
+
+create or replace function public.publish_barutpoly_state(p_room_id uuid,p_state jsonb,p_expected_version bigint)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_room public.game_rooms;
+  v_turn int;
+  v_active_user text;
+begin
+  select * into v_room from public.game_rooms where id=p_room_id for update;
+  if not found or v_room.status <> 'playing' then raise exception 'Aktif oyun bulunamadı.'; end if;
+  if v_room.state_version <> p_expected_version then raise exception 'Oyun güncellendi. Son durumu yeniden yükleyin.'; end if;
+  v_turn := greatest(0,least(3,coalesce((p_state->>'currentPlayer')::int,0)));
+  v_active_user := v_room.players->v_turn->>'user_id';
+  if v_active_user is distinct from auth.uid()::text then
+    raise exception 'Sırası olmayan oyuncu oyun durumunu değiştiremez.';
+  end if;
+  update public.game_rooms
+  set state=p_state,
+      status=case when coalesce((p_state->>'gameFinished')::boolean,false) then 'finished' else 'playing' end,
+      state_version=state_version+1,updated_at=now()
+  where id=p_room_id returning * into v_room;
+  return jsonb_build_object('state',v_room.state,'version',v_room.state_version,'status',v_room.status);
+end;
+$$;
+
+grant execute on function public.create_barutpoly_room(text) to authenticated;
+grant execute on function public.join_barutpoly_room(text,text) to authenticated;
+grant execute on function public.start_barutpoly_game(uuid,jsonb) to authenticated;
+grant execute on function public.publish_barutpoly_state(uuid,jsonb,bigint) to authenticated;
+
+alter publication supabase_realtime add table public.game_rooms;
