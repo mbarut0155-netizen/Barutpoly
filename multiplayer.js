@@ -65,6 +65,12 @@
   api.version=Number(result.version)||api.version+1;
   return result;
  }
+ async function respondToTrade(roomId,offerId,accept){
+  const result=await rpc("respond_barutpoly_trade",{p_room_id:roomId,p_offer_id:String(offerId),p_accept:!!accept,p_expected_version:api.version});
+  api.version=Number(result.version)||api.version+1;
+  if(api.room){api.room.state=result.state;api.room.status=result.status||api.room.status;}
+  return result;
+ }
  async function resumeRoom(code,name){return await joinRoom(code,name);}
  function disconnect(){
   if(api.client&&api.subscription)api.client.removeChannel(api.subscription);
