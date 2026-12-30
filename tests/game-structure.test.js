@@ -54,6 +54,15 @@ test("oyuncu bakiyeleri ve kazanç toplamları gameState içinde tutulur",()=>{
  }
 });
 
+test("çevrim içi tapu profili işlemleri (ipotek, ev alım/satım ve ulaşım yıldızı) anında eşitlenir",()=>{
+ assert.match(app,/async function syncOnlineMutation\(\)/);
+ assert.match(app,/toggleAssetMortgage["']\)\.addEventListener\("click",async/);
+ assert.match(app,/sellAssetHouse["']\)\.addEventListener\("click",async/);
+ assert.match(app,/buildAssetHouse["']\)\.addEventListener\("click",async/);
+ assert.match(app,/selectLogisticsStar\(i\).*syncOnlineMutation\(\)/);
+ assert.ok((app.match(/await syncOnlineMutation\(\)/g)||[]).length>=3);
+});
+
 test("oyun sırası ve bitiş durumu gameState içinde tutulur",()=>{
  for(const name of ["currentPlayer","gameFinished"]) {
   assert.match(app,new RegExp("gameState\\."+name+"\\b"));
