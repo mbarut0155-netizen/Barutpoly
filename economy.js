@@ -6,6 +6,6 @@
  const CITY_TO_PRICE={};Object.keys(RENT_GROUPS).forEach(price=>RENT_GROUPS[price].forEach(city=>CITY_TO_PRICE[city]=Number(price)));
  const CITY_TO_HOUSE={};Object.keys(HOUSE_COSTS).forEach(cost=>HOUSE_COSTS[cost].forEach(city=>CITY_TO_HOUSE[city]=Number(cost)));
  function groupByColor(spaceList){const groups=Object.create(null);spaceList.forEach((space,index)=>{const color=space?.[3];if(!color)return;(groups[color]||(groups[color]=[])).push({s:space,n:index});});return groups;}
- const api={rentTable(city){return RENT_TABLES[CITY_TO_PRICE[city]]||[0,0,0,0,0,0,0,0];},houseCost(city){return CITY_TO_HOUSE[city]??null;},transportRents:[500,1000,1500,2000],mortgage(price){return Math.round((Number(price)||0)*0.4);},cityBasePrice(city){return CITY_TO_PRICE[city]??null;},groupByColor};
+ const api={rentTable(city){return RENT_TABLES[CITY_TO_PRICE[city]]||[0,0,0,0,0,0,0,0];},houseCost(city){return CITY_TO_HOUSE[city]??null;},transportRents:[500,1000,1500,2000],mortgage(price){return Math.round((Number(price)||0)*0.4);},currentDeedValue(base,owner){const earned=Math.max(0,Math.floor((Number(owner?.totalRentEarned)||0)/5000));return (Number(base)||0)+earned*200-(Number(owner?.valuePenalty)||0);},shouldUpgradeToSkyscraper(base,owner,value){return !!owner&&Number(owner.houses)>=5&&Number(owner.houses)<6&&Number(base)>0&&Number(value)>=Number(base)*2;},cityBasePrice(city){return CITY_TO_PRICE[city]??null;},groupByColor};
  root.BarutpolyEconomy=api;if(typeof module!=="undefined"&&module.exports)module.exports=api;
 })(typeof window!=="undefined"?window:globalThis);
