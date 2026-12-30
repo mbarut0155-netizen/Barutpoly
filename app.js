@@ -936,8 +936,8 @@ async function showChanceCard(playerIndex){
   return new Promise(resolve=>{
    const close=async()=>{
     if(!returnedToDeck){
-     await Promise.all(playerAlive.map(async (alive,opponent)=>{
-      if(!alive||opponent===playerIndex)return;
+     for(const opponent of playerAlive.map((alive,index)=>alive?index:-1).filter(index=>index>=0)){
+      if(opponent===playerIndex)continue;
       let points=0;
       Object.keys(propertyOwnership).forEach(key=>{
        const deed=propertyOwnership[key],space=spaces[Number(key)];
@@ -962,7 +962,7 @@ async function showChanceCard(playerIndex){
         forcedBankruptcyNotice(opponent);
        }else paidTotal+=shortfall;
       }
-     }));
+     }
      chanceDeck.push(card);returnedToDeck=true;
      updatePlayerPanels();
      $("chanceCardDescription").textContent="Enerji Baronunun Çırağı etkisi tamamlandı. Diğer oyunculardan "+paidTotal.toLocaleString("tr-TR")+" ₺ tahsil edildi; eksik kalan tutarlar borç olarak kaydedildi. Kart Şans destesine geri döndü.";
