@@ -85,3 +85,12 @@ test("ulaşım tapusu sayımı ipotekli kartları da lojistik sahiplik hesabına
  assert.equal(economy.countOwned(ownership,0,spaces,isTransport),1);
  assert.equal(economy.countOwned(ownership,0,spaces,isTransport,true),2);
 });
+
+
+test("tahta fiyatları tek yardımcıyla Türkçe binlik ayıracından güvenle okunur",()=>{
+ assert.equal(economy.priceValue("2.000"),2000);
+ assert.equal(economy.priceValue("1.500"),1500);
+ assert.equal(economy.priceValue("2000"),2000);
+ assert.equal(economy.priceValue(null),0);
+ assert.equal(economy.priceValue("geçersiz"),0);
+});
