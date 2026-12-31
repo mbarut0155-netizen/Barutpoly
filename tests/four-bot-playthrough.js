@@ -306,6 +306,10 @@ async function waitForTurn(pages, timeoutMs=35000){
     await fifthPage.waitForFunction(()=>document.querySelector("#roomCode")?.textContent.trim().match(/^\d{6}$/),{timeout:15000});
     const departureCode=await fifthPage.locator("#roomCode").textContent();
     await pages[0].reload({waitUntil:"domcontentloaded"});
+    // The reload correctly restores the previous finished game. Leave it
+    // explicitly before navigating to the separate departure test room.
+    await pages[0].waitForFunction(()=>!document.querySelector("#game")?.classList.contains("hidden"),{timeout:15000});
+    await pages[0].click("#exitGame");
     await pages[0].click("#joinRoom");
     await pages[0].locator("#roomPlayerName").fill("Departing Bot");
     await pages[0].locator("#joinRoomCode").fill(departureCode.trim());
