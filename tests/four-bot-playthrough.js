@@ -244,9 +244,11 @@ async function waitForTurn(pages, timeoutMs=35000){
       bankruptcies++;
       await sleep(700);
     }
-    await pages[0].waitForFunction(()=>gameState.gameFinished===true,{timeout:15000});
-    const final=await pages[0].evaluate(()=>({alive:gameState.playerAlive,balances:gameState.pawnBalances,currentPlayer:gameState.currentPlayer,result:document.querySelector("#rollResult")?.textContent}));
-    if(final.alive.filter(Boolean).length!==1)throw new Error("İflas sonrası tek kazanan kalmadı: "+JSON.stringify(final));
+    const finishSync=await Promise.all(pages.map(page=>page.waitForFunction(()=>gameState.gameFinished===true,{timeout:15000}).then(()=>true).catch(()=>false)));
+    const finalStates=await Promise.all(pages.map(page=>page.evaluate(()=>({seat:onlineState.onlineSeat,finished:gameState.gameFinished,alive:gameState.playerAlive,currentPlayer:gameState.currentPlayer,result:document.querySelector("#rollResult")?.textContent}))));
+    if(finishSync.some(done=>!done))throw new Error("Oyun bitişi tüm telefonlara ulaşmadı: "+JSON.stringify(finalStates));
+    const final=finalStates[0];
+    if(final.alive.filter(Boolean).length!==1||final.currentPlayer!==-1)throw new Error("İflas sonrası tek kazanan kalmadı: "+JSON.stringify(final));
     console.log("İflas senaryosu tamamlandı: "+JSON.stringify(final));
     console.log("DÖRT BOT TESTİ BAŞARILI.");
   }catch(error){
