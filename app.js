@@ -1876,6 +1876,8 @@ async function submitAgreementOffer(type,details={}){
  const a=gameState.activeAgreement;if(!a)return false;
  const approver=a.approver??a.recipient;
  gameState.pendingAgreementOffer={id:crypto.randomUUID?crypto.randomUUID():"agreement-"+Date.now(),type,status:"pending",payer:a.payer,approver,recipient:approver,amount:a.amount,spaceIndex:a.spaceIndex,propertyName:a.propertyName,...details};
+ deedPaymentSelection.classList.add("hidden");
+ coOwnershipSelection.classList.add("hidden");
  agreementMenu.classList.add("hidden");
  $("rollResult").textContent="Ödeme anlaşması "+pawnNames[approver]+" oyuncusunun onayına gönderildi.";
  if(!await syncOnlineMutation())return false;
@@ -1942,6 +1944,7 @@ function handleAgreementSnapshot(){
   agreementSnapshotState.lastProcessedOfferId=offer.id;
   const type=offer.type;gameState.pendingAgreementOffer=null;gameState.pendingDeedPayment=null;gameState.pendingCoOwnership=null;
   installmentApproval.classList.add("hidden");deedPaymentApproval.classList.add("hidden");coOwnershipApproval.classList.add("hidden");
+  deedPaymentSelection.classList.add("hidden");coOwnershipSelection.classList.add("hidden");
   if(type==="installment"){
    const modal=gameState.activeAgreement?.modal;if(modal?.classList)modal.classList.remove("hidden");
    $("rollResult").textContent=pawnNames[offer.approver]+" taksitli ödeme teklifini reddetti. Normal kira ödemesi devam ediyor.";
