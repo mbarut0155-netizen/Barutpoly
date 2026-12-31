@@ -143,14 +143,15 @@ async function waitForTurn(pages, timeoutMs=35000){
           await BarutpolyMultiplayer.publishState(onlineState.activeOnlineRoom.id,snapshot);
         });
         await sleep(1200);
+        const tradeIndices=await pages[0].evaluate(()=>({a:BarutpolyBoard.spaces.findIndex(x=>x[0]==="Adana"),b:BarutpolyBoard.spaces.findIndex(x=>x[0]==="Sinop")}));
         await pages[0].evaluate(()=>openPlayerAssets(0));
         await pages[0].click("#openTradeButton");
         await pages[0].click('[data-trade-player="1"]');
         const requested=await pages[0].locator('.trade-asset-list input[value]').count();
         if(requested<1)throw new Error("Bot 1'in takasa uygun tapusu görünmedi.");
-        await pages[0].locator('.trade-asset-list input[value]').first().check();
+        await pages[0].locator('.trade-asset-list input[value="'+tradeIndices.b+'"]').check();
         await pages[0].click("#tradeDone");
-        await pages[0].locator('.trade-asset-list input[value]').first().check();
+        await pages[0].locator('.trade-asset-list input[value="'+tradeIndices.a+'"]').check();
         await pages[0].click("#tradeDone");
         await pages[1].waitForSelector("#acceptTrade",{timeout:15000});
         await pages[1].click("#acceptTrade");
