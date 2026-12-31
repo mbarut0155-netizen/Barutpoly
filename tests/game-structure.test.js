@@ -166,7 +166,7 @@ test("index ve servis çalışanı aynı sürümdeki tüm dosyaları yükler",()
  const positions=names.map(name=>html.indexOf(name));
  assert.ok(positions.every(p=>p>=0));
  assert.deepEqual([...positions],[...positions].sort((a,b)=>a-b));
- assert.match(sw,/const CACHE='barutpoly-v218'/);
+ assert.match(sw,/const CACHE='barutpoly-v220'/);
  for(const name of names) assert.ok(sw.includes("./"+name+"?v=220"),name+" cache sürümü");
  assert.match(app,/Ödenecek tutar:/,"Şans ve Kamu Fonu ödemelerinde tutar açıkça gösterilmeli");
  assert.match(app,/Ödenecek toplam tutar:/,"Finans Çırağı taksitli ödeme toplamını göstermeli");
@@ -326,7 +326,7 @@ test("oyuncular arası tapu takası iki aşamalı teklif ve alıcı onayıyla ç
 
 
 test("takas varlık değerleri, set bonusu ve nakit farkı hesaplanıp anında tahsil edilir",()=>{
- assert.match(app,/function tradeValueOfAsset/);assert.match(app,/function tradeSetBonus/);assert.match(app,/bonus\+=5000/);assert.match(app,/function tradeValuation/);assert.match(app,/recipientCash:Math\.max/);assert.match(app,/recipientCanPay=valuation\.recipientCash<=gameState\.pawnBalances\[offer\.to\]/);assert.match(app,/pawnBalances\[offer\.to\]-=valuation\.recipientCash/);assert.match(app,/pawnBalances\[offer\.from\]-=valuation\.proposerCash/);assert.match(app,/nakit fark hemen tahsil edilir/);
+ assert.match(app,/function tradeValueOfAsset/);assert.match(app,/function tradeSetBonus\(receiver,incoming\)\{return BarutpolyEconomy\.tradeSetBonus\(spaces,gameState\.propertyOwnership,receiver,incoming\);\}/);assert.match(economyModule,/tradeSetBonus\(spaceList,ownership,receiver,incoming\)/);assert.match(app,/function tradeValuation/);assert.match(app,/recipientCash:Math\.max/);assert.match(app,/recipientCanPay=valuation\.recipientCash<=gameState\.pawnBalances\[offer\.to\]/);assert.match(app,/pawnBalances\[offer\.to\]-=valuation\.recipientCash/);assert.match(app,/pawnBalances\[offer\.from\]-=valuation\.proposerCash/);assert.match(app,/nakit fark hemen tahsil edilir/);
 });
 
 test("Gayrimenkul Kralı set tamamlanana kadar tapu başına en fazla 3 ev diker; set tamamlanınca normal denge kuralı uygulanır",()=>{
@@ -377,9 +377,9 @@ test("zar atma kilidi zar animasyonundan önce devreye girer ve görünür anima
  assert.match(css,/\.dice-display\.dice-rolling/);
 });
 
-test("v217 dosya ve servis çalışanı sürümleri birbiriyle uyumludur",()=>{
+test("v220 dosya ve servis çalışanı sürümleri birbiriyle uyumludur",()=>{
  assert.match(htmlSource,/app\.js\?v=220/);
- assert.match(swSource,/const CACHE='barutpoly-v218'/);
+ assert.match(swSource,/const CACHE='barutpoly-v220'/);
  for(const name of ["board.js","economy.js","cards.js","styles.css","professions.js","state.js","turns.js","players.js","multiplayer-config.js","multiplayer.js","app.js"])assert.ok(swSource.includes("./"+name+"?v=220"),name);
 });
 
