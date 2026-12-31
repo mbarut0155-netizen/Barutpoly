@@ -187,8 +187,14 @@ async function waitForTurn(pages, timeoutMs=35000){
     let bankruptcies=0;
     while(bankruptcies<3&&!await pages[0].evaluate(()=>gameState.gameFinished)){
       const seat=await waitForTurn(pages);
-      await pages[seat].click("#bankruptPlayer");
-      await sleep(700);
+      const didBankrupt=await pages[seat].evaluate(()=>{
+        const button=document.querySelector("#bankruptPlayer");
+        if(!button||button.disabled)return false;
+        button.click();
+        return true;
+      });
+      if(!didBankrupt)continue;
+      await pages[seat].waitForFunction(()=>!gameState.playerAlive[onlineState.onlineSeat]||gameState.gameFinished,{timeout:10000});
       bankruptcies++;
       await sleep(700);
     }
