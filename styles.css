@@ -988,3 +988,325 @@ body{background:radial-gradient(ellipse at 50% 8%,#3a2b20 0,#15151c 42%,#07080c 
 .trade-asset-list .asset-group{margin-bottom:9px}
 .trade-asset-list .asset-group-row{padding:10px 8px 10px 12px}
 @media(max-width:560px){.player-assets-list .asset-group-row>em,.trade-asset-list .asset-group-row>em{font-size:7px;padding:3px 5px}.asset-group-head b{font-size:10px}.asset-group{padding:6px}}
+
+
+/* BARUTPOLY SCENIC WORLD — outdoor park environment around the board */
+:root{
+ --park-deep:#173d2a;
+ --park-mid:#28613a;
+ --park-light:#6f9b4e;
+ --road:#343a35;
+ --road-edge:#d5c69a;
+}
+html{background:#10251a}
+body{
+ position:relative;
+ isolation:isolate;
+ overflow-x:hidden;
+ background:
+  radial-gradient(ellipse at 12% 18%,#83a85a55 0 3%,transparent 18%),
+  radial-gradient(ellipse at 88% 12%,#a1b96a40 0 4%,transparent 20%),
+  radial-gradient(ellipse at 8% 78%,#4c874b66 0 5%,transparent 23%),
+  radial-gradient(ellipse at 92% 82%,#6b9b4c55 0 5%,transparent 22%),
+  linear-gradient(145deg,#173d2a 0%,#2e673d 32%,#1b4a31 68%,#102b20 100%);
+ background-attachment:fixed;
+}
+body:before{
+ content:"";
+ position:fixed;
+ z-index:-1;
+ inset:-8%;
+ pointer-events:none;
+ opacity:.9;
+ background:
+  radial-gradient(ellipse at 50% 50%,transparent 0 38%,#10291c55 100%),
+  radial-gradient(ellipse at 18% 28%,#a0b86b55 0 1.2%,transparent 1.8%),
+  radial-gradient(ellipse at 23% 33%,#6d9a4d88 0 2.4%,transparent 3%),
+  radial-gradient(ellipse at 80% 22%,#91ad5a66 0 2%,transparent 2.8%),
+  radial-gradient(ellipse at 84% 27%,#477c3f99 0 3%,transparent 3.8%),
+  radial-gradient(ellipse at 13% 78%,#8ba95a66 0 2.5%,transparent 3.2%),
+  radial-gradient(ellipse at 88% 78%,#a4b86b55 0 2.2%,transparent 3%),
+  linear-gradient(112deg,transparent 0 16%,#27342e 16.2% 19.2%,#d0c29a 19.25% 19.65%,#59624d 19.7% 20.1%,transparent 20.2% 100%),
+  linear-gradient(18deg,transparent 0 69%,#29342f 69.2% 72.4%,#d0c29a 72.45% 72.8%,#59624d 72.85% 73.2%,transparent 73.3% 100%);
+ filter:saturate(1.12);
+}
+.app-shell{
+ position:relative;
+ z-index:0;
+ max-width:1280px;
+ padding-left:clamp(10px,2vw,24px);
+ padding-right:clamp(10px,2vw,24px);
+}
+.topbar{
+ padding:10px 14px 16px;
+ border:1px solid #d8c58b55;
+ border-radius:0 0 20px 20px;
+ background:linear-gradient(110deg,#102b20dd,#173b2bdc 55%,#10251ddd);
+ box-shadow:0 10px 28px #06150d88,inset 0 1px #ffffff22;
+ backdrop-filter:blur(12px);
+}
+.brand-mark{
+ border-color:#e4c477;
+ background:linear-gradient(145deg,#426b3e,#172d20);
+ color:#ffe5a4;
+}
+.brand{color:#fff4d8;text-shadow:0 2px 12px #0008}
+.tagline{color:#d0dfbd}
+.game{
+ position:relative;
+ isolation:isolate;
+ margin:18px 0 0;
+ padding:clamp(10px,2vw,22px);
+ border:1px solid #b8d18a88;
+ border-radius:28px;
+ background:
+  radial-gradient(ellipse at 15% 8%,#8cae5a55,transparent 35%),
+  radial-gradient(ellipse at 88% 90%,#8eaa5a44,transparent 34%),
+  linear-gradient(145deg,#315f39f2,#1d4b32f5 48%,#163c2bf5);
+ box-shadow:0 24px 65px #06180fb8,inset 0 2px 1px #ffffff2b,inset 0 -10px 30px #071b10aa;
+}
+.game:before{
+ content:"";
+ position:absolute;
+ z-index:-1;
+ inset:0;
+ border-radius:inherit;
+ pointer-events:none;
+ opacity:.75;
+ background:
+  linear-gradient(118deg,transparent 0 7%,#303b32 7.2% 10.3%,#d7c89d 10.35% 10.7%,#59614e 10.75% 11.1%,transparent 11.2% 100%),
+  linear-gradient(28deg,transparent 0 86%,#303b32 86.2% 89.4%,#d7c89d 89.45% 89.8%,#59614e 89.85% 90.2%,transparent 90.3% 100%),
+  radial-gradient(ellipse at 4% 50%,#a3bd6a55 0 2%,transparent 2.8%),
+  radial-gradient(ellipse at 96% 48%,#a3bd6a55 0 2%,transparent 2.8%);
+}
+.game>*{position:relative}
+.game-head h2{color:#fff2d1;text-shadow:0 2px 12px #071b10}
+.game-head .eyebrow{color:#f1d58e}
+.turn-pill{
+ background:linear-gradient(135deg,#183d2bdf,#10281fdf);
+ border-color:#d8c17b;
+ box-shadow:0 4px 14px #07180e88,inset 0 1px #ffffff22;
+}
+.players{gap:clamp(6px,1vw,12px)}
+.player{
+ background:linear-gradient(145deg,#214a34ed,#102b20ed);
+ border-color:#b7ca8b66;
+ box-shadow:0 6px 15px #07180e77,inset 0 1px #ffffff20;
+}
+.player.active{
+ border-color:#f0d17d;
+ background:linear-gradient(145deg,#355d38,#193b2a);
+ box-shadow:0 0 0 1px #f0d17d44,0 0 22px #e2c36b44,inset 0 1px #ffffff33;
+}
+.player b{color:#fff5df}
+.player small{color:#f4d88e}
+.board-wrap{
+ position:relative;
+ margin:clamp(10px,1.8vw,20px) auto;
+ border-color:#e2c77f;
+ box-shadow:0 24px 45px #06140dc9,0 0 0 5px #234d32aa,0 0 0 8px #c4a65d55,inset 0 2px 3px #fff8;
+}
+.board{
+ box-shadow:inset 0 5px 18px #000,0 5px 18px #07170f99;
+}
+.controls .primary,.controls .secondary,.controls .bankrupt-button{
+ box-shadow:0 6px 16px #07170f88;
+}
+footer{
+ color:#d2dfbd;
+ text-shadow:0 2px 5px #06150d;
+}
+footer span{color:#f2d68d}
+@media(max-width:600px){
+ .topbar{border-radius:0 0 14px 14px;padding:8px 9px 12px}
+ .game{margin-top:10px;padding:7px;border-radius:17px}
+ .game:before{opacity:.5}
+ .board-wrap{margin:9px auto}
+ .turn-pill{padding:7px 9px;font-size:10px}
+}
+
+
+/* BARUTPOLY — refined identity and premium card presentation */
+.topbar{
+ display:grid;
+ grid-template-columns:48px minmax(0,1fr) 42px;
+ align-items:center;
+ gap:12px;
+}
+.brand-mark{
+ position:relative;
+ width:46px;height:46px;
+ border-radius:15px;
+ display:grid;place-items:center;
+ color:#fff0c4;
+ font-family:Georgia,serif;
+ font-size:29px;font-weight:900;
+ border:1px solid #f1d28a;
+ background:
+  radial-gradient(circle at 32% 24%,#fff3c4 0 3%,transparent 4%),
+  linear-gradient(145deg,#6d552b 0%,#2b442f 42%,#10271d 100%);
+ box-shadow:inset 0 2px 3px #fff7,inset 0 -5px 9px #07160f,0 5px 16px #06140d99,0 0 0 3px #d4ad6230;
+ text-shadow:0 2px 3px #1a1208;
+}
+.brand-mark:before{
+ content:"";position:absolute;inset:4px;border:1px solid #f5dfa477;border-radius:11px;pointer-events:none;
+}
+.brand-stage{min-width:0;text-align:left;align-items:flex-start;gap:0}
+.brand-stage .brand{
+ position:relative;
+ display:inline-block;
+ font-family:Georgia,"Times New Roman",serif;
+ font-size:clamp(25px,5vw,42px);
+ font-weight:1000;
+ letter-spacing:clamp(1px,.65vw,5px);
+ line-height:1;
+ color:#ffe6a8;
+ background:linear-gradient(180deg,#fff4cf 0%,#f5d78f 34%,#c18b3f 72%,#f6dfa6 100%);
+ -webkit-background-clip:text;background-clip:text;
+ -webkit-text-fill-color:transparent;
+ filter:drop-shadow(0 2px 0 #6e461d) drop-shadow(0 5px 6px #000b);
+}
+.brand-stage .brand:after{
+ content:"";position:absolute;left:1%;right:1%;bottom:-6px;height:1px;
+ background:linear-gradient(90deg,transparent,#e5c276,#fff0bf,#e5c276,transparent);
+ opacity:.85;
+}
+.brand-stage .tagline{
+ margin-top:10px;
+ color:#d9dfc5;
+ font-size:9px;
+ font-weight:800;
+ letter-spacing:2.3px;
+ text-transform:uppercase;
+ text-shadow:0 2px 5px #000a;
+}
+.icon-btn{
+ border:1px solid #d7bd7b88;
+ background:linear-gradient(145deg,#31583a,#132b20);
+ box-shadow:inset 0 1px #fff3,0 4px 12px #06150d88;
+}
+@media(max-width:600px){
+ .topbar{grid-template-columns:36px minmax(0,1fr) 36px;gap:9px;padding-bottom:13px}
+ .brand-mark{width:35px;height:35px;border-radius:11px;font-size:22px}
+ .brand-mark:before{inset:3px;border-radius:8px}
+ .brand-stage{align-items:flex-start}
+ .brand-stage .brand{font-size:clamp(22px,7vw,31px);letter-spacing:1.5px}
+ .brand-stage .tagline{font-size:7px;letter-spacing:1.1px;margin-top:8px}
+ .icon-btn{width:36px;height:36px;border-radius:11px}
+}
+/* Card surfaces: preserve every existing photograph and card content */
+.deed-card,.chance-card-panel,.player-asset-card.deed-card{
+ border:1px solid #e0bf76;
+ border-radius:20px;
+ background:
+  linear-gradient(145deg,#ffffff0b,transparent 34%),
+  linear-gradient(155deg,#344b39 0%,#1b2b24 34%,#101713 100%);
+ box-shadow:0 25px 75px #000e,0 0 0 3px #d5ad5630,inset 0 1px 1px #fff4,inset 0 -8px 18px #0008;
+}
+.deed-card{position:relative;isolation:isolate}
+.deed-card:before,.chance-card-panel:before{
+ content:"";position:absolute;inset:6px;border:1px solid #e7cb8b35;border-radius:14px;pointer-events:none;z-index:2;
+}
+.deed-photo,.chance-card-art{
+ border:1px solid #e2c27c;
+ border-radius:13px 13px 4px 4px;
+ box-shadow:inset 0 2px 4px #fff3,inset 0 -14px 22px #0008,0 5px 16px #0008;
+ background-clip:padding-box;
+}
+.deed-photo:after{background:linear-gradient(180deg,transparent 40%,#08100be8 100%)}
+.chance-card-panel{position:relative;isolation:isolate;padding:20px}
+.chance-card-panel h2{letter-spacing:.3px;text-shadow:0 2px 8px #0009}
+.chance-card-panel p{color:#f2ead8}
+.player-asset-card.deed-card{border-radius:14px}
+.player-asset-card .deed-photo{border-radius:10px 10px 3px 3px}
+
+
+/* Lightweight cinematic transitions and roadside life */
+.room-panel{position:relative;isolation:isolate;overflow:hidden}
+.room-panel:not(.hidden){
+ animation:roomPortalIn .72s cubic-bezier(.18,.78,.2,1) both;
+}
+.room-panel:after{
+ content:"";position:absolute;inset:7px;border:1px solid #e8cc8955;
+ border-radius:14px;pointer-events:none;opacity:0;
+}
+.room-panel:not(.hidden):after{animation:portalFrameIn .9s ease-out .08s both}
+.room-panel>*{position:relative;z-index:1}
+@keyframes roomPortalIn{
+ 0%{opacity:0;transform:perspective(700px) rotateX(7deg) translateY(22px) scale(.965);filter:brightness(.72)}
+ 65%{opacity:1;transform:perspective(700px) rotateX(-1deg) translateY(-2px) scale(1.008);filter:brightness(1.08)}
+ 100%{opacity:1;transform:none;filter:none}
+}
+@keyframes portalFrameIn{
+ 0%{opacity:0;inset:22px}
+ 65%{opacity:.9;inset:7px}
+ 100%{opacity:.45;inset:7px}
+}
+.game:not(.hidden){
+ animation:gameTableArrival .72s cubic-bezier(.2,.75,.25,1) both;
+}
+.game:not(.hidden) .players{animation:softRise .48s ease-out .12s both}
+.game:not(.hidden) .board-wrap{animation:boardSettle .58s cubic-bezier(.2,.8,.25,1) .16s both}
+@keyframes gameTableArrival{
+ 0%{opacity:0;transform:translateY(18px) scale(.985);filter:brightness(.78)}
+ 75%{opacity:1;transform:translateY(-2px) scale(1.002);filter:brightness(1.04)}
+ 100%{opacity:1;transform:none;filter:none}
+}
+@keyframes softRise{from{opacity:.55;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes boardSettle{from{opacity:.7;transform:translateY(10px) scale(.99)}to{opacity:1;transform:none}}
+
+/* Two tiny CSS-drawn traffic accents; desktop margins only, no JS or image assets */
+@media(min-width:1100px){
+ body:after{
+  content:"🚙";position:fixed;z-index:2;pointer-events:none;
+  left:8px;top:18vh;font-size:17px;line-height:1;
+  filter:drop-shadow(0 2px 3px #07170f99);
+  animation:roadsideDrive 19s linear infinite;
+ }
+ .app-shell:after{
+  content:"🚗";position:fixed;z-index:2;pointer-events:none;
+  right:8px;top:68vh;font-size:16px;line-height:1;
+  filter:drop-shadow(0 2px 3px #07170f99);
+  animation:roadsideDriveReverse 23s linear infinite;
+ }
+}
+@keyframes roadsideDrive{
+ 0%{transform:translate3d(0,-8vh,0) rotate(0);opacity:0}
+ 8%{opacity:.9}
+ 92%{opacity:.9}
+ 100%{transform:translate3d(0,78vh,0) rotate(2deg);opacity:0}
+}
+@keyframes roadsideDriveReverse{
+ 0%{transform:translate3d(0,78vh,0) rotate(180deg);opacity:0}
+ 8%{opacity:.9}
+ 92%{opacity:.9}
+ 100%{transform:translate3d(0,-8vh,0) rotate(182deg);opacity:0}
+}
+@media(prefers-reduced-motion:reduce){
+ .room-panel:not(.hidden),.room-panel:not(.hidden):after,
+ .game:not(.hidden),.game:not(.hidden) .players,.game:not(.hidden) .board-wrap,
+ body:after,.app-shell:after{animation:none!important;filter:none!important}
+}
+
+
+/* Compact GPU-friendly 3D dice: six CSS faces, no canvas or external assets */
+.dice-display{perspective:620px;gap:clamp(18px,4vw,30px);align-items:center;min-height:clamp(48px,10vw,76px);filter:none}
+.die-scene{width:clamp(40px,8vw,62px);height:clamp(40px,8vw,62px);display:inline-grid;place-items:center;perspective:620px}
+.die-cube{--die-size:clamp(40px,8vw,62px);position:relative;width:var(--die-size);height:var(--die-size);transform-style:preserve-3d;transform:rotateX(-18deg) rotateY(-28deg);transition:transform .34s cubic-bezier(.2,.75,.2,1)}
+.die-face{position:absolute;inset:0;display:grid;place-items:center;border:1px solid #fff0c7;border-radius:10px;color:#3a2410;font-family:Georgia,serif;font-size:calc(var(--die-size)*.7);line-height:1;background:linear-gradient(145deg,#fff9e9 0%,#f1dba9 52%,#c99b53 100%);box-shadow:inset 0 2px 3px #fff,inset 0 -4px 7px #9c682a66;backface-visibility:hidden}
+.die-front{transform:translateZ(calc(var(--die-size)/2))}
+.die-back{transform:rotateY(180deg) translateZ(calc(var(--die-size)/2))}
+.die-right{transform:rotateY(90deg) translateZ(calc(var(--die-size)/2))}
+.die-left{transform:rotateY(-90deg) translateZ(calc(var(--die-size)/2))}
+.die-top{transform:rotateX(90deg) translateZ(calc(var(--die-size)/2))}
+.die-bottom{transform:rotateX(-90deg) translateZ(calc(var(--die-size)/2))}
+.die-cube[data-face="1"]{transform:rotateX(-18deg) rotateY(-28deg)}
+.die-cube[data-face="2"]{transform:rotateX(90deg) rotateY(-28deg)}
+.die-cube[data-face="3"]{transform:rotateX(-18deg) rotateY(-118deg)}
+.die-cube[data-face="4"]{transform:rotateX(-18deg) rotateY(62deg)}
+.die-cube[data-face="5"]{transform:rotateX(-108deg) rotateY(-28deg)}
+.die-cube[data-face="6"]{transform:rotateX(-18deg) rotateY(152deg)}
+.dice-display.dice-rolling .die-cube{animation:dieTumble .52s cubic-bezier(.2,.65,.25,1) none;animation-delay:var(--die-delay,0ms)}
+@keyframes dieTumble{0%{transform:translateY(-5px) rotateX(0) rotateY(0) rotateZ(0)}45%{transform:translateY(-10px) rotateX(390deg) rotateY(280deg) rotateZ(35deg)}78%{transform:translateY(2px) rotateX(690deg) rotateY(560deg) rotateZ(-12deg)}100%{transform:translateY(0) rotateX(720deg) rotateY(720deg) rotateZ(0)}}
+@media(max-width:600px){.dice-display{gap:15px;min-height:42px;margin:7px 0 3px}.die-scene{width:38px;height:38px}.die-cube{--die-size:38px}.die-face{border-radius:7px}}
+@media(prefers-reduced-motion:reduce){.die-cube,.dice-display.dice-rolling .die-cube{animation:none!important;transition:none!important}}
