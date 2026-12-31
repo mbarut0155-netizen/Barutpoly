@@ -43,7 +43,7 @@
   const currentVersion=Number(api.version)||0;
   const incomingTime=Date.parse(row.updated_at||"")||0;
   const currentTime=Date.parse(api.room?.updated_at||"")||0;
-  if(sameRoom&&incomingVersion===currentVersion&&incomingTime&&currentTime&&incomingTime<currentTime)return;
+  if(sameRoom&&incomingTime&&currentTime&&incomingTime<currentTime&&incomingVersion<=currentVersion)return;
   const staleState=sameRoom&&incomingVersion<currentVersion;
   api.room={...api.room,id:row.id,code:row.room_code,host_id:row.host_id,players:row.players,state:staleState?api.room.state:row.state,status:row.status,updated_at:row.updated_at||api.room?.updated_at};
   api.version=Math.max(currentVersion,incomingVersion);
