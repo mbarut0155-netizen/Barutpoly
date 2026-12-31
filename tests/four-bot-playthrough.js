@@ -273,7 +273,7 @@ async function waitForTurn(pages, timeoutMs=35000){
     await fifthPage.click("#createRoom");
     await fifthPage.locator("#roomPlayerName").fill("Departure Host");
     await fifthPage.click("#confirmRoomAction");
-    await fifthPage.waitForFunction(()=>document.querySelector("#roomCode")?.textContent.trim().match(/^\\d{6}$/),{timeout:15000});
+    await fifthPage.waitForFunction(()=>document.querySelector("#roomCode")?.textContent.trim().match(/^\d{6}$/),{timeout:15000});
     const departureCode=await fifthPage.locator("#roomCode").textContent();
     await pages[0].reload({waitUntil:"domcontentloaded"});
     await pages[0].click("#joinRoom");
