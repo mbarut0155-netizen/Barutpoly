@@ -161,12 +161,12 @@ async function waitForTurn(pages, timeoutMs=35000){
       ownership:JSON.stringify(gameState.propertyOwnership)
     }));
     await pages[2].reload({waitUntil:"domcontentloaded"});
-    await pages[2].waitForFunction((roomId,seat)=>(
+    await pages[2].waitForFunction(({roomId,seat})=>(
       onlineState.isOnlineGame &&
       onlineState.onlineSeat===seat &&
       onlineState.activeOnlineRoom?.id===roomId &&
       !document.querySelector("#game")?.classList.contains("hidden")
-    ),reconnectBefore.roomId,reconnectBefore.seat,{timeout:25000});
+    ),{roomId:reconnectBefore.roomId,seat:reconnectBefore.seat},{timeout:25000});
     const reconnectAfter=await pages[2].evaluate(()=>({
       seat:onlineState.onlineSeat,
       roomId:onlineState.activeOnlineRoom?.id,
