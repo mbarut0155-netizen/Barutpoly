@@ -22,6 +22,11 @@ async function visiblePromptAction(page){
   return page.evaluate(()=>{
     const visible=el=>!!el&&!el.classList.contains("hidden")&&getComputedStyle(el).display!=="none"&&getComputedStyle(el).visibility!=="hidden";
     const click=el=>{if(el&&!el.disabled){el.click();return el.id||el.textContent.trim().slice(0,40)||el.className;}return null;};
+    const forced=document.querySelector(".forced-installment-overlay");
+    if(visible(forced)){
+      const assetButton=forced.querySelector("[data-mortgage], [data-sell-house]");
+      if(assetButton)return click(assetButton);
+    }
     for(const selector of ["#deedModal","#transportModal","#energyModal"]){
       const modal=document.querySelector(selector);
       if(visible(modal)){const buy=modal.querySelector(".deed-buy");if(buy&&!buy.disabled)return click(buy);const pass=modal.querySelector(".deed-pass");if(pass&&!pass.disabled)return click(pass);}
