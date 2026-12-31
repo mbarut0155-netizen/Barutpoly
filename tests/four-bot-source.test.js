@@ -20,3 +20,7 @@ test("dört bot yalnızca test otomasyonunda bulunur; üretim sayfasına eklenme
  assert.doesNotMatch(html,/four-bot-playthrough/);
  assert.match(fs.readFileSync(require.resolve("./four-bot-playthrough.js"),"utf8"),/chromium\.launch/);
 });
+
+test("son oyuncu kaldığında oyun biter ve aktif sıra -1 olur",()=>{
+ assert.match(app,/const winner=gameState\.playerAlive\.findIndex\(Boolean\);\s*gameState\.gameFinished=true;\s*gameState\.currentPlayer=-1;/);
+});
