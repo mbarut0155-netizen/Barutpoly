@@ -1162,7 +1162,7 @@ async function payPublicFundTax(player,amount,label,forceFieldBank=false){
  updatePlayerPanels();return true;
 }
 async function chargePublicFundAudit(player){if(gameState.publicFundAudit[player]<=0)return;gameState.publicFundAudit[player]--;await payPublicFundTax(player,500,"Sıkı denetim vergisi",true);}
-async function publicFundMove(player,steps){let passed=false;for(let n=0;n<steps;n++){const next=(gameState.pawnPositions[player]+1)%boardState.tileOrder.length;if(next===0)passed=true;gameState.pawnPositions[player]=next;renderPawns(true,player);await new Promise(r=>setTimeout(r,145));}if(!gameState.playerAlive[player])return;if(passed){gameState.startPassCounts[player]++;const reward=gameState.pawnProfessions[player]==="Enerji Baronu"?4000:(gameState.farmApprenticeBonus[player]?3000:2000);gameState.farmApprenticeBonus[player]=false;addPlayerIncome(player,reward);await chargePublicFundAudit(player);if(!gameState.playerAlive[player])return;await checkRealEstateKingOffer(player);const installmentResult=await processInstallments(player);if(!installmentResult)return;if(installmentResult==="turn-ended"){gameState.forcedTurnEndThisMove=true;return;}}if(gameState.playerAlive[player])await resolvePublicFundLanding(player,boardState.tileOrder[gameState.pawnPositions[player]]);}
+async function publicFundMove(player,steps){let passed=false;for(let n=0;n<steps;n++){const next=(gameState.pawnPositions[player]+1)%boardState.tileOrder.length;if(next===0)passed=true;gameState.pawnPositions[player]=next;renderPawns(true,player);await new Promise(r=>setTimeout(r,145));}if(!gameState.playerAlive[player])return;if(passed){gameState.startPassCounts[player]++;const reward=gameState.pawnProfessions[player]==="Enerji Baronu"?4000:(gameState.farmApprenticeBonus[player]?3000:2000);gameState.farmApprenticeBonus[player]=false;addPlayerIncome(player,reward);await chargePublicFundAudit(player);if(!gameState.playerAlive[player])return;await checkFinanceBaronOffer(player);await checkRealEstateKingOffer(player);const installmentResult=await processInstallments(player);if(!installmentResult)return;if(installmentResult==="turn-ended"){gameState.forcedTurnEndThisMove=true;return;}}if(gameState.playerAlive[player])await resolvePublicFundLanding(player,boardState.tileOrder[gameState.pawnPositions[player]]);}
 async function showIncomeTaxModal(player,earned,taxAmount){
  const overlay=document.createElement("div");overlay.className="modal income-tax-modal";
  overlay.innerHTML='<div class="income-tax-panel"><div class="income-tax-emblem">🏛️</div><div class="income-tax-kicker">T.C. • GELİR İDARESİ</div><h2>GELİR VERGİSİ</h2><p>Şu ana kadar oyun boyunca kazandığınız toplam para:</p><strong class="income-earned">'+earned.toLocaleString("tr-TR")+' ₺</strong><div class="income-tax-equation"><span>Ödenecek vergi (%10)</span><b>'+taxAmount.toLocaleString("tr-TR")+' ₺</b></div><p class="income-tax-note">Kazancınızın yüzde 10\'unu Tarla kasasına ödüyorsunuz.</p><button type="button" class="income-tax-pay">VERGİYİ ÖDE</button></div>';
@@ -1730,15 +1730,26 @@ async function checkFieldKingOffer(playerIndex,landedSpaceIndex){
  $("rollResult").textContent=closed?"Bütün oyuncular Tarım Ağası mesleğini reddetti. Meslek bu oyun için kapandı.":pawnNames[playerIndex]+" Tarım Ağası teklifini reddetti. Diğer uygun oyunculara sunulabilir.";
  return false;
 }
-function showProfessionOffer(playerIndex){
- $("professionOfferPlayer").textContent=pawnNames[playerIndex]+" için meslek teklifi";
- $("professionOfferNote").textContent=gameState.pawnProfessions[playerIndex]?"Kabul edersen mevcut mesleğinin yerini Gayrimenkul Kralı alacak.":"Şartları tamamlayan oyuncular arasından bu mesleği yalnızca bir kişi alabilir.";
+function showProfessionOffer(playerIndex,profession="Gayrimenkul Kralı"){
+ $("professionOfferPlayer").textContent=pawnNames[playerIndex]+" için "+profession+" teklifi";
+ $("professionOfferNote").textContent=gameState.pawnProfessions[playerIndex]?"Kabul edersen mevcut mesleğinin yerini "+profession+" alacak.":"Bu mesleği yalnızca bir oyuncu alabilir.";
  professionOfferModal.classList.remove("hidden");
  return new Promise(resolve=>{
   const finish=accepted=>{professionOfferModal.classList.add("hidden");resolve(accepted);};
   $("acceptProfessionOffer").onclick=()=>finish(true);
   $("rejectProfessionOffer").onclick=()=>finish(false);
  });
+}
+
+async function checkFinanceBaronOffer(playerIndex){
+ if(gameState.startPassCounts[playerIndex]>3||!professionRules.canOffer(gameState,playerIndex,"Finans Baronu"))return;
+ const accepted=await showProfessionOffer(playerIndex,"Finans Baronu");
+ if(accepted&&setPlayerProfession(playerIndex,"Finans Baronu")){
+  $("rollResult").textContent=pawnNames[playerIndex]+" artık Finans Baronu oldu.";
+ }else if(!accepted){
+  const closed=professionRules.reject(gameState,playerIndex,"Finans Baronu");
+  $("rollResult").textContent=closed?"Bütün oyuncular Finans Baronu mesleğini reddetti. Meslek bu oyun için kapandı.":pawnNames[playerIndex]+" Finans Baronu teklifini reddetti.";
+ }
 }
 
 async function checkRealEstateKingOffer(playerIndex){
@@ -1973,6 +1984,7 @@ $("rollDice").onclick=async()=>{
     updatePlayerPanels();syncTurnUI();gameState.moving=false;button.disabled=false;return;
    }
    result.textContent+=" • Başlangıçtan geçtin: +"+startReward.toLocaleString("tr-TR")+" ₺";
+   await checkFinanceBaronOffer(rollingPlayer);
    await checkRealEstateKingOffer(rollingPlayer);
  }
  const landedSpaceIndex=boardState.tileOrder[gameState.pawnPositions[rollingPlayer]];
