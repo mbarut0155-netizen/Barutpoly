@@ -659,7 +659,7 @@ async function processInstallments(playerIndex){
  const debts=gameState.installmentDebts[playerIndex]||[];
  for(let d=0;d<debts.length&&gameState.playerAlive[playerIndex];){
   const debt=debts[d],amount=debt.remaining[0]||0;
-  if(debt.dueStartPass&&debt.dueStartPass>gameState.startPassCounts[playerIndex]){d++;continue;}
+  if(!BarutpolyEconomy.isInstallmentDue(debt,gameState.startPassCounts[playerIndex])){d++;continue;}
   if(gameState.financeApprenticeActive[playerIndex]&&amount>0){
    if(!applyFinanceApprenticePayment(playerIndex,amount,Array.isArray(debt.recipients)?debt.recipients:(debt.recipient===null||debt.recipient===undefined?null:debt.recipient),debt.spaceIndex)){
     const [first,second]=BarutpolyEconomy.splitPayment(amount);gameState.financeApprenticeActive[playerIndex]=false;
