@@ -197,6 +197,14 @@ test("şans ve kamu fonu kart desteleri eksiksiz ve benzersiz kimliklidir",()=>{
  assert.equal(cardsModule.publicFundCards.filter(c=>c.special==="noSale").length,1);
 });
 
+test("boşalan meslekler yeniden uygun oyunculara sunulur ve aynı meslek tek kişide kalır",()=>{
+ assert.match(app,/if\(profession!==null&&gameState\.pawnProfessions\.some\(\(held,index\)=>index!==playerIndex&&held===profession\)\)return false/);
+ assert.match(app,/const claimFlags=\{"Gayrimenkul Kralı":"realEstateKingClaimed","Lojistik Kralı":"logisticsKingClaimed","Enerji Baronu":"electricBaronClaimed","Tarım Ağası":"fieldKingClaimed","Verilmiş Sadakası Olan":"charityProfessionClaimed"\}/);
+ assert.match(app,/if\(claimFlag&&!gameState\.pawnProfessions\.some\(\(held,index\)=>index!==playerIndex&&held===previous\)\)gameState\[claimFlag\]=false/);
+ assert.match(app,/Meslek diğer uygun oyunculara açık kalacak/);
+ assert.doesNotMatch(app,/Bütün oyuncular reddetti\. Lojistik Kralı mesleği oyundan kaldırıldı/);
+});
+
 test("oyundaki tüm mesleklerin piyon simgeleri ve CSS sınıfları tanımlıdır",()=>{
  const expected=["Gayrimenkul Kralı","Lojistik Kralı","Finans Baronu","Enerji Baronu","Tarım Ağası","Verilmiş Sadakası Olan"];
  assert.deepEqual(Object.keys(professionModule.icons),expected);
