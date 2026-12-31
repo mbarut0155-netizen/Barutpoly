@@ -199,7 +199,17 @@ async function waitForTurn(pages, timeoutMs=35000){
     await pages[0].evaluate(({shared})=>{void showDeedCard(shared);},agreementSpaces);
     await pages[0].click("#deedPass");
     await pages[0].click("#installmentPayment");
-    await pages[1].waitForSelector("#installmentApproval:not(.hidden)",{timeout:15000});
+    try{await pages[1].waitForSelector("#installmentApproval:not(.hidden)",{timeout:15000});}
+    catch(error){
+      const diagnostics=await Promise.all(pages.slice(0,3).map(page=>page.evaluate(()=>({
+        seat:onlineState.onlineSeat,currentPlayer:gameState.currentPlayer,online:onlineState.isOnlineGame,
+        roomStatus:onlineState.activeOnlineRoom?.status,version:BarutpolyMultiplayer.version,
+        offer:gameState.pendingAgreementOffer,result:document.querySelector("#rollResult")?.textContent,
+        approvalVisible:!document.querySelector("#installmentApproval")?.classList.contains("hidden"),
+        menuVisible:!document.querySelector("#agreementMenu")?.classList.contains("hidden")
+      }))));
+      throw new Error("Taksit onayı görünmedi. Durum: "+JSON.stringify(diagnostics)+" Tarayıcı hataları: "+pageErrors.join(" | "));
+    }
     const secondOwnerSawInstallment=await pages[2].locator("#installmentApproval").evaluate(el=>!el.classList.contains("hidden"));
     if(secondOwnerSawInstallment)throw new Error("Ortak tapunun ikinci sahibi taksit onay ekranını gördü; yalnızca ilk tapu sahibi karar vermeli.");
     await pages[1].click("#acceptInstallments");
