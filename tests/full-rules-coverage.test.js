@@ -22,7 +22,7 @@ test("40 kutunun tamamı tek ve bilinen bir oyun alanı türüne ayrılır",()=>
   else if(["Gelir Vergisi","Vergi"].includes(name))kind="tax";
   else if(name==="Şans")kind="chance";
   else if(name==="Kamu Fonu")kind="fund";
-  else if(["BAŞLANGIÇ","HAPİSHANE\\nZİYARETÇİ","HAPSE GİR"].includes(name))kind="corner";
+  else if(name==="BAŞLANGIÇ"||name.startsWith("HAPİSHANE")||name==="HAPSE GİR")kind="corner";
   assert.ok(kind,"Sınıflandırılmayan kutu: "+name);
   counts[kind]++;
  }
