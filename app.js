@@ -1772,11 +1772,15 @@ $("startOnlineGame").onclick=async()=>{
  }catch(error){$("roomHint").textContent="Oyun başlatılamadı: "+(error.message||"Bilinmeyen hata.");}
  finally{button.disabled=false;}
 };
-BarutpolyMultiplayer.onRoomChange=room=>{
+BarutpolyMultiplayer.onRoomChange=(room,change={})=>{
  const own=room.players?.find(player=>player.user_id===BarutpolyMultiplayer.user?.id);
  if(own?.departed){finishLocalDeparture();return;}
  renderOnlineRoom(room);
- if((room.status==="playing"||room.status==="finished")&&room.state){onlineState.isOnlineGame=true;applyOnlineSnapshot(room.state);showOnlineGame();}
+ if((room.status==="playing"||room.status==="finished")&&room.state){
+  onlineState.isOnlineGame=true;
+  if(change.stateChanged!==false)applyOnlineSnapshot(room.state);
+  showOnlineGame();
+ }
 };
 $("backLobby").onclick=()=>{$("roomPanel").classList.add("hidden");};
 // Eski oda kodları saklansa bile otomatik yeniden giriş yapılmaz.
