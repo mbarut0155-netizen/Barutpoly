@@ -988,3 +988,139 @@ body{background:radial-gradient(ellipse at 50% 8%,#3a2b20 0,#15151c 42%,#07080c 
 .trade-asset-list .asset-group{margin-bottom:9px}
 .trade-asset-list .asset-group-row{padding:10px 8px 10px 12px}
 @media(max-width:560px){.player-assets-list .asset-group-row>em,.trade-asset-list .asset-group-row>em{font-size:7px;padding:3px 5px}.asset-group-head b{font-size:10px}.asset-group{padding:6px}}
+
+
+/* BARUTPOLY SCENIC WORLD — outdoor park environment around the board */
+:root{
+ --park-deep:#173d2a;
+ --park-mid:#28613a;
+ --park-light:#6f9b4e;
+ --road:#343a35;
+ --road-edge:#d5c69a;
+}
+html{background:#10251a}
+body{
+ position:relative;
+ isolation:isolate;
+ overflow-x:hidden;
+ background:
+  radial-gradient(ellipse at 12% 18%,#83a85a55 0 3%,transparent 18%),
+  radial-gradient(ellipse at 88% 12%,#a1b96a40 0 4%,transparent 20%),
+  radial-gradient(ellipse at 8% 78%,#4c874b66 0 5%,transparent 23%),
+  radial-gradient(ellipse at 92% 82%,#6b9b4c55 0 5%,transparent 22%),
+  linear-gradient(145deg,#173d2a 0%,#2e673d 32%,#1b4a31 68%,#102b20 100%);
+ background-attachment:fixed;
+}
+body:before{
+ content:"";
+ position:fixed;
+ z-index:-1;
+ inset:-8%;
+ pointer-events:none;
+ opacity:.9;
+ background:
+  radial-gradient(ellipse at 50% 50%,transparent 0 38%,#10291c55 100%),
+  radial-gradient(ellipse at 18% 28%,#a0b86b55 0 1.2%,transparent 1.8%),
+  radial-gradient(ellipse at 23% 33%,#6d9a4d88 0 2.4%,transparent 3%),
+  radial-gradient(ellipse at 80% 22%,#91ad5a66 0 2%,transparent 2.8%),
+  radial-gradient(ellipse at 84% 27%,#477c3f99 0 3%,transparent 3.8%),
+  radial-gradient(ellipse at 13% 78%,#8ba95a66 0 2.5%,transparent 3.2%),
+  radial-gradient(ellipse at 88% 78%,#a4b86b55 0 2.2%,transparent 3%),
+  linear-gradient(112deg,transparent 0 16%,#27342e 16.2% 19.2%,#d0c29a 19.25% 19.65%,#59624d 19.7% 20.1%,transparent 20.2% 100%),
+  linear-gradient(18deg,transparent 0 69%,#29342f 69.2% 72.4%,#d0c29a 72.45% 72.8%,#59624d 72.85% 73.2%,transparent 73.3% 100%);
+ filter:saturate(1.12);
+}
+.app-shell{
+ position:relative;
+ z-index:0;
+ max-width:1280px;
+ padding-left:clamp(10px,2vw,24px);
+ padding-right:clamp(10px,2vw,24px);
+}
+.topbar{
+ padding:10px 14px 16px;
+ border:1px solid #d8c58b55;
+ border-radius:0 0 20px 20px;
+ background:linear-gradient(110deg,#102b20dd,#173b2bdc 55%,#10251ddd);
+ box-shadow:0 10px 28px #06150d88,inset 0 1px #ffffff22;
+ backdrop-filter:blur(12px);
+}
+.brand-mark{
+ border-color:#e4c477;
+ background:linear-gradient(145deg,#426b3e,#172d20);
+ color:#ffe5a4;
+}
+.brand{color:#fff4d8;text-shadow:0 2px 12px #0008}
+.tagline{color:#d0dfbd}
+.game{
+ position:relative;
+ isolation:isolate;
+ margin:18px 0 0;
+ padding:clamp(10px,2vw,22px);
+ border:1px solid #b8d18a88;
+ border-radius:28px;
+ background:
+  radial-gradient(ellipse at 15% 8%,#8cae5a55,transparent 35%),
+  radial-gradient(ellipse at 88% 90%,#8eaa5a44,transparent 34%),
+  linear-gradient(145deg,#315f39f2,#1d4b32f5 48%,#163c2bf5);
+ box-shadow:0 24px 65px #06180fb8,inset 0 2px 1px #ffffff2b,inset 0 -10px 30px #071b10aa;
+}
+.game:before{
+ content:"";
+ position:absolute;
+ z-index:-1;
+ inset:0;
+ border-radius:inherit;
+ pointer-events:none;
+ opacity:.75;
+ background:
+  linear-gradient(118deg,transparent 0 7%,#303b32 7.2% 10.3%,#d7c89d 10.35% 10.7%,#59614e 10.75% 11.1%,transparent 11.2% 100%),
+  linear-gradient(28deg,transparent 0 86%,#303b32 86.2% 89.4%,#d7c89d 89.45% 89.8%,#59614e 89.85% 90.2%,transparent 90.3% 100%),
+  radial-gradient(ellipse at 4% 50%,#a3bd6a55 0 2%,transparent 2.8%),
+  radial-gradient(ellipse at 96% 48%,#a3bd6a55 0 2%,transparent 2.8%);
+}
+.game>*{position:relative}
+.game-head h2{color:#fff2d1;text-shadow:0 2px 12px #071b10}
+.game-head .eyebrow{color:#f1d58e}
+.turn-pill{
+ background:linear-gradient(135deg,#183d2bdf,#10281fdf);
+ border-color:#d8c17b;
+ box-shadow:0 4px 14px #07180e88,inset 0 1px #ffffff22;
+}
+.players{gap:clamp(6px,1vw,12px)}
+.player{
+ background:linear-gradient(145deg,#214a34ed,#102b20ed);
+ border-color:#b7ca8b66;
+ box-shadow:0 6px 15px #07180e77,inset 0 1px #ffffff20;
+}
+.player.active{
+ border-color:#f0d17d;
+ background:linear-gradient(145deg,#355d38,#193b2a);
+ box-shadow:0 0 0 1px #f0d17d44,0 0 22px #e2c36b44,inset 0 1px #ffffff33;
+}
+.player b{color:#fff5df}
+.player small{color:#f4d88e}
+.board-wrap{
+ position:relative;
+ margin:clamp(10px,1.8vw,20px) auto;
+ border-color:#e2c77f;
+ box-shadow:0 24px 45px #06140dc9,0 0 0 5px #234d32aa,0 0 0 8px #c4a65d55,inset 0 2px 3px #fff8;
+}
+.board{
+ box-shadow:inset 0 5px 18px #000,0 5px 18px #07170f99;
+}
+.controls .primary,.controls .secondary,.controls .bankrupt-button{
+ box-shadow:0 6px 16px #07170f88;
+}
+footer{
+ color:#d2dfbd;
+ text-shadow:0 2px 5px #06150d;
+}
+footer span{color:#f2d68d}
+@media(max-width:600px){
+ .topbar{border-radius:0 0 14px 14px;padding:8px 9px 12px}
+ .game{margin-top:10px;padding:7px;border-radius:17px}
+ .game:before{opacity:.5}
+ .board-wrap{margin:9px auto}
+ .turn-pill{padding:7px 9px;font-size:10px}
+}
