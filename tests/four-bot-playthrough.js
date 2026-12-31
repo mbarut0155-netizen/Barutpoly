@@ -20,7 +20,7 @@ const server = http.createServer((req,res)=>{
 const sleep = ms => new Promise(resolve=>setTimeout(resolve,ms));
 async function visiblePromptAction(page){
   return page.evaluate(()=>{
-    const visible=el=>!!el&&!el.classList.contains("hidden")&&getComputedStyle(el).display!=="none"&&getComputedStyle(el).visibility!=="hidden";
+    const visible=el=>{if(!el)return false;for(let node=el;node&&node!==document.body;node=node.parentElement){const style=getComputedStyle(node);if(node.classList?.contains("hidden")||style.display==="none"||style.visibility==="hidden")return false;}return true;};
     const click=el=>{if(el&&!el.disabled){el.click();return el.id||el.textContent.trim().slice(0,40)||el.className;}return null;};
     const forced=document.querySelector(".forced-installment-overlay");
     if(visible(forced)){
