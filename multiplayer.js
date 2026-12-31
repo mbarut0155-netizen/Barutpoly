@@ -117,6 +117,6 @@
   if(api.pollTimer){root.clearInterval(api.pollTimer);api.pollTimer=null;}
   api.subscription=null;api.room=null;api.version=0;
  }
- Object.assign(api,{ready,signIn,createRoom,joinRoom,restoreRoom,refreshRoom,startGame,publishState,leaveRoom,respondToTrade,disconnect});
+ Object.assign(api,{ready,signIn,createRoom,joinRoom,restoreRoom,refreshRoom,startGame,publishState,leaveRoom,respondToTrade,respondToPaymentAgreement,disconnect});
  root.BarutpolyMultiplayer=api;
 })(typeof window!=="undefined"?window:globalThis);
