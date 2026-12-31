@@ -20,10 +20,10 @@ jobs:
           node-version: 22
       - name: Install dependencies
         run: npm install
-      - name: Unit tests
-        run: npm test
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
+      - name: Unit tests
+        run: npm test
       - name: Browser board tests
         run: npm run test:browser
       - name: Four-player online bot test
