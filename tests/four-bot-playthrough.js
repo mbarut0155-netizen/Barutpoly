@@ -73,9 +73,13 @@ async function waitForTurn(pages, timeoutMs=35000){
   const start=Date.now();
   while(Date.now()-start<timeoutMs){
     for(let seat=0;seat<pages.length;seat++){
-      const ready=await pages[seat].locator("#rollDice").isEnabled().catch(()=>false);
-      if(ready)return seat;
       await visiblePromptAction(pages[seat]).catch(()=>null);
+      const ready=await pages[seat].evaluate(()=>{
+        const button=document.querySelector("#rollDice");
+        const modal=[...document.querySelectorAll(".deed-overlay,.chance-card-overlay,.profession-offer-overlay,.farm-destination-overlay")].some(el=>!el.classList.contains("hidden")&&getComputedStyle(el).display!=="none");
+        return !!button&&!button.disabled&&!modal&&!(typeof gameState!=="undefined"&&gameState.moving);
+      }).catch(()=>false);
+      if(ready)return seat;
     }
     await sleep(250);
   }
@@ -153,7 +157,7 @@ async function waitForTurn(pages, timeoutMs=35000){
         console.log("Botlar arası gerçek takas tamamlandı; tapu devri ve yapı iadesi doğrulandı.");
         await settleTurn(pages[0]);
       }
-      await pages[seat].click("#rollDice");
+      await settleTurn(pages[seat]);\n      await pages[seat].click("#rollDice");
       await settleTurn(pages[seat]);
       completedTurns++;
       if(pageErrors.length)throw new Error("Tarayıcı hatası: "+pageErrors.join(" | "));
