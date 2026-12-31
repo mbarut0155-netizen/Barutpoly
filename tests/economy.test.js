@@ -118,3 +118,12 @@ test("Finans Çırağı ödemeleri tek/çift tutarlarda yukarı yuvarlayarak iki
  assert.deepEqual(economy.splitPayment(0),[0,0]);
  assert.deepEqual(economy.splitPayment(-20),[0,0]);
 });
+
+
+test("takasla alınan aynı renk grubunun set bonusu tek sefer 5000 TL hesaplanır",()=>{const board=require("../board.js"),spaces=board.spaces,groups=economy.groupByColor(spaces),group=groups[spaces.find(x=>x[0]==="Adana")[3]],ownership={};group.forEach(({n})=>ownership[n]={owner:0,houses:0,mortgaged:false});const result=economy.tradeSetBonus(spaces,ownership,1,group.map(x=>x.n));assert.equal(result.bonus,5000);assert.equal(result.completed.length,1);assert.deepEqual(result.completed[0],group.map(x=>x.s[0]));});
+
+test("takas set bonusu tüm renk gruplarında bir kez hesaplanır",()=>{const board=require("../board.js"),spaces=board.spaces,groups=economy.groupByColor(spaces);for(const group of Object.values(groups)){const ownership={};group.forEach(({n})=>ownership[n]={owner:0,houses:0,mortgaged:false});const result=economy.tradeSetBonus(spaces,ownership,1,group.map(x=>x.n));assert.equal(result.bonus,5000,"Grup: "+group.map(x=>x.s[0]).join(" + "));assert.equal(result.completed.length,1);}});
+
+test("bir takasta iki farklı tam set alınırsa her set için tek bonus eklenir",()=>{const board=require("../board.js"),spaces=board.spaces,groups=economy.groupByColor(spaces),all=Object.values(groups).slice(0,2),ownership={};all.flat().forEach(({n})=>ownership[n]={owner:0,houses:0,mortgaged:false});const result=economy.tradeSetBonus(spaces,ownership,1,all.flat().map(x=>x.n));assert.equal(result.bonus,10000);assert.equal(result.completed.length,2);});
+
+test("alıcı önceden aynı setin bir tapusuna sahipse takasla tamamlamak tek bonus verir",()=>{const board=require("../board.js"),spaces=board.spaces,groups=economy.groupByColor(spaces),group=groups[spaces.find(x=>x[0]==="Adana")[3]],ownership={};group.forEach(({n},i)=>ownership[n]={owner:i===0?1:0,houses:0,mortgaged:false});const result=economy.tradeSetBonus(spaces,ownership,1,group.slice(1).map(x=>x.n));assert.equal(result.bonus,5000);assert.equal(result.completed.length,1);});
