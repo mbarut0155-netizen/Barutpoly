@@ -1815,13 +1815,13 @@ $("rollDice").onclick=async()=>{
    }else jailAction="double-attempt";
   }
  }
- const faces=["⚀","⚁","⚂","⚃","⚄","⚅"];
  const dice=$("diceDisplay"),result=$("rollResult");
- dice.classList.add("dice-rolling");
- for(let i=0;i<10;i++){
-  dice.innerHTML="<span>"+faces[Math.floor(Math.random()*6)]+"</span><span>"+faces[Math.floor(Math.random()*6)]+"</span>";
-  await new Promise(resolve=>setTimeout(resolve,85));
- }
+ const render3DDice=(values,rolling=false)=>{
+  dice.classList.toggle("dice-rolling",rolling);
+  dice.innerHTML=values.map((value,index)=>'<span class="die-scene"><span class="die-cube" data-face="'+value+'" style="--die-delay:'+index*70+'ms"><span class="die-face die-front">⚀</span><span class="die-face die-back">⚅</span><span class="die-face die-right">⚂</span><span class="die-face die-left">⚃</span><span class="die-face die-top">⚄</span><span class="die-face die-bottom">⚁</span></span></span>').join("");
+ };
+ render3DDice([1,1],true);
+ await new Promise(resolve=>setTimeout(resolve,620));
  dice.classList.remove("dice-rolling");
  // Ağırlıklı zar dağılımı: çift %10, toplam 2–7 %50, toplam 8–12 %40.
  // 7 iki aralıkta geçtiği için alt aralığa dahil edildi; yüksek aralık 8–12.
@@ -1843,6 +1843,7 @@ $("rollDice").onclick=async()=>{
  }
  const steps=a+b;
   gameState.lastDiceTotal=steps;
+  render3DDice([a,b],false);
  const rollingPlayer=gameState.currentPlayer;
  if(jailAction==="double-attempt"&&a!==b){
   gameState.jailTurns[rollingPlayer]++;
@@ -1851,7 +1852,6 @@ $("rollDice").onclick=async()=>{
   syncTurnUI();gameState.moving=false;button.disabled=false;return;
  }
  if(jailAction==="double-attempt"&&a===b){gameState.jailedPlayers[rollingPlayer]=false;gameState.jailTurns[rollingPlayer]=0;jailAction="released-double";}
- dice.innerHTML="<span>"+faces[a-1]+"</span><span>"+faces[b-1]+"</span>";
  result.textContent=a+" + "+b+" = "+steps+" adım";
  let passedStart=false;
  for(let step=0;step<steps;step++){
