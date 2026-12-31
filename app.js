@@ -1772,18 +1772,14 @@ $("startOnlineGame").onclick=async()=>{
  finally{button.disabled=false;}
 };
 BarutpolyMultiplayer.onRoomChange=room=>{
+ const own=room.players?.find(player=>player.user_id===BarutpolyMultiplayer.user?.id);
+ if(own?.departed){finishLocalDeparture();return;}
  renderOnlineRoom(room);
- if(room.status==="playing"&&room.state){onlineState.isOnlineGame=true;applyOnlineSnapshot(room.state);showOnlineGame();}
+ if((room.status==="playing"||room.status==="finished")&&room.state){onlineState.isOnlineGame=true;applyOnlineSnapshot(room.state);showOnlineGame();}
 };
 $("backLobby").onclick=()=>{$("roomPanel").classList.add("hidden");};
-$("returnOnlineGame").onclick=showOnlineGame;
-const savedRoomCode=localStorage.getItem("barutpolyOnlineRoom");
-if(savedRoomCode){
- $("roomPlayerName").value=localStorage.getItem("barutpolyOnlineName")||"Oyuncu";
- $("roomPanel").classList.remove("hidden");$("lobby").classList.remove("hidden");$("game").classList.add("hidden");
- $("roomTitle").textContent="Önceki oyuna bağlanılıyor";$("roomCode").textContent=savedRoomCode;
- (async()=>{try{const room=await BarutpolyMultiplayer.joinRoom(savedRoomCode,$("roomPlayerName").value);renderOnlineRoom(room);if(room.status==="playing"&&room.state){onlineState.isOnlineGame=true;applyOnlineSnapshot(room.state);showOnlineGame();}}catch(error){$("roomHint").textContent="Önceki odaya bağlanılamadı. Oda kapanmış olabilir veya bağlantı ayarlarını kontrol et.";}})();
-}
+// Eski oda kodları saklansa bile otomatik yeniden giriş yapılmaz.
+localStorage.removeItem("barutpolyOnlineRoom");localStorage.removeItem("barutpolyOnlineName");
 $("rollDice").onclick=async()=>{
  if(gameState.moving||gameState.gameFinished||gameState.currentPlayer<0||!gameState.playerAlive[gameState.currentPlayer])return;
  const button=$("rollDice");
