@@ -1,14 +1,12 @@
-/* Barutpoly meslek görsel tanımları: piyon simgesi ve CSS sınıfı. */
+/* Yalnızca Barutpoly'de geçerli altı mesleğin piyon görselleri. */
 (function(root){
  const icons={
   "Gayrimenkul Kralı":{icon:"🏰",className:"realestate"},
   "Lojistik Kralı":{icon:"🚚",className:"logistics"},
   "Finans Baronu":{icon:"💰",className:"finance"},
   "Enerji Baronu":{icon:"⚡",className:"energy"},
-  "Elektrik Baronu":{icon:"🔌",className:"energy"},
-  "Tarım Kralı":{icon:"🌾",className:"farmer"},
-  "Verilmiş Sadakası Olan":{icon:"🛟",className:"charity"},
-  "Tarla Kralı":{icon:"🌾",className:"field-king"}
+  "Tarım Ağası":{icon:"🌾",className:"farmer"},
+  "Verilmiş Sadakası Olan":{icon:"🛟",className:"charity"}
  };
  const api={icons};
  root.BarutpolyProfessions=api;
