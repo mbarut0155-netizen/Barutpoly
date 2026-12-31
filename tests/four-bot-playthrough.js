@@ -262,7 +262,7 @@ async function waitForTurn(pages, timeoutMs=35000){
     await pages[1].waitForSelector("#coOwnershipApproval:not(.hidden)",{timeout:15000});
     if(await pages[2].locator("#coOwnershipApproval").evaluate(el=>!el.classList.contains("hidden")))throw new Error("Ortak et işleminde ikinci ortak da onay ekranı gördü.");
     await pages[1].click("#rejectCoOwnership");
-    await pages[0].waitForSelector("#agreementMenu:not(.hidden)",{timeout:15000});
+    await Promise.all(pages.map(page=>page.waitForFunction(()=>gameState.pendingAgreementOffer===null,{timeout:15000})));await pages[0].waitForSelector("#agreementMenu:not(.hidden)",{timeout:15000});
     await pages[0].click("#coOwnOption");
     await pages[0].locator('input[name="coOwnershipDeed"][value="'+agreementSpaces.coDeed+'"]').check();
     await pages[0].click("#sendCoOwnership");
