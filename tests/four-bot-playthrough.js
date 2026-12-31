@@ -71,7 +71,7 @@ async function settleTurn(page, timeoutMs=30000){
     if(!state.moving&&!state.modal)return state;
     await sleep(180);
   }
-  const diagnostic=await page.evaluate(()=>({turn:document.querySelector("#turnName")?.textContent,rollDisabled:document.querySelector("#rollDice")?.disabled,moving:typeof gameState!=="undefined"&&gameState.moving,result:document.querySelector("#rollResult")?.textContent,visible:[...document.querySelectorAll(".deed-overlay,.chance-card-overlay,.profession-offer-overlay,.farm-destination-overlay")].filter(el=>!el.classList.contains("hidden")).map(el=>el.id||el.className)}));
+  const diagnostic=await page.evaluate(()=>({seat:onlineState.onlineSeat,currentPlayer:gameState.currentPlayer,turn:document.querySelector("#turnName")?.textContent,rollDisabled:document.querySelector("#rollDice")?.disabled,moving:gameState.moving,result:document.querySelector("#rollResult")?.textContent,visible:[...document.querySelectorAll(".deed-overlay,.chance-card-overlay,.profession-offer-overlay,.farm-destination-overlay")].filter(el=>!el.classList.contains("hidden")).map(el=>({id:el.id||el.className,text:el.innerText,buttons:[...el.querySelectorAll("button")].map(b=>({id:b.id,text:b.textContent,disabled:b.disabled,display:getComputedStyle(b).display,visibility:getComputedStyle(b).visibility}))}))}));
   throw new Error("Bot turu tamamlayamadı: "+JSON.stringify(diagnostic));
 }
 async function waitForTurn(pages, timeoutMs=35000){
