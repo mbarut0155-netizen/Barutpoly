@@ -166,7 +166,7 @@ test("index ve servis çalışanı aynı sürümdeki tüm dosyaları yükler",()
  const positions=names.map(name=>html.indexOf(name));
  assert.ok(positions.every(p=>p>=0));
  assert.deepEqual([...positions],[...positions].sort((a,b)=>a-b));
- const version=html.match(/app\\.js\\?v=(\\d+)/)?.[1];
+ const version=html.match(/app\.js\?v=(\d+)/)?.[1];
  assert.ok(version,"index sürüm numarası");
  assert.match(sw,new RegExp("const CACHE='barutpoly-v"+version+"'"));
  for(const name of names) assert.ok(sw.includes("./"+name+"?v="+version),name+" cache sürümü");
@@ -379,10 +379,11 @@ test("zar atma kilidi zar animasyonundan önce devreye girer ve görünür anima
  assert.match(css,/\.dice-display\.dice-rolling/);
 });
 
-test("v220 dosya ve servis çalışanı sürümleri birbiriyle uyumludur",()=>{
- assert.match(htmlSource,/app\.js\?v=220/);
- assert.match(swSource,/const CACHE='barutpoly-v220'/);
- for(const name of ["board.js","economy.js","cards.js","styles.css","professions.js","state.js","turns.js","players.js","multiplayer-config.js","multiplayer.js","app.js"])assert.ok(swSource.includes("./"+name+"?v=220"),name);
+test("dosya ve servis çalışanı sürümleri birbiriyle uyumludur",()=>{
+ const version=htmlSource.match(/app\.js\?v=(\d+)/)?.[1];
+ assert.ok(version,"index sürüm numarası");
+ assert.match(swSource,new RegExp("const CACHE='barutpoly-v"+version+"'"));
+ for(const name of ["board.js","economy.js","cards.js","styles.css","professions.js","state.js","turns.js","players.js","multiplayer-config.js","multiplayer.js","app.js"])assert.ok(swSource.includes("./"+name+"?v="+version),name);
 });
 
 
