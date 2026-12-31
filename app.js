@@ -1743,8 +1743,18 @@ async function checkFieldKingOffer(playerIndex,landedSpaceIndex){
  return false;
 }
 function showProfessionOffer(playerIndex,profession="Gayrimenkul Kralı"){
+ $("professionOfferTitle").textContent=profession.toLocaleUpperCase("tr-TR");
  $("professionOfferPlayer").textContent=pawnNames[playerIndex]+" için "+profession+" teklifi";
  $("professionOfferNote").textContent=gameState.pawnProfessions[playerIndex]?"Kabul edersen mevcut mesleğinin yerini "+profession+" alacak.":"Bu mesleği yalnızca bir oyuncu alabilir.";
+ const description=professionOfferModal.querySelector(".profession-offer-description");
+ const artBadge=professionOfferModal.querySelector(".profession-art-badge");
+ if(profession==="Finans Baronu"){
+  description.textContent="Tapu satın alırken, kira veya vergi öderken, ev yaparken ve ipoteği kaldırırken tutarın yarısını hemen ödersin. Kalan yarısı bir sonraki Başlangıç geçişinde otomatik tahsil edilir. Mesleği bıraksan bile daha önce oluşan taksit borçların ödenmeye devam eder.";
+  if(artBadge)artBadge.textContent="💰";
+ }else{
+  description.textContent="Sahibi olduğun her tapuya, renk grubunun tamamına sahip olma ve evleri eşit dağıtma şartı olmadan dilediğin kadar geliştirme yapabilirsin. Dört evden sonra otel yapabilir, tapu değeri başlangıç değerinin iki katına ulaştığında gökdelene yükseltebilirsin. Gökdelen şartı değişmez.";
+  if(artBadge)artBadge.textContent="♜";
+ }
  professionOfferModal.classList.remove("hidden");
  return new Promise(resolve=>{
   const finish=accepted=>{professionOfferModal.classList.add("hidden");resolve(accepted);};
