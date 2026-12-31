@@ -412,3 +412,12 @@ test("Finans Baronu teklifi ilk üç Başlangıç geçişinde sunulur ve geçiş
  assert.match(app,/checkFinanceBaronOffer\(rollingPlayer\)/);
  assert.match(app,/checkFinanceBaronOffer\(player\)/);
 });
+
+test("meslek teklif paneli seçilen mesleğin doğru adını ve avantajını gösterir",()=>{
+ const start=app.indexOf("function showProfessionOffer(");
+ const end=app.indexOf("async function checkFinanceBaronOffer(",start);
+ const offer=app.slice(start,end);
+ assert.match(offer,/professionOfferTitle.*profession\.toLocaleUpperCase/);
+ assert.match(offer,/if\(profession==="Finans Baronu"\)/);
+ assert.match(offer,/kira veya vergi öderken, ev yaparken/);
+});
