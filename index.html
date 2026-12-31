@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#101015" />
   <meta name="description" content="Barutpoly - Türkiye'nin çevrim içi emlak ve strateji oyunu." />
   <link rel="manifest" href="manifest.webmanifest" />
-  <link rel="stylesheet" href="styles.css?v=215" />
+  <link rel="stylesheet" href="styles.css?v=216" />
   <title>Barutpoly</title>
 </head>
 <body>
@@ -28,7 +28,7 @@
       <button class="icon-btn" aria-label="Ayarlar">⚙</button>
     </header>
 
-    <section class="game" id="game">
+    <section class="game hidden" id="game">
       <div class="game-head">
         <div><div class="eyebrow">OYUN MASASI</div><h2>İstanbul Masası</h2></div>
         <div class="turn-pill">Sıra: <b id="turnName">Barut</b></div>
@@ -51,13 +51,12 @@
         <button class="bankrupt-button" id="bankruptPlayer">İFLAS ET</button>
         <button class="secondary" id="exitGame">Masadan çık</button>
       </div>
-      <p class="prototype-note">Oyun tek cihazda yerel olarak oynanır. Farklı telefonlardan çevrim içi oyun ve oda senkronizasyonu henüz etkin değildir.</p>
     </section>
     <section class="lobby" id="lobby">
       <div class="hero">
-        <div class="eyebrow">2–4 OYUNCU • YEREL OYUN</div>
+        <div class="eyebrow">2–4 OYUNCU • ÇEVRİM İÇİ</div>
         <h1>Şehrini kur.<br><span>Servetini büyüt.</span></h1>
-        <p>Arkadaşlarınla aynı masada sırayla oyna.</p>
+        <p>Arkadaşlarınla farklı telefonlardan aynı oyuna bağlan.</p>
         <div class="lobby-actions">
           <button class="primary" id="createRoom">Oda oluştur</button>
           <button class="secondary" id="joinRoom">Odaya katıl</button>
@@ -76,18 +75,18 @@
       </div>
     </section>
 
-    <footer>BARUTPOLY <span>•</span> İlk prototip</footer>
+    <footer>BARUTPOLY <span>•</span> Çevrim içi çok oyunculu</footer>
   </main>
-  <script src="board.js?v=215"></script>
-  <script src="economy.js?v=215"></script>
-  <script src="cards.js?v=215"></script>
-  <script src="professions.js?v=215"></script>
-  <script src="state.js?v=215"></script>
-  <script src="turns.js?v=215"></script>
-  <script src="players.js?v=215"></script>
+  <script src="board.js?v=216"></script>
+  <script src="economy.js?v=216"></script>
+  <script src="cards.js?v=216"></script>
+  <script src="professions.js?v=216"></script>
+  <script src="state.js?v=216"></script>
+  <script src="turns.js?v=216"></script>
+  <script src="players.js?v=216"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4"></script>
-  <script src="multiplayer-config.js?v=215"></script>
-  <script src="multiplayer.js?v=215"></script>
-  <script src="app.js?v=215"></script>
+  <script src="multiplayer-config.js?v=216"></script>
+  <script src="multiplayer.js?v=216"></script>
+  <script src="app.js?v=216"></script>
 </body>
 </html>
