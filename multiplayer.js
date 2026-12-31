@@ -44,10 +44,11 @@
   const incomingTime=Date.parse(row.updated_at||"")||0;
   const currentTime=Date.parse(api.room?.updated_at||"")||0;
   if(sameRoom&&incomingTime&&currentTime&&incomingTime<currentTime&&incomingVersion<=currentVersion)return;
-  const staleState=sameRoom&&incomingVersion<currentVersion;
-  api.room={...api.room,id:row.id,code:row.room_code,host_id:row.host_id,players:row.players,state:staleState?api.room.state:row.state,status:row.status,updated_at:row.updated_at||api.room?.updated_at};
+  const stateChanged=!sameRoom||!api.room.state||incomingVersion>currentVersion||row.status!==api.room.status;
+  const nextState=stateChanged?row.state:api.room.state;
+  api.room={...api.room,id:row.id,code:row.room_code,host_id:row.host_id,players:row.players,state:nextState,status:row.status,updated_at:row.updated_at||api.room?.updated_at,state_version:Math.max(currentVersion,incomingVersion)};
   api.version=Math.max(currentVersion,incomingVersion);
-  if(typeof api.onRoomChange==="function")api.onRoomChange(api.room);
+  if(typeof api.onRoomChange==="function")api.onRoomChange(api.room,{stateChanged});
  }
  async function refreshRoom(roomId){
   const result=await ready().from("game_rooms").select("*").eq("id",roomId).single();
@@ -69,22 +70,24 @@
  async function startGame(roomId,state){
   const result=await rpc("start_barutpoly_game",{p_room_id:roomId,p_initial_state:state});
   api.version=Number(result.version)||0;
+  if(api.room){api.room.state=state;api.room.state_version=api.version;}
   return result;
  }
  async function publishState(roomId,state){
   const result=await rpc("publish_barutpoly_state",{p_room_id:roomId,p_state:state,p_expected_version:api.version});
   api.version=Number(result.version)||api.version+1;
+  if(api.room){api.room.state=state;api.room.state_version=api.version;}
   return result;
  }
  async function leaveRoom(roomId){
    const result=await rpc("leave_barutpoly_room",{p_room_id:roomId});
-   if(api.room){api.room.players=result.players;api.room.state=result.state;api.room.status=result.status;}
+   if(api.room){api.room.players=result.players;api.room.state=result.state;api.room.status=result.status;api.room.state_version=Number(result.version)||api.version;}
    return result;
   }
   async function respondToTrade(roomId,offerId,accept){
   const result=await rpc("respond_barutpoly_trade",{p_room_id:roomId,p_offer_id:String(offerId),p_accept:!!accept,p_expected_version:api.version});
   api.version=Number(result.version)||api.version+1;
-  if(api.room){api.room.state=result.state;api.room.status=result.status||api.room.status;}
+  if(api.room){api.room.state=result.state;api.room.status=result.status||api.room.status;api.room.state_version=api.version;}
   return result;
  }
  function disconnect(){
