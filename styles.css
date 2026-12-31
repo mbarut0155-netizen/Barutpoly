@@ -958,3 +958,33 @@ body{background:radial-gradient(ellipse at 50% 8%,#3a2b20 0,#15151c 42%,#07080c 
 @keyframes diceShake{0%,100%{transform:translate3d(0,0,0) rotate(0)}25%{transform:translate3d(-2px,-2px,0) rotate(-5deg)}75%{transform:translate3d(2px,1px,0) rotate(5deg)}}
 @keyframes diceFace{from{transform:translateY(-2px) scale(.94)}to{transform:translateY(2px) scale(1.04)}}
 @media(prefers-reduced-motion:reduce){.dice-display.dice-rolling,.dice-display.dice-rolling span{animation:none}}
+
+/* v218 - varlık ve takas panellerinde kategori / renk grubu görünümü */
+.asset-group{--asset-group-color:#9b8caa;margin:0 0 12px;padding:8px;border:1px solid color-mix(in srgb,var(--asset-group-color) 48%,transparent);border-radius:12px;background:linear-gradient(145deg,color-mix(in srgb,var(--asset-group-color) 11%,#15151b),#17171d 72%)}
+.asset-group-head{display:flex;align-items:center;gap:8px;padding:4px 4px 9px;border-bottom:1px solid color-mix(in srgb,var(--asset-group-color) 28%,transparent);color:#f7e9d0}
+.asset-group-swatch{width:10px;height:22px;flex:0 0 10px;border-radius:4px;background:var(--asset-group-color);box-shadow:0 0 12px color-mix(in srgb,var(--asset-group-color) 45%,transparent)}
+.asset-group-head b{font-size:11px;letter-spacing:.04em;line-height:1.25}
+.asset-group-head small{margin-left:auto;color:#c8bda9;font-size:9px;white-space:nowrap}
+.asset-group-items{display:grid;gap:6px;padding-top:8px}
+.asset-group-row{position:relative;overflow:hidden;border-color:color-mix(in srgb,var(--asset-group-color) 34%,#ffffff16)!important;background:linear-gradient(100deg,color-mix(in srgb,var(--asset-group-color) 12%,#17171d),#ffffff06)!important}
+.asset-group-row:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--asset-group-color)}
+.asset-group-row>span{min-width:0;display:grid;gap:3px}
+.asset-group-row>span b{font-size:12px;line-height:1.2;color:#f7e9d0}
+.asset-group-row>span small{font-size:9px;line-height:1.25;color:#c6b69b;font-weight:700}
+.asset-group-row>em{font-style:normal;font-size:8px;letter-spacing:.05em;font-weight:950;padding:4px 6px;border-radius:5px;background:color-mix(in srgb,var(--asset-group-color) 22%,#111);color:color-mix(in srgb,var(--asset-group-color) 65%,#fff);white-space:nowrap}
+.asset-group-city{--asset-group-color:#bca4d7}
+.asset-group-transport{--asset-group-color:#4f91c7}
+.asset-group-energy{--asset-group-color:#d69a3a}
+.asset-group-other{--asset-group-color:#9b8caa}
+.trade-asset-row.asset-group-row{display:flex}
+.trade-asset-row.asset-group-row>span{flex:1}
+.trade-asset-row.asset-group-row input{flex:0 0 19px}
+.player-asset-option.asset-group-row{justify-content:space-between;text-align:left}
+.player-asset-option.asset-group-row.is-selected{border-color:var(--asset-group-color)!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--asset-group-color) 45%,transparent)}
+.player-assets-list .asset-group{margin-bottom:10px}
+.player-assets-list .asset-group-head b{font-size:10px}
+.player-assets-list .asset-group-row{padding:9px 8px 9px 12px}
+.player-assets-list .asset-group-row>span b{font-size:11px}
+.trade-asset-list .asset-group{margin-bottom:9px}
+.trade-asset-list .asset-group-row{padding:10px 8px 10px 12px}
+@media(max-width:560px){.player-assets-list .asset-group-row>em,.trade-asset-list .asset-group-row>em{font-size:7px;padding:3px 5px}.asset-group-head b{font-size:10px}.asset-group{padding:6px}}
