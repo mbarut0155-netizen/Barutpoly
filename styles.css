@@ -1289,30 +1289,8 @@ footer span{color:#f2d68d}
 }
 
 
-/* Compact GPU-friendly 3D dice: six CSS faces, no canvas or external assets */
-.dice-display{perspective:620px;gap:clamp(18px,4vw,30px);align-items:center;min-height:clamp(48px,10vw,76px);filter:none}
-.die-scene{width:clamp(40px,8vw,62px);height:clamp(40px,8vw,62px);display:inline-grid;place-items:center;perspective:620px}
-.die-cube{--die-size:clamp(40px,8vw,62px);position:relative;width:var(--die-size);height:var(--die-size);transform-style:preserve-3d;transform:rotateX(-18deg) rotateY(-28deg);transition:transform .34s cubic-bezier(.2,.75,.2,1)}
-.die-face{position:absolute;inset:0;display:grid;place-items:center;border:1px solid #fff0c7;border-radius:10px;color:#3a2410;font-family:Georgia,serif;font-size:calc(var(--die-size)*.7);line-height:1;background:linear-gradient(145deg,#fff9e9 0%,#f1dba9 52%,#c99b53 100%);box-shadow:inset 0 2px 3px #fff,inset 0 -4px 7px #9c682a66;backface-visibility:hidden}
-.die-front{transform:translateZ(calc(var(--die-size)/2))}
-.die-back{transform:rotateY(180deg) translateZ(calc(var(--die-size)/2))}
-.die-right{transform:rotateY(90deg) translateZ(calc(var(--die-size)/2))}
-.die-left{transform:rotateY(-90deg) translateZ(calc(var(--die-size)/2))}
-.die-top{transform:rotateX(90deg) translateZ(calc(var(--die-size)/2))}
-.die-bottom{transform:rotateX(-90deg) translateZ(calc(var(--die-size)/2))}
-.die-cube[data-face="1"]{transform:rotateX(-18deg) rotateY(-28deg)}
-.die-cube[data-face="2"]{transform:rotateX(90deg) rotateY(-28deg)}
-.die-cube[data-face="3"]{transform:rotateX(-18deg) rotateY(-118deg)}
-.die-cube[data-face="4"]{transform:rotateX(-18deg) rotateY(62deg)}
-.die-cube[data-face="5"]{transform:rotateX(-108deg) rotateY(-28deg)}
-.die-cube[data-face="6"]{transform:rotateX(-18deg) rotateY(152deg)}
-.dice-display.dice-rolling .die-cube{animation:dieTumble .52s cubic-bezier(.2,.65,.25,1) none;animation-delay:var(--die-delay,0ms)}
-@keyframes dieTumble{0%{transform:translateY(-5px) rotateX(0) rotateY(0) rotateZ(0)}45%{transform:translateY(-10px) rotateX(390deg) rotateY(280deg) rotateZ(35deg)}78%{transform:translateY(2px) rotateX(690deg) rotateY(560deg) rotateZ(-12deg)}100%{transform:translateY(0) rotateX(720deg) rotateY(720deg) rotateZ(0)}}
-@media(max-width:600px){.dice-display{gap:15px;min-height:42px;margin:7px 0 3px}.die-scene{width:38px;height:38px}.die-cube{--die-size:38px}.die-face{border-radius:7px}}
-@media(prefers-reduced-motion:reduce){.die-cube,.dice-display.dice-rolling .die-cube{animation:none!important;transition:none!important}}
-
 /* Premium city scene backdrop, including mobile devices */
-body{background:linear-gradient(180deg,#08121de0 0%,#10141be8 42%,#090b10f2 100%),var(--barutpoly-city-scene),radial-gradient(ellipse at 50% 0%,#29202a 0,#101015 45%,#08080b 100%);background-size:cover,cover,cover;background-position:center,center 42%,center;background-attachment:fixed,fixed,fixed}
+body{background:linear-gradient(180deg,#08121d88 0%,#10141ba6 42%,#090b10b8 100%),var(--barutpoly-city-scene),radial-gradient(ellipse at 50% 0%,#29202a 0,#101015 45%,#08080b 100%);background-size:cover,cover,cover;background-position:center,center 42%,center;background-attachment:fixed,fixed,fixed}
 .app-shell{position:relative;z-index:1}
 body:before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:linear-gradient(90deg,#06101a66,transparent 24%,transparent 76%,#06101a66);opacity:.7}
 .tile-group-progress{position:absolute;z-index:4;top:2px;right:2px;padding:1px 3px;border:1px solid var(--meta-color);border-radius:5px;background:#071018e8;color:#fff;font-size:clamp(5px,1vw,8px);font-weight:950;line-height:1.2;text-shadow:none;box-shadow:0 1px 4px #0009;white-space:nowrap}
@@ -1335,3 +1313,10 @@ body:before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;back
 @keyframes classicDiceSettle{from{opacity:.5;transform:translateY(-5px) rotate(12deg) scale(.92)}to{opacity:1;transform:translateY(0) rotate(-5deg) scale(1)}}
 @media(max-width:600px){.dice-display{min-height:60px;margin:8px 0 5px}.classic-die{width:48px;height:48px;border-radius:9px;padding:5px;gap:3px}.tile-group-progress{font-size:5px;top:1px;right:1px;padding:1px 2px}.deed-group-meta{font-size:11px}}
 @media(prefers-reduced-motion:reduce){.classic-die,.dice-display.dice-rolling .classic-die{animation:none!important}}
+
+/* Animated traffic remains visible on touch screens too, behind the game surface */
+body:after{content:"🚙";position:fixed;z-index:0;pointer-events:none;left:-12vw;top:82vh;font-size:clamp(16px,2.5vw,24px);line-height:1;filter:drop-shadow(0 2px 4px #000c);animation:mobileCityTraffic 18s linear infinite}
+.app-shell:after{content:"🚕";position:fixed;z-index:0;pointer-events:none;right:-12vw;top:32vh;font-size:clamp(15px,2.2vw,22px);line-height:1;filter:drop-shadow(0 2px 4px #000c);animation:mobileCityTrafficReverse 23s linear infinite}
+@keyframes mobileCityTraffic{0%{transform:translateX(0);opacity:0}7%{opacity:1}93%{opacity:1}100%{transform:translateX(125vw);opacity:0}}
+@keyframes mobileCityTrafficReverse{0%{transform:translateX(0);opacity:0}7%{opacity:1}93%{opacity:1}100%{transform:translateX(-125vw);opacity:0}}
+@media(prefers-reduced-motion:reduce){body:after,.app-shell:after{animation:none!important}}
