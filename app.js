@@ -703,7 +703,7 @@ const chanceCards=BarutpolyCards.chanceCards;
 
 function drawChanceCard(){
  if(!gameState.chanceDeck.length){
-  gameState.chanceDeck=chanceCards.filter(item=>!(item.special==="charityApprentice"&&gameState.charityProfessionClaimed)&&!(item.special==="electricBaron"&&gameState.electricBaronClaimed));
+  gameState.chanceDeck=chanceCards.filter(item=>!(item.special==="charityApprentice"&&(gameState.charityProfessionClaimed||professionRules.isClosed(gameState,"Verilmiş Sadakası Olan")))&&!(item.special==="electricBaron"&&(gameState.electricBaronClaimed||professionRules.isClosed(gameState,"Enerji Baronu"))));
   for(let i=gameState.chanceDeck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[gameState.chanceDeck[i],gameState.chanceDeck[j]]=[gameState.chanceDeck[j],gameState.chanceDeck[i]];}
  }
  return gameState.chanceDeck.shift();
@@ -779,7 +779,7 @@ async function showChanceCard(playerIndex){
   energyApprentice:"Enerji Baronu",
   farmApprentice:"Tarım Ağası"
  };
- if(apprenticeProfession[card.special]===gameState.pawnProfessions[playerIndex]){
+ if(apprenticeProfession[card.special]===gameState.pawnProfessions[playerIndex]||(card.special==="electricBaron"&&gameState.pawnProfessions[playerIndex]==="Enerji Baronu")){
   $("chanceCardTitle").textContent=card.title;
   $("chanceCardDescription").textContent="Bu mesleğe zaten sahip olduğunuz için kendi mesleğinizin çırağı olamazsınız. Şans kartından yararlanamadınız.";
   $("chanceCardArt").classList.remove("charity-apprentice-card-art","energy-apprentice-card-art","farm-apprentice-card-art");
@@ -805,8 +805,8 @@ async function showChanceCard(playerIndex){
      if(!gameState.electricBaronClaimed&&setPlayerProfession(playerIndex,"Enerji Baronu")){
       gameState.electricBaronClaimed=true;gameState.chanceDeck=gameState.chanceDeck.filter(item=>item.special!=="electricBaron");
       $("rollResult").textContent=pawnNames[playerIndex]+" artık Enerji Baronu! Başlangıç geçişi 4.000 ₺, enerji kira zarına tapu ve ev puanları eklenir.";
-     }else{gameState.chanceDeck.push(card);$("rollResult").textContent="Enerji Baronu mesleği başka oyuncuya verildiği için edinilemedi.";}
-    }else{gameState.chanceDeck.push(card);$("rollResult").textContent=pawnNames[playerIndex]+" Enerji Baronu teklifini reddetti. Kart Şans destesine geri döndü.";}
+     }else{if(!professionRules.isClosed(gameState,"Enerji Baronu"))gameState.chanceDeck.push(card);$("rollResult").textContent="Enerji Baronu mesleği başka oyuncuya verildiği için edinilemedi.";}
+    }else{const closed=professionRules.reject(gameState,playerIndex,"Enerji Baronu");if(closed)gameState.electricBaronClaimed=true;else gameState.chanceDeck.push(card);$("rollResult").textContent=closed?"Bütün oyuncular Enerji Baronu mesleğini reddetti. Meslek bu oyun için kapandı.":pawnNames[playerIndex]+" Enerji Baronu teklifini reddetti.";}
     chanceCardModal.classList.add("hidden");$("chanceCardArt").classList.remove("charity-apprentice-card-art");$("chanceCardArt").innerHTML="";$("chanceCardChoices").innerHTML="";$("closeChanceCard").style.display="";$("closeChanceCard").textContent="KAPAT";updatePlayerPanels();resolve();
    };
    accept.addEventListener("click",()=>finish(true),{once:true});reject.addEventListener("click",()=>finish(false),{once:true});
@@ -1232,7 +1232,7 @@ function bankruptCurrentPlayer(force=false,targetPlayer=gameState.currentPlayer)
  }
  syncTurnUI();
 }
-function renderPawns(animate=false){
+function renderPawns(animate=false,movingPlayerIndex=-1){
  const board=$("board");
  const existing=new Map();
  board.querySelectorAll(".board-pawn[data-player-index]").forEach(marker=>existing.set(Number(marker.dataset.playerIndex),marker));
@@ -1261,9 +1261,9 @@ function renderPawns(animate=false){
    marker.textContent=info?info.icon:"";
    if(marker.parentElement!==stack){
     stack.appendChild(marker);
-    if(animate&&oldRect&&typeof marker.animate==="function"){
+    if(animate&&playerIndex===movingPlayerIndex&&oldRect&&typeof marker.animate==="function"){
      const nextRect=marker.getBoundingClientRect(),dx=oldRect.left-nextRect.left,dy=oldRect.top-nextRect.top;
-     if(Math.abs(dx)+Math.abs(dy)>1)marker.animate([{transform:"translate("+dx+"px,"+dy+"px) scale(1.12)"},{transform:"translate(0,0) scale(1)"}],{duration:175,easing:"cubic-bezier(.2,.8,.2,1)"});
+     if(Math.abs(dx)+Math.abs(dy)>1)marker.animate([{transform:"translate3d("+dx+"px,"+dy+"px,0) scale(1.08)"},{transform:"translate3d(0,0,0) scale(1)"}],{duration:145,easing:"cubic-bezier(.18,.72,.25,1)",composite:"replace"});
     }
    }
   });
@@ -1594,7 +1594,7 @@ function useCharityRescue(playerIndex){
  gameState.installmentDebts[playerIndex]=[];
  addPlayerIncome(playerIndex,2000);
  gameState.charityRescueUsed[playerIndex]=true;
- setPlayerProfession(playerIndex,null);
+ setPlayerProfession(playerIndex,null,{markPreviousRejected:false});
  $("rollResult").textContent="KURTAR kullanıldı! Banka "+covered.toLocaleString("tr-TR")+" ₺ tutarındaki tüm mevcut ve gelecek taksitleri karşıladı; ayrıca 2.000 ₺ verdi. Meslek sona erdi.";
  updatePlayerPanels();
  return true;
@@ -1899,10 +1899,10 @@ $("rollDice").onclick=async()=>{
  const dice=$("diceDisplay"),result=$("rollResult");
  const renderClassicDice=(values,rolling=false)=>{
   dice.classList.toggle("dice-rolling",rolling);
-  dice.innerHTML=values.map((value,index)=>'<span class="classic-die" data-value="'+value+'" style="--die-delay:'+index*110+'ms" aria-label="'+value+' nokta"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>').join("");
+  dice.innerHTML=values.map((value,index)=>'<span class="classic-die" data-value="'+value+'" style="--die-delay:'+index*55+'ms" aria-label="'+value+' nokta"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>').join("");
  };
  renderClassicDice([1,1],true);
- await new Promise(resolve=>setTimeout(resolve,520));
+ await new Promise(resolve=>setTimeout(resolve,280));
  dice.classList.remove("dice-rolling");
  // Ağırlıklı zar dağılımı: çift %10, toplam 2–7 %50, toplam 8–12 %40.
  // 7 iki aralıkta geçtiği için alt aralığa dahil edildi; yüksek aralık 8–12.
@@ -1943,7 +1943,7 @@ $("rollDice").onclick=async()=>{
    gameState.pawnPositions[rollingPlayer]=next;
    gameState.propertyOwnership && Object.keys(gameState.propertyOwnership).forEach(key=>{if(boardState.tileOrder[next]===Number(key)&&gameState.propertyOwnership[key]?.owner===rollingPlayer)countDeedLap(Number(key),rollingPlayer);});
    renderPawns(true);
-   await new Promise(resolve=>setTimeout(resolve,180));
+   await new Promise(resolve=>setTimeout(resolve,145));
  }
  if(passedStart){
    gameState.startPassCounts[rollingPlayer]++;
