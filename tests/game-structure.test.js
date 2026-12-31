@@ -163,8 +163,8 @@ test("index ve servis çalışanı aynı sürümdeki tüm dosyaları yükler",()
  const positions=names.map(name=>html.indexOf(name));
  assert.ok(positions.every(p=>p>=0));
  assert.deepEqual([...positions],[...positions].sort((a,b)=>a-b));
- assert.match(sw,/const CACHE='barutpoly-v213'/);
- for(const name of names) assert.ok(sw.includes("./"+name+"?v=213"),name+" cache sürümü");
+ assert.match(sw,/const CACHE='barutpoly-v214'/);
+ for(const name of names) assert.ok(sw.includes("./"+name+"?v=214"),name+" cache sürümü");
  assert.match(app,/Ödenecek tutar:/,"Şans ve Kamu Fonu ödemelerinde tutar açıkça gösterilmeli");
  assert.match(app,/Ödenecek toplam tutar:/,"Finans Çırağı taksitli ödeme toplamını göstermeli");
  assert.match(app,/anonymous_provider_disabled/,"Anonim giriş kapalıysa oda hatası anlaşılır gösterilmeli");
@@ -354,4 +354,28 @@ test("Gayrimenkul Kralı renk setinden tapu verince kalan tapudaki gökdelen 3 e
  assert.equal(state.propertyOwnership[3].houses,0,"devredilen tapudaki yapılar eski sahibine satılmalı");
  assert.equal(state.propertyOwnership[1].houses,3,"set bozulunca kalan tapudaki gökdelen 3 eve düşmeli");
  assert.equal(state.pawnBalances[0],2250,"devredilen tapunun 6 seviyesi ve kalan tapunun fazla 3 seviyesi iade edilmeli");
+});
+
+
+test("piyon çizimi mevcut DOM öğelerini korur ve hareket sırasında yalnızca taşınan piyonu animasyonla taşır",()=>{
+ assert.match(app,/function renderPawns\(animate=false\)/);
+ assert.match(app,/marker\.animate\(/);
+ assert.doesNotMatch(app,/querySelectorAll\("\.pawn-stack"\)\.forEach\(stack=>stack\.remove\(\)\)/);
+ const start=app.indexOf("function renderPawns(animate=false)"),end=app.indexOf("function updatePlayerPanels",start);
+ assert.doesNotMatch(app.slice(start,end),/updateFieldBanks\(\)/);
+});
+
+test("zar atma kilidi zar animasyonundan önce devreye girer ve görünür animasyon çalışır",()=>{
+ const start=app.indexOf('$("rollDice").onclick=async()=>{'),end=app.indexOf('const localRollHandler',start),block=app.slice(start,end);
+ assert.ok(block.indexOf("gameState.moving=true")<block.indexOf("checkRealEstateKingOffer"));
+ assert.match(block,/dice\.classList\.add\("dice-rolling"\)/);
+ assert.match(block,/dice\.classList\.remove\("dice-rolling"\)/);
+ assert.match(block,/setTimeout\(resolve,85\)/);
+ assert.match(css,/\.dice-display\.dice-rolling/);
+});
+
+test("v214 dosya ve servis çalışanı sürümleri birbiriyle uyumludur",()=>{
+ assert.match(html,/app\.js\?v=214/);
+ assert.match(sw,/const CACHE='barutpoly-v214'/);
+ for(const name of ["board.js","economy.js","cards.js","styles.css","professions.js","state.js","turns.js","players.js","multiplayer-config.js","multiplayer.js","app.js"])assert.ok(sw.includes("./"+name+"?v=214"),name);
 });
