@@ -373,9 +373,9 @@ test("piyon çizimi mevcut DOM öğelerini korur ve hareket sırasında yalnızc
 test("zar atma kilidi zar animasyonundan önce devreye girer ve görünür animasyon çalışır",()=>{
  const start=app.indexOf('$("rollDice").onclick=async()=>{'),end=app.indexOf('const localRollHandler',start),block=app.slice(start,end);
  assert.ok(block.indexOf("gameState.moving=true")<block.indexOf("checkRealEstateKingOffer"));
- assert.match(block,/dice\.classList\.add\("dice-rolling"\)/);
+ assert.match(block,/dice\.classList\.toggle\("dice-rolling",rolling\)/);
  assert.match(block,/dice\.classList\.remove\("dice-rolling"\)/);
- assert.match(block,/setTimeout\(resolve,85\)/);
+ assert.match(block,/setTimeout\(resolve,620\)/);
  assert.match(css,/\.dice-display\.dice-rolling/);
 });
 
