@@ -28,7 +28,7 @@
  {id:26,title:"LOJİSTİK KRALININ ÇIRAĞI",special:"logisticsApprentice"},
  {id:27,title:"FİNANS BARONUNUN ÇIRAĞI",special:"financeApprentice"},
  {id:28,title:"ENERJİ BARONUNUN ÇIRAĞI",special:"energyApprentice"},
- {id:29,title:"TARLA KRALININ ÇIRAĞI",special:"farmApprentice"},
+ {id:29,title:"TARIM AĞASININ ÇIRAĞI",special:"farmApprentice"},
  {id:30,title:"VERİLMİŞ SADAKASI OLAN",special:"charityApprentice"},
  {id:31,title:"ENERJİ BARONU",special:"electricBaron"}
 ];;

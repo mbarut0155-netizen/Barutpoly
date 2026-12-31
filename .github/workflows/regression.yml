@@ -1,15 +1,24 @@
-name: Barutpoly regression checks
+name: Barutpoly regression and four-bot tests
 on:
   push:
-    branches: ["main", "safe-refactor-tests"]
+    branches: ["main"]
   pull_request:
   workflow_dispatch:
+concurrency:
+  group: barutpoly-regression-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 jobs:
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+      - run: npm install
       - run: npm test
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Run four independent multiplayer bots
+        run: npm run test:bots

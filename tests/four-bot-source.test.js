@@ -1,0 +1,26 @@
+const test=require("node:test");
+const assert=require("node:assert/strict");
+const fs=require("node:fs");
+const app=fs.readFileSync(require.resolve("../app.js"),"utf8");
+const cards=require("../cards.js");
+
+test("beklenmeyen tur hatası hareket kilidini kaldırıp zarın yeniden denenmesine izin verir",()=>{
+ assert.match(app,/catch\(error\)\{\s*\/\/ Bekleyen bir kart\/ödeme penceresi hata verirse tur kilidi açık kalmasın\.\s*gameState\.moving=false;\s*syncTurnUI\(\);/);
+});
+
+test("meslek ve çırak kartlarında yalnızca geçerli Tarım Ağası adı kullanılır",()=>{
+ assert.ok(cards.chanceCards.some(card=>card.special==="farmApprentice"&&card.title==="TARIM AĞASININ ÇIRAĞI"));
+ assert.doesNotMatch(app,/TARLA KRALI/);
+ assert.doesNotMatch(app,/Tarla Kralı/);
+});
+
+test("dört bot yalnızca test otomasyonunda bulunur; üretim sayfasına eklenmez",()=>{
+ const html=fs.readFileSync(require.resolve("../index.html"),"utf8");
+ assert.match(html,/app\.js\?v=218/);
+ assert.doesNotMatch(html,/four-bot-playthrough/);
+ assert.match(fs.readFileSync(require.resolve("./four-bot-playthrough.js"),"utf8"),/chromium\.launch/);
+});
+
+test("son oyuncu kaldığında oyun biter ve aktif sıra -1 olur",()=>{
+ assert.match(app,/const winner=gameState\.playerAlive\.findIndex\(Boolean\);\s*gameState\.gameFinished=true;\s*gameState\.currentPlayer=-1;/);
+});
