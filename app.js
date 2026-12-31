@@ -1,5 +1,7 @@
 const $ = (id) => document.getElementById(id);
 const spaces=BarutpolyBoard.spaces;
+const professionRules=BarutpolyProfessionRules;
+professionRules.ensure(gameState);
 const initialGameSnapshot=JSON.parse(JSON.stringify(gameState));
 const onlineState={isOnlineGame:false,onlineSeat:-1,onlinePlayerCount:4,activeOnlineRoom:null,lastSyncedOnlineState:null,onlineRoomMode:"create"};
 const CITY_GROUPS=BarutpolyEconomy.groupByColor(spaces);
@@ -1598,19 +1600,33 @@ function useCharityRescue(playerIndex){
  return true;
 }
 
-function setPlayerProfession(playerIndex,profession){
+function setPlayerProfession(playerIndex,profession,options={}){
  if(!Number.isInteger(playerIndex)||playerIndex<0||playerIndex>=pawnNames.length)return false;
  if(profession!==null&&!Object.prototype.hasOwnProperty.call(professionIcons,profession))return false;
- if(profession!==null&&gameState.pawnProfessions.some((held,index)=>index!==playerIndex&&held===profession))return false;
  const previous=gameState.pawnProfessions[playerIndex];
- if(previous&&previous!==profession){
+ if(profession!==null&&profession!==previous&&!professionRules.canOffer(gameState,playerIndex,profession))return false;
+ if(previous&&previous!==profession&&options.markPreviousRejected!==false){
+  const closed=professionRules.reject(gameState,playerIndex,previous);
   const claimFlags={"Gayrimenkul Kralı":"realEstateKingClaimed","Lojistik Kralı":"logisticsKingClaimed","Enerji Baronu":"electricBaronClaimed","Tarım Ağası":"fieldKingClaimed","Verilmiş Sadakası Olan":"charityProfessionClaimed"};
   const claimFlag=claimFlags[previous];
-  if(claimFlag&&!gameState.pawnProfessions.some((held,index)=>index!==playerIndex&&held===previous))gameState[claimFlag]=false;
-  const offerFlags={"Gayrimenkul Kralı":"professionOfferShown","Lojistik Kralı":"logisticsOfferShown","Tarım Ağası":"fieldKingOfferShown"};
-  const offerFlag=offerFlags[previous];
-  if(offerFlag&&Array.isArray(gameState[offerFlag]))gameState[offerFlag][playerIndex]=false;
-  if(previous==="Lojistik Kralı"){gameState.logisticsStarredCard=null;refreshTransportStars();}
+  if(claimFlag&&!gameState.pawnProfessions.some((held,index)=>index!==playerIndex&&held===previous))gameState[claimFlag]=closed;
+  if(previous==="Lojistik Kralı"){
+   gameState.logisticsOfferRejected[playerIndex]=true;
+   gameState.logisticsStarredCard=null;
+   refreshTransportStars();
+   if(closed)gameState.logisticsKingClaimed=true;
+  }
+  if(previous==="Tarım Ağası"){
+   gameState.fieldKingOfferRejected[playerIndex]=true;
+   if(closed)gameState.fieldKingClaimed=true;
+  }
+  if(previous==="Gayrimenkul Kralı"&&closed)gameState.realEstateKingClaimed=true;
+  const returningCards={"Enerji Baronu":"electricBaron","Verilmiş Sadakası Olan":"charityApprentice"};
+  const special=returningCards[previous];
+  if(special&&!closed&&!gameState.chanceDeck.some(card=>card.special===special)){
+   const card=chanceCards.find(item=>item.special===special);
+   if(card)gameState.chanceDeck.push(card);
+  }
  }
  gameState.pawnProfessions[playerIndex]=profession;
  renderPawns();
@@ -1664,7 +1680,19 @@ logisticsOfferModal.innerHTML=`
 </section>`;
 document.body.appendChild(logisticsOfferModal);
 function showLogisticsOffer(p){$("logisticsOfferPlayer").textContent=pawnNames[p]+" için meslek teklifi";$("logisticsOfferNote").textContent=gameState.pawnProfessions[p]?"Kabul edersen mevcut mesleğinin yerini Lojistik Kralı alacak.":"Şartları tamamlayan oyuncular arasından bu mesleği yalnızca bir kişi alabilir.";logisticsOfferModal.classList.remove("hidden");return new Promise(resolve=>{const done=v=>{logisticsOfferModal.classList.add("hidden");resolve(v);};$("acceptLogisticsOffer").onclick=()=>done(true);$("rejectLogisticsOffer").onclick=()=>done(false);});}
-async function checkLogisticsKingOffer(p){if(gameState.logisticsKingClaimed||p<0||!gameState.playerAlive[p]||gameState.logisticsOfferShown[p])return;if(gameState.pawnProfessions.some((held,index)=>index!==p&&held==="Lojistik Kralı"))return;gameState.logisticsOfferShown[p]=true;const accepted=await showLogisticsOffer(p);if(accepted&&setPlayerProfession(p,"Lojistik Kralı")){gameState.logisticsKingClaimed=true;refreshTransportStars();$("rollResult").textContent=pawnNames[p]+" artık Lojistik Kralı oldu.";}else{gameState.logisticsOfferRejected[p]=true;$("rollResult").textContent=pawnNames[p]+" Lojistik Kralı teklifini reddetti. Meslek diğer uygun oyunculara açık kalacak.";}}
+async function checkLogisticsKingOffer(p){
+ if(gameState.logisticsKingClaimed||!professionRules.canOffer(gameState,p,"Lojistik Kralı")||gameState.logisticsOfferShown[p])return;
+ gameState.logisticsOfferShown[p]=true;
+ const accepted=await showLogisticsOffer(p);
+ if(accepted&&setPlayerProfession(p,"Lojistik Kralı")){
+  gameState.logisticsKingClaimed=true;refreshTransportStars();$("rollResult").textContent=pawnNames[p]+" artık Lojistik Kralı oldu.";
+ }else{
+  const closed=professionRules.reject(gameState,p,"Lojistik Kralı");
+  gameState.logisticsOfferRejected[p]=true;
+  if(closed)gameState.logisticsKingClaimed=true;
+  $("rollResult").textContent=closed?"Bütün oyuncular Lojistik Kralı mesleğini reddetti. Meslek bu oyun için kapandı.":pawnNames[p]+" Lojistik Kralı teklifini reddetti. Diğer uygun oyunculara sunulabilir.";
+ }
+}
 const fieldKingOfferModal=document.createElement("div");
 fieldKingOfferModal.className="profession-offer-overlay hidden";
 fieldKingOfferModal.innerHTML='<section class="profession-offer-card field-king-offer-card" role="dialog" aria-modal="true"><div class="profession-offer-art field-king-art"><svg viewBox="0 0 520 270" aria-hidden="true"><defs><linearGradient id="fieldKingSky" x2="0" y2="1"><stop stop-color="#52602e"/><stop offset="1" stop-color="#142019"/></linearGradient><linearGradient id="fieldKingGold" x2="0" y2="1"><stop stop-color="#fff0a7"/><stop offset="1" stop-color="#b27a28"/></linearGradient></defs><rect width="520" height="270" fill="url(#fieldKingSky)"/><circle cx="425" cy="54" r="36" fill="#f5d991" opacity=".3"/><path d="M0 200 95 150 180 190 280 125 390 190 470 145 520 180V270H0Z" fill="#263d25"/><g stroke="url(#fieldKingGold)" stroke-width="8" stroke-linecap="round" fill="none"><path d="M85 260Q120 180 105 110M155 260Q185 180 175 100M235 260Q265 180 250 105M315 260Q345 180 335 100M395 260Q425 180 410 110"/></g><g fill="#f4dc96"><path d="M105 120l-30-22 28 42 27-44zM175 110l-30-22 28 42 27-44zM250 115l-30-22 28 42 27-44zM335 110l-30-22 28 42 27-44zM410 120l-30-22 28 42 27-44z"/></g><path d="M190 68l18-32 26 22 26-30 26 30 26-22 18 32z" fill="url(#fieldKingGold)" stroke="#fff0b1" stroke-width="3"/><text x="260" y="252" fill="#fff0b1" font-size="17" text-anchor="middle" letter-spacing="4">TARIM AĞASI</text></svg></div><div class="profession-offer-content"><div class="profession-offer-kicker">ÖZEL MESLEK TEKLİFİ</div><h2>TARIM AĞASI</h2><p class="profession-offer-player" id="fieldKingOfferPlayer"></p><div class="profession-offer-divider"></div><h3>MESLEK AVANTAJLARI</h3><p class="profession-offer-description">İki TARLA kutusu arasında ışınlanabilirsin. Devlet vergilerinin hiçbirini ödemezsin. Diğer oyuncuların ödediği vergiler tarlalarda birikir; herhangi bir tarlaya geldiğinde biriken toplam parayı alırsın. Para iki tarlada aynı görünür ve bir kez alındığında ikisinin bakiyesi de sıfırlanır.</p><p class="profession-offer-note">Kabul edersen mevcut mesleğinin yerini Tarım Ağası alır.</p><div class="profession-offer-actions"><button type="button" class="profession-accept" id="acceptFieldKing">KABUL ET</button><button type="button" class="profession-reject" id="rejectFieldKing">REDDET</button></div></div></section>';
@@ -1674,9 +1702,9 @@ function showFieldKingOffer(playerIndex){
  return new Promise(resolve=>{const finish=v=>{fieldKingOfferModal.classList.add("hidden");resolve(v);};$("acceptFieldKing").onclick=()=>finish(true);$("rejectFieldKing").onclick=()=>finish(false);});
 }
 async function checkFieldKingOffer(playerIndex,landedSpaceIndex){
- if(gameState.fieldKingClaimed||spaces[landedSpaceIndex]?.[0]!=="TARLA"||!gameState.playerAlive[playerIndex]||gameState.fieldKingOfferShown?.[playerIndex])return false;
- if(gameState.pawnProfessions.some((held,index)=>index!==playerIndex&&held==="Tarım Ağası"))return false;
+ if(gameState.fieldKingClaimed||spaces[landedSpaceIndex]?.[0]!=="TARLA"||!professionRules.canOffer(gameState,playerIndex,"Tarım Ağası")||gameState.fieldKingOfferShown?.[playerIndex])return false;
  gameState.fieldKingOfferShown=gameState.fieldKingOfferShown||[false,false,false,false];
+ gameState.fieldKingOfferRejected=gameState.fieldKingOfferRejected||[false,false,false,false];
  gameState.fieldKingOfferShown[playerIndex]=true;
  const accepted=await showFieldKingOffer(playerIndex);
  if(accepted&&setPlayerProfession(playerIndex,"Tarım Ağası")){
@@ -1684,7 +1712,10 @@ async function checkFieldKingOffer(playerIndex,landedSpaceIndex){
   $("rollResult").textContent=pawnNames[playerIndex]+" artık Tarım Ağası oldu.";
   return true;
  }
- $("rollResult").textContent=pawnNames[playerIndex]+" Tarım Ağası teklifini reddetti. Diğer uygun oyunculara da teklif sunulabilir.";
+ const closed=professionRules.reject(gameState,playerIndex,"Tarım Ağası");
+ gameState.fieldKingOfferRejected[playerIndex]=true;
+ if(closed)gameState.fieldKingClaimed=true;
+ $("rollResult").textContent=closed?"Bütün oyuncular Tarım Ağası mesleğini reddetti. Meslek bu oyun için kapandı.":pawnNames[playerIndex]+" Tarım Ağası teklifini reddetti. Diğer uygun oyunculara sunulabilir.";
  return false;
 }
 function showProfessionOffer(playerIndex){
@@ -1699,9 +1730,8 @@ function showProfessionOffer(playerIndex){
 }
 
 async function checkRealEstateKingOffer(playerIndex){
- if(gameState.realEstateKingClaimed||!Number.isInteger(playerIndex)||playerIndex<0||playerIndex>=pawnNames.length||!gameState.playerAlive[playerIndex]||gameState.professionOfferShown[playerIndex])return;
- if(gameState.pawnProfessions.some((held,index)=>index!==playerIndex&&held==="Gayrimenkul Kralı"))return;
- const groups=new Set();
+ if(gameState.realEstateKingClaimed||!professionRules.canOffer(gameState,playerIndex,"Gayrimenkul Kralı")||gameState.professionOfferShown[playerIndex])return;
+  const groups=new Set();
  Object.keys(gameState.propertyOwnership).forEach(key=>{
   const own=gameState.propertyOwnership[key],space=spaces[Number(key)];
   if(own&&BarutpolyEconomy.isDeedOwner(own,playerIndex)&&space&&space[3])groups.add(space[3]);
@@ -1712,7 +1742,11 @@ async function checkRealEstateKingOffer(playerIndex){
  const accepted=await showProfessionOffer(playerIndex);
  if(accepted&&setPlayerProfession(playerIndex,"Gayrimenkul Kralı")){
   gameState.realEstateKingClaimed=true;
-  $("rollResult").textContent=pawnNames[playerIndex]+" artık Gayrimenkul Kralı oldu. Meslek, sahibi bıraktığında diğer uygun oyunculara yeniden sunulabilecek.";
+  $("rollResult").textContent=pawnNames[playerIndex]+" artık Gayrimenkul Kralı oldu.";
+ }else if(!accepted){
+  const closed=professionRules.reject(gameState,playerIndex,"Gayrimenkul Kralı");
+  if(closed)gameState.realEstateKingClaimed=true;
+  $("rollResult").textContent=closed?"Bütün oyuncular Gayrimenkul Kralı mesleğini reddetti. Meslek bu oyun için kapandı.":pawnNames[playerIndex]+" Gayrimenkul Kralı teklifini reddetti.";
  }
 }
 renderPawns();
