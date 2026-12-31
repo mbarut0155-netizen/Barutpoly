@@ -131,8 +131,8 @@ async function waitForTurn(pages, timeoutMs=35000){
     console.log("4 bağımsız bot aynı çevrim içi odaya katıldı ve oyun başladı.");
 
     let completedTurns=0,tradeVerified=false;
-    for(let turn=0;turn<60;turn++){
-      const seat=await waitForTurn(pages);
+    for(let attempt=0;attempt<120&&completedTurns<60;attempt++){
+      let seat=await waitForTurn(pages);
       if(completedTurns>=12&&!tradeVerified&&seat===0){
         await pages[0].evaluate(async()=>{
           const spaces=BarutpolyBoard.spaces;
@@ -161,19 +161,27 @@ async function waitForTurn(pages, timeoutMs=35000){
         tradeVerified=true;
         console.log("Botlar arası gerçek takas tamamlandı; tapu devri ve yapı iadesi doğrulandı.");
         await settleTurn(pages[0]);
+        seat=await waitForTurn(pages);
       }
-      await settleTurn(pages[seat]);
-      await pages[seat].click("#rollDice");
+      const clicked=await pages[seat].evaluate(()=>{
+        const button=document.querySelector("#rollDice");
+        const modal=[...document.querySelectorAll(".deed-overlay,.chance-card-overlay,.profession-offer-overlay,.farm-destination-overlay")].some(el=>!el.classList.contains("hidden")&&getComputedStyle(el).display!=="none");
+        if(!button||button.disabled||modal||(typeof gameState!=="undefined"&&gameState.moving))return false;
+        button.click();
+        return true;
+      });
+      if(!clicked)continue;
       await settleTurn(pages[seat]);
       completedTurns++;
       if(pageErrors.length)throw new Error("Tarayıcı hatası: "+pageErrors.join(" | "));
       await sleep(450);
     }
+    if(completedTurns<60)throw new Error("60 gerçek bot turu tamamlanamadı; tamamlanan: "+completedTurns);
     if(!tradeVerified)throw new Error("60 turluk denemede botlar arası takas doğrulanamadı.");
     console.log("Tamamlanan gerçek bot turları: "+completedTurns);
 
     let bankruptcies=0;
-    while(bankruptcies<3){
+    while(bankruptcies<3&&!await pages[0].evaluate(()=>gameState.gameFinished)){
       const seat=await waitForTurn(pages);
       await pages[seat].click("#bankruptPlayer");
       await sleep(700);
