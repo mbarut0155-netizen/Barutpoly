@@ -167,7 +167,7 @@ test("index ve servis çalışanı aynı sürümdeki tüm dosyaları yükler",()
  assert.ok(positions.every(p=>p>=0));
  assert.deepEqual([...positions],[...positions].sort((a,b)=>a-b));
  assert.match(sw,/const CACHE='barutpoly-v217'/);
- for(const name of names) assert.ok(sw.includes("./"+name+"?v=215"),name+" cache sürümü");
+ for(const name of names) assert.ok(sw.includes("./"+name+"?v=217"),name+" cache sürümü");
  assert.match(app,/Ödenecek tutar:/,"Şans ve Kamu Fonu ödemelerinde tutar açıkça gösterilmeli");
  assert.match(app,/Ödenecek toplam tutar:/,"Finans Çırağı taksitli ödeme toplamını göstermeli");
  assert.match(app,/anonymous_provider_disabled/,"Anonim giriş kapalıysa oda hatası anlaşılır gösterilmeli");
@@ -378,9 +378,9 @@ test("zar atma kilidi zar animasyonundan önce devreye girer ve görünür anima
 });
 
 test("v217 dosya ve servis çalışanı sürümleri birbiriyle uyumludur",()=>{
- assert.match(htmlSource,/app\.js\?v=215/);
+ assert.match(htmlSource,/app\.js\?v=217/);
  assert.match(swSource,/const CACHE='barutpoly-v217'/);
- for(const name of ["board.js","economy.js","cards.js","styles.css","professions.js","state.js","turns.js","players.js","multiplayer-config.js","multiplayer.js","app.js"])assert.ok(swSource.includes("./"+name+"?v=215"),name);
+ for(const name of ["board.js","economy.js","cards.js","styles.css","professions.js","state.js","turns.js","players.js","multiplayer-config.js","multiplayer.js","app.js"])assert.ok(swSource.includes("./"+name+"?v=217"),name);
 });
 
 
