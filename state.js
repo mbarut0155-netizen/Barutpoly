@@ -18,6 +18,7 @@ const gameState={
  installmentDebts:[[],[],[],[]],
  lastDiceTotal:0,
  activeAgreement:null,
+ pendingAgreementOffer:null,
  pendingDeedPayment:null,
  pendingTrade:null,
  lastTradeResult:null,
