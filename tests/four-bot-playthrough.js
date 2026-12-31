@@ -149,6 +149,36 @@ async function waitForTurn(pages, timeoutMs=35000){
     await fifthPage.click("#confirmRoomAction").catch(()=>{});
     await fifthPage.waitForFunction(()=>/oyun başlamış|Oda bulunamadı/i.test(document.querySelector("#roomHint")?.textContent||""),{timeout:15000});
     console.log("Beşinci botun başlamış oyuna sonradan katılması da reddedildi.");
+
+    // Reload one active player's tab and verify that the same authenticated seat
+    // resumes the existing room and receives the exact persisted game snapshot.
+    const reconnectBefore=await pages[2].evaluate(()=>({
+      seat:onlineState.onlineSeat,
+      roomId:onlineState.activeOnlineRoom?.id,
+      currentPlayer:gameState.currentPlayer,
+      balances:JSON.stringify(gameState.pawnBalances),
+      positions:JSON.stringify(gameState.pawnPositions),
+      ownership:JSON.stringify(gameState.propertyOwnership)
+    }));
+    await pages[2].reload({waitUntil:"domcontentloaded"});
+    await pages[2].waitForFunction((roomId,seat)=>(
+      onlineState.isOnlineGame &&
+      onlineState.onlineSeat===seat &&
+      onlineState.activeOnlineRoom?.id===roomId &&
+      !document.querySelector("#game")?.classList.contains("hidden")
+    ),reconnectBefore.roomId,reconnectBefore.seat,{timeout:25000});
+    const reconnectAfter=await pages[2].evaluate(()=>({
+      seat:onlineState.onlineSeat,
+      roomId:onlineState.activeOnlineRoom?.id,
+      currentPlayer:gameState.currentPlayer,
+      balances:JSON.stringify(gameState.pawnBalances),
+      positions:JSON.stringify(gameState.pawnPositions),
+      ownership:JSON.stringify(gameState.propertyOwnership)
+    }));
+    if(JSON.stringify(reconnectAfter)!==JSON.stringify(reconnectBefore)){
+      throw new Error("Yenileme sonrası oyuncu aynı odaya/oyun durumuna dönemedi: "+JSON.stringify({before:reconnectBefore,after:reconnectAfter}));
+    }
+    console.log("Sayfa yenileme testi başarılı: oyuncu aynı kimlik, koltuk ve oyun durumuyla odaya döndü.");
     console.log("4 aktif bot ve 1 sınır kontrol botu aynı test senaryosunda çalıştı.");
     console.log("Bot koltukları:",JSON.stringify(await Promise.all(pages.map(p=>p.evaluate(()=>({seat:onlineState.onlineSeat,currentPlayer:gameState.currentPlayer,disabled:document.querySelector("#rollDice")?.disabled}))))));
 
