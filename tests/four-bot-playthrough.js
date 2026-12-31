@@ -41,7 +41,7 @@ async function visiblePromptAction(page){
     const tradeReject=document.querySelector("#rejectTrade");
     if(visible(document.querySelector("#tradeModal"))&&tradeReject)return click(tradeReject);
     const special=[
-      ["#rollForJail"],["#payJailFee"],["#stayOnField"],["#closeChanceCard"],
+      ["#rollForJail"],["#payJailFee"],["#stayOnField"],["#closeChanceCard"],["#closeTaxExemption"],
       ["#acceptFieldKing"],["#acceptLogisticsOffer"],["#acceptProfessionOffer"],
       ["#closePlayerAssets"],["#closeAgreementMenu"]
     ];
