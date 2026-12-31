@@ -88,7 +88,7 @@ async function waitForTurn(pages, timeoutMs=35000){
     }
     await sleep(250);
   }
-  const state=await Promise.all(pages.map(p=>p.evaluate(()=>({turn:document.querySelector("#turnName")?.textContent,disabled:document.querySelector("#rollDice")?.disabled,result:document.querySelector("#rollResult")?.textContent}))));
+  const state=await Promise.all(pages.map(p=>p.evaluate(()=>({seat:onlineState.onlineSeat,currentPlayer:gameState.currentPlayer,turn:document.querySelector("#turnName")?.textContent,disabled:document.querySelector("#rollDice")?.disabled,moving:gameState.moving,modal:[...document.querySelectorAll(".deed-overlay,.chance-card-overlay,.profession-offer-overlay,.farm-destination-overlay")].filter(el=>!el.classList.contains("hidden")).map(el=>el.id||el.className),result:document.querySelector("#rollResult")?.textContent}))));
   throw new Error("Hiçbir botun sırası etkinleşmedi: "+JSON.stringify(state));
 }
 
@@ -129,6 +129,7 @@ async function waitForTurn(pages, timeoutMs=35000){
     await pages[0].click("#startOnlineGame");
     for(const page of pages)await page.waitForFunction(()=>!document.querySelector("#game")?.classList.contains("hidden"),{timeout:25000});
     console.log("4 bağımsız bot aynı çevrim içi odaya katıldı ve oyun başladı.");
+    console.log("Bot koltukları:",JSON.stringify(await Promise.all(pages.map(p=>p.evaluate(()=>({seat:onlineState.onlineSeat,currentPlayer:gameState.currentPlayer,disabled:document.querySelector("#rollDice")?.disabled}))))));
 
     let completedTurns=0,tradeVerified=false;
     for(let attempt=0;attempt<120&&completedTurns<60;attempt++){
