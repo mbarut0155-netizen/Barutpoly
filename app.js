@@ -1789,8 +1789,7 @@ BarutpolyMultiplayer.onRoomChange=(room,change={})=>{
  }
 };
 $("backLobby").onclick=()=>{$("roomPanel").classList.add("hidden");};
-// Eski oda kodları saklansa bile otomatik yeniden giriş yapılmaz.
-localStorage.removeItem("barutpolyOnlineRoom");localStorage.removeItem("barutpolyOnlineName");
+// Kayıtlı oda bilgisi sayfa yenilendiğinde korunur; yalnızca açıkça masadan çıkınca silinir.
 $("rollDice").onclick=async()=>{
  if(gameState.moving||gameState.gameFinished||gameState.currentPlayer<0||!gameState.playerAlive[gameState.currentPlayer])return;
  const button=$("rollDice");
@@ -1966,4 +1965,39 @@ $("exitGame").onclick=async()=>{
   finally{$("exitGame").disabled=false;}
  }else{$("game").classList.add("hidden");$("lobby").classList.remove("hidden");}
 };
+async function restoreSavedOnlineRoom(){
+ const savedCode=localStorage.getItem("barutpolyOnlineRoom");
+ if(!savedCode)return;
+ const savedName=localStorage.getItem("barutpolyOnlineName")||"";
+ try{
+  const room=await BarutpolyMultiplayer.restoreRoom(savedCode);
+  onlineState.activeOnlineRoom=room;
+  onlineState.onlineRoomMode=room.host_id===BarutpolyMultiplayer.user?.id?"create":"join";
+  const own=room.players?.find(player=>player.user_id===BarutpolyMultiplayer.user?.id);
+  $("roomPlayerName").value=savedName||own?.name||"";
+  setOnlinePlayers(room);
+  renderOnlineRoom(room);
+  $("confirmRoomAction").classList.add("hidden");
+  if((room.status==="playing"||room.status==="finished")&&room.state){
+   onlineState.isOnlineGame=true;
+   applyOnlineSnapshot(room.state);
+   showOnlineGame();
+  }else{
+   $("lobby").classList.remove("hidden");
+   $("game").classList.add("hidden");
+   $("roomPanel").classList.remove("hidden");
+  }
+  $("roomHint").textContent=room.status==="waiting"
+   ?"Odaya yeniden bağlandın. Oyuncular bekleniyor."
+   :"Oyun kaldığı yerden geri yüklendi.";
+ }catch(error){
+  $("roomHint").textContent="Kayıtlı odaya otomatik bağlanılamadı: "+(error.message||"Bağlantı hatası.")+" Oda kaydı silinmedi; yeniden deneyebilirsin.";
+  $("lobby").classList.remove("hidden");
+  $("game").classList.add("hidden");
+  $("roomPanel").classList.remove("hidden");
+  $("roomTitle").textContent="Odaya yeniden bağlanılamadı";
+  $("roomCode").textContent=savedCode;
+ }
+}
+void restoreSavedOnlineRoom();
 if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));}

@@ -26,15 +26,31 @@
   if(result.error)throw result.error;
   return result.data;
  }
+ async function restoreRoom(code){
+  const client=ready();
+  const {data,error}=await client.auth.getSession();
+  if(error)throw error;
+  if(!data.session){
+   const missing=new Error("Bu tarayıcıda kayıtlı oyuncu oturumu bulunamadı. Oda kodu korundu; aynı tarayıcı oturumunu geri yükleyip tekrar deneyin.");
+   missing.code="BARUTPOLY_NO_SESSION";
+   throw missing;
+  }
+  api.user=data.session.user;
+  const room=await rpc("resume_barutpoly_room",{p_code:String(code).replace(/\D/g,"")});
+  api.room=room;
+  api.version=Number(room.version)||0;
+  attach(room.id);
+  return room;
+ }
  async function createRoom(name){
   await signIn();
   const room=await rpc("create_barutpoly_room",{p_name:name});
-  api.room=room;api.room.host_id=room.host_id||room.players?.[0]?.user_id;api.version=room.version||0;attach(room.id);return room;
+  api.room=room;api.room.host_id=room.host_id||room.players?.find(p=>!p.departed)?.user_id;api.version=Number(room.version)||0;attach(room.id);return room;
  }
  async function joinRoom(code,name){
   await signIn();
   const room=await rpc("join_barutpoly_room",{p_code:String(code).replace(/\D/g,""),p_name:name});
-  api.room=room;api.room.host_id=room.players?.[0]?.user_id;api.version=room.version||0;attach(room.id);return room;
+  api.room=room;api.room.host_id=room.host_id||room.players?.find(p=>!p.departed)?.user_id;api.version=Number(room.version)||0;attach(room.id);return room;
  }
  function acceptRow(row){
   if(!row)return;
@@ -95,6 +111,6 @@
   if(api.pollTimer){root.clearInterval(api.pollTimer);api.pollTimer=null;}
   api.subscription=null;api.room=null;api.version=0;
  }
- Object.assign(api,{ready,signIn,createRoom,joinRoom,refreshRoom,startGame,publishState,leaveRoom,respondToTrade,disconnect});
+ Object.assign(api,{ready,signIn,createRoom,joinRoom,restoreRoom,refreshRoom,startGame,publishState,leaveRoom,respondToTrade,disconnect});
  root.BarutpolyMultiplayer=api;
 })(typeof window!=="undefined"?window:globalThis);

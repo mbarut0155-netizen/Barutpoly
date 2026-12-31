@@ -149,6 +149,36 @@ async function waitForTurn(pages, timeoutMs=35000){
     await fifthPage.click("#confirmRoomAction").catch(()=>{});
     await fifthPage.waitForFunction(()=>/oyun başlamış|Oda bulunamadı/i.test(document.querySelector("#roomHint")?.textContent||""),{timeout:15000});
     console.log("Beşinci botun başlamış oyuna sonradan katılması da reddedildi.");
+
+    // Reload one active player's tab and verify that the same authenticated seat
+    // resumes the existing room and receives the exact persisted game snapshot.
+    const reconnectBefore=await pages[2].evaluate(()=>({
+      seat:onlineState.onlineSeat,
+      roomId:onlineState.activeOnlineRoom?.id,
+      currentPlayer:gameState.currentPlayer,
+      balances:JSON.stringify(gameState.pawnBalances),
+      positions:JSON.stringify(gameState.pawnPositions),
+      ownership:JSON.stringify(gameState.propertyOwnership)
+    }));
+    await pages[2].reload({waitUntil:"domcontentloaded"});
+    await pages[2].waitForFunction(({roomId,seat})=>(
+      onlineState.isOnlineGame &&
+      onlineState.onlineSeat===seat &&
+      onlineState.activeOnlineRoom?.id===roomId &&
+      !document.querySelector("#game")?.classList.contains("hidden")
+    ),{roomId:reconnectBefore.roomId,seat:reconnectBefore.seat},{timeout:25000});
+    const reconnectAfter=await pages[2].evaluate(()=>({
+      seat:onlineState.onlineSeat,
+      roomId:onlineState.activeOnlineRoom?.id,
+      currentPlayer:gameState.currentPlayer,
+      balances:JSON.stringify(gameState.pawnBalances),
+      positions:JSON.stringify(gameState.pawnPositions),
+      ownership:JSON.stringify(gameState.propertyOwnership)
+    }));
+    if(JSON.stringify(reconnectAfter)!==JSON.stringify(reconnectBefore)){
+      throw new Error("Yenileme sonrası oyuncu aynı odaya/oyun durumuna dönemedi: "+JSON.stringify({before:reconnectBefore,after:reconnectAfter}));
+    }
+    console.log("Sayfa yenileme testi başarılı: oyuncu aynı kimlik, koltuk ve oyun durumuyla odaya döndü.");
     console.log("4 aktif bot ve 1 sınır kontrol botu aynı test senaryosunda çalıştı.");
     console.log("Bot koltukları:",JSON.stringify(await Promise.all(pages.map(p=>p.evaluate(()=>({seat:onlineState.onlineSeat,currentPlayer:gameState.currentPlayer,disabled:document.querySelector("#rollDice")?.disabled}))))));
 
@@ -276,6 +306,13 @@ async function waitForTurn(pages, timeoutMs=35000){
     await fifthPage.waitForFunction(()=>document.querySelector("#roomCode")?.textContent.trim().match(/^\d{6}$/),{timeout:15000});
     const departureCode=await fifthPage.locator("#roomCode").textContent();
     await pages[0].reload({waitUntil:"domcontentloaded"});
+    // The reload correctly restores the previous finished game. Leave it
+    // explicitly before navigating to the separate departure test room.
+    await pages[0].waitForFunction(()=>!document.querySelector("#game")?.classList.contains("hidden"),{timeout:15000});
+    // Resolve any trade overlay restored with the finished snapshot before leaving.
+    await visiblePromptAction(pages[0]);
+    await pages[0].waitForFunction(()=>!document.querySelector("#tradeModal")||document.querySelector("#tradeModal").classList.contains("hidden"),{timeout:5000});
+    await pages[0].click("#exitGame");
     await pages[0].click("#joinRoom");
     await pages[0].locator("#roomPlayerName").fill("Departing Bot");
     await pages[0].locator("#joinRoomCode").fill(departureCode.trim());
