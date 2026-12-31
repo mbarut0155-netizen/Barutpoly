@@ -198,6 +198,25 @@ async function waitForTurn(pages, timeoutMs=35000){
     if(!tradeVerified)throw new Error("60 turluk denemede botlar arası takas doğrulanamadı.");
     console.log("Tamamlanan gerçek bot turları: "+completedTurns);
 
+    // Satılabilir varlığı kalmayan oyuncunun zorunlu ödemede otomatik iflasını doğrula.
+    if(!gameEndedNaturally){
+      const insolvencySeat=await waitForTurn(pages);
+      await pages[insolvencySeat].evaluate(()=>{
+        const player=onlineState.onlineSeat;
+        gameState.pawnBalances[player]=0;
+        Object.keys(gameState.propertyOwnership).forEach(key=>{
+          const deed=gameState.propertyOwnership[key];
+          if(deed&&(deed.owner===player||deed.coOwner===player))delete gameState.propertyOwnership[key];
+        });
+        window.__insolvencyTest=collectMandatoryAmount(player,5000,[],null,"Bot otomatik iflas testi");
+      });
+      const paid=await pages[insolvencySeat].evaluate(async()=>await window.__insolvencyTest);
+      const insolvencyState=await pages[insolvencySeat].evaluate(()=>({seat:onlineState.onlineSeat,alive:gameState.playerAlive[onlineState.onlineSeat],currentPlayer:gameState.currentPlayer,finished:gameState.gameFinished}));
+      if(paid!==false||insolvencyState.alive)throw new Error("Varlığı yetersiz oyuncunun otomatik iflası çalışmadı: "+JSON.stringify(insolvencyState));
+      await pages[insolvencySeat].evaluate(async()=>{await BarutpolyMultiplayer.publishState(onlineState.activeOnlineRoom.id,serializeOnlineState());});
+      console.log("Zorunlu ödeme karşılanamayınca otomatik iflas ve sıra devri doğrulandı.");
+    }
+
     let bankruptcies=0;
     while(bankruptcies<3&&!await pages[0].evaluate(()=>gameState.gameFinished)){
       const seat=await waitForTurn(pages);
