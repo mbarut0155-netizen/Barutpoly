@@ -30,7 +30,7 @@
  {id:28,title:"ENERJİ BARONUNUN ÇIRAĞI",special:"energyApprentice"},
  {id:29,title:"TARLA KRALININ ÇIRAĞI",special:"farmApprentice"},
  {id:30,title:"VERİLMİŞ SADAKASI OLAN",special:"charityApprentice"},
- {id:31,title:"ELEKTRİK BARONU",special:"electricBaron"}
+ {id:31,title:"ENERJİ BARONU",special:"electricBaron"}
 ];;
  const publicFundCards=[
 {id:1,title:"Devlet teşvikinden yararlandın!",amount:1000},{id:2,title:"Esnaf desteği aldın!",amount:500},{id:3,title:"Vergi iadesi kazandın!",amount:800},{id:4,title:"İşsizlik desteği aldın!",amount:1200},{id:5,title:"Devlet sana yatırım hibesi verdi!",amount:2000},{id:6,title:"Tarımsal destek ödemesi aldın!",amount:700},{id:7,title:"Evindeki tadilat için devlet desteği aldın!",amount:1500},{id:8,title:"Mülk değer artışı yaşandı!",perDeed:100},{id:9,title:"Kira gelirinden vergi iadesi aldın!",amount:500},{id:10,title:"Küçük işletme kredin silindi!",amount:1000},
