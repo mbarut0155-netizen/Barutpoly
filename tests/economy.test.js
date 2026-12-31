@@ -211,3 +211,10 @@ test("Finans Baronu tüm zorunlu ödemeleri iki eşit taksite böler; diğer mes
  assert.equal(economy.professionPaymentSplit("Lojistik Kralı",2000),null);
  assert.equal(economy.professionPaymentSplit(null,2000),null);
 });
+
+test("Finans Baronu taksiti aynı Başlangıç geçişinde değil sonraki geçişte vadesi gelir",()=>{
+ const debt={dueStartPass:4};
+ assert.equal(economy.isInstallmentDue(debt,3),false);
+ assert.equal(economy.isInstallmentDue(debt,4),true);
+ assert.equal(economy.isInstallmentDue({remaining:[500]},4),true);
+});
