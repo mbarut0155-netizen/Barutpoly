@@ -35,7 +35,7 @@ function createHarness(){
   clearInterval:id=>{if(timers[id-1])timers[id-1].cleared=true;}
  };
  vm.runInNewContext(source,{window:root,globalThis:root});
- return {api:root.BarutpolyMultiplayer,calls,timers};
+ return {api:root.BarutpolyMultiplayer,calls,timers,row};
 }
 
 test("oda oluşturma anonim oturum açar ve oda RPC'sini çağırır",async()=>{
@@ -72,4 +72,27 @@ test("oda üyeliği ve oyun durumu için Realtime gecikmesine karşı 2 saniyeli
  assert.equal(timers[0].cleared,false);
  api.disconnect();
  assert.equal(timers[0].cleared,true);
+});
+
+test("gecikmiş oda yenilemesi daha yeni oyun durumunu ve sürümünü geri alamaz",async()=>{
+ const {api,row}=createHarness();
+ await api.createRoom("Barut");
+ api.version=5;
+ api.room.state={currentPlayer:2};
+ api.room.updated_at="2026-12-31T01:00:00.000Z";
+ row.state_version=4;
+ row.state={currentPlayer:1};
+ row.updated_at="2026-12-31T01:01:00.000Z";
+ row.players=[...row.players,{user_id:"player-2",name:"Yeni oyuncu",seat:1}];
+ await api.refreshRoom("room-1");
+ assert.equal(api.version,5);
+ assert.deepEqual(api.room.state,{currentPlayer:2});
+ assert.equal(api.room.players.length,2);
+ row.state={currentPlayer:0};
+ row.updated_at="2026-12-31T00:59:00.000Z";
+ row.players=[row.players[0]];
+ await api.refreshRoom("room-1");
+ assert.equal(api.version,5);
+ assert.deepEqual(api.room.state,{currentPlayer:2});
+ assert.equal(api.room.players.length,2);
 });
