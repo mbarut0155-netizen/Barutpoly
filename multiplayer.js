@@ -1,7 +1,7 @@
 /* Barutpoly multiplayer transport. Requires Supabase JS v2 and multiplayer-config.js. */
 (function(root){
  "use strict";
- const api={client:null,user:null,room:null,subscription:null,version:0,onRoomChange:null};
+ const api={client:null,user:null,room:null,subscription:null,pollTimer:null,version:0,onRoomChange:null};
  function config(){return root.BARUTPOLY_SUPABASE_CONFIG||{};}
  function ready(){
   const c=config();
@@ -54,6 +54,10 @@
   api.subscription=client.channel("barutpoly-room-"+roomId)
    .on("postgres_changes",{event:"UPDATE",schema:"public",table:"game_rooms",filter:"id=eq."+roomId},payload=>acceptRow(payload.new))
    .subscribe(status=>{if(status==="SUBSCRIBED")refreshRoom(roomId).catch(()=>{});});
+  // Realtime teslimatı gecikirse oda üyeleri ve sıra durumu ekranda takılı kalmasın.
+  api.pollTimer=root.setInterval(()=>{
+   if(api.room&&api.room.id===roomId)refreshRoom(roomId).catch(()=>{});
+  },2000);
  }
  async function startGame(roomId,state){
   const result=await rpc("start_barutpoly_game",{p_room_id:roomId,p_initial_state:state});
@@ -78,6 +82,7 @@
  }
  function disconnect(){
   if(api.client&&api.subscription)api.client.removeChannel(api.subscription);
+  if(api.pollTimer){root.clearInterval(api.pollTimer);api.pollTimer=null;}
   api.subscription=null;api.room=null;api.version=0;
  }
  Object.assign(api,{ready,signIn,createRoom,joinRoom,refreshRoom,startGame,publishState,leaveRoom,respondToTrade,disconnect});
