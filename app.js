@@ -791,7 +791,7 @@ async function showChanceCard(playerIndex){
  }
  if(card.special==="electricBaron"&&!professionRules.canOffer(gameState,playerIndex,"Enerji Baronu")){
    $("chanceCardTitle").textContent="ENERJİ BARONU TEKLİFİ";
-   $("chanceCardDescription").textContent="Bu mesleği daha önce reddettiğin veya mesleğin bu oyun için kapandığı için teklif sana yeniden sunulmayacak.";
+   $("chanceCardDescription").textContent="Bu meslek şu anda başka bir oyuncuda veya senin için bu oyun boyunca kapalı.";
    $("chanceCardArt").innerHTML='<div class="public-fund-symbol">🚫</div>';$("chanceCardChoices").innerHTML="";$("closeChanceCard").textContent="KAPAT";chanceCardModal.classList.remove("hidden");
    return new Promise(resolve=>{$("closeChanceCard").onclick=()=>{chanceCardModal.classList.add("hidden");if(!professionRules.isClosed(gameState,"Enerji Baronu"))gameState.chanceDeck.push(card);$("chanceCardArt").innerHTML="";resolve();};});
   }
@@ -1617,21 +1617,20 @@ function setPlayerProfession(playerIndex,profession,options={}){
  if(profession!==null&&!Object.prototype.hasOwnProperty.call(professionIcons,profession))return false;
  const previous=gameState.pawnProfessions[playerIndex];
  if(profession!==null&&profession!==previous&&!professionRules.canOffer(gameState,playerIndex,profession))return false;
- if(previous&&previous!==profession&&options.markPreviousRejected!==false){
-  const closed=professionRules.reject(gameState,playerIndex,previous);
+ if(previous&&previous!==profession){
+  const closed=options.markPreviousRejected===false?professionRules.isClosed(gameState,previous):professionRules.reject(gameState,playerIndex,previous);
+  if(options.markPreviousRejected!==false){
+   if(previous==="Lojistik Kralı")gameState.logisticsOfferRejected[playerIndex]=true;
+   if(previous==="Tarım Ağası")gameState.fieldKingOfferRejected[playerIndex]=true;
+  }
   const claimFlags={"Gayrimenkul Kralı":"realEstateKingClaimed","Lojistik Kralı":"logisticsKingClaimed","Enerji Baronu":"electricBaronClaimed","Tarım Ağası":"fieldKingClaimed","Verilmiş Sadakası Olan":"charityProfessionClaimed"};
   const claimFlag=claimFlags[previous];
   if(claimFlag&&!gameState.pawnProfessions.some((held,index)=>index!==playerIndex&&held===previous))gameState[claimFlag]=closed;
   if(previous==="Lojistik Kralı"){
-   gameState.logisticsOfferRejected[playerIndex]=true;
-   gameState.logisticsStarredCard=null;
-   refreshTransportStars();
    if(closed)gameState.logisticsKingClaimed=true;
+   gameState.logisticsStarredCard=null;refreshTransportStars();
   }
-  if(previous==="Tarım Ağası"){
-   gameState.fieldKingOfferRejected[playerIndex]=true;
-   if(closed)gameState.fieldKingClaimed=true;
-  }
+  if(previous==="Tarım Ağası"&&closed)gameState.fieldKingClaimed=true;
   if(previous==="Gayrimenkul Kralı"&&closed)gameState.realEstateKingClaimed=true;
   const returningCards={"Enerji Baronu":"electricBaron","Verilmiş Sadakası Olan":"charityApprentice"};
   const special=returningCards[previous];
