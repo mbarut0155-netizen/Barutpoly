@@ -133,6 +133,7 @@ async function waitForTurn(pages, timeoutMs=35000){
 
     let completedTurns=0,tradeVerified=false;
     for(let attempt=0;attempt<120&&completedTurns<60;attempt++){
+      if(await pages[0].evaluate(()=>gameState.gameFinished))break;
       let seat=await waitForTurn(pages);
       if(completedTurns>=12&&!tradeVerified&&seat===0){
         await pages[0].evaluate(async()=>{
@@ -178,7 +179,8 @@ async function waitForTurn(pages, timeoutMs=35000){
       if(pageErrors.length)throw new Error("Tarayıcı hatası: "+pageErrors.join(" | "));
       await sleep(450);
     }
-    if(completedTurns<60)throw new Error("60 gerçek bot turu tamamlanamadı; tamamlanan: "+completedTurns);
+    const gameEndedNaturally=await pages[0].evaluate(()=>gameState.gameFinished);
+    if(completedTurns<60&&!gameEndedNaturally)throw new Error("60 gerçek bot turu tamamlanamadı; tamamlanan: "+completedTurns);
     if(!tradeVerified)throw new Error("60 turluk denemede botlar arası takas doğrulanamadı.");
     console.log("Tamamlanan gerçek bot turları: "+completedTurns);
 
