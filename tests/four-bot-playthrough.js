@@ -213,7 +213,7 @@ async function waitForTurn(pages, timeoutMs=35000){
     const secondOwnerSawInstallment=await pages[2].locator("#installmentApproval").evaluate(el=>!el.classList.contains("hidden"));
     if(secondOwnerSawInstallment)throw new Error("Ortak tapunun ikinci sahibi taksit onay ekranını gördü; yalnızca ilk tapu sahibi karar vermeli.");
     await pages[1].click("#acceptInstallments");
-    await pages[0].waitForFunction(()=>gameState.pendingAgreementOffer===null&&gameState.installmentDebts[0]?.length===1,{timeout:20000});
+    await Promise.all(pages.map(page=>page.waitForFunction(()=>gameState.pendingAgreementOffer===null&&gameState.installmentDebts[0]?.length===1,{timeout:20000})));
     const installmentCheck=await pages[0].evaluate(()=>({balance:gameState.pawnBalances[0],debt:gameState.installmentDebts[0][0]?.remaining,owner1:gameState.pawnBalances[1],owner2:gameState.pawnBalances[2]}));
     if(JSON.stringify(installmentCheck.debt)!==JSON.stringify([13,13])||installmentCheck.owner1<7||installmentCheck.owner2<7)throw new Error("Ortak tapu taksit tahsilatı/gelir paylaşımı hatalı: "+JSON.stringify(installmentCheck));
     console.log("Taksit anlaşması başarılı: yalnızca ilk tapu sahibi onayladı; iki ortak kira gelirini paylaştı.");
@@ -236,13 +236,13 @@ async function waitForTurn(pages, timeoutMs=35000){
     await pages[1].waitForSelector("#deedPaymentApproval:not(.hidden)",{timeout:15000});
     if(await pages[2].locator("#deedPaymentApproval").evaluate(el=>!el.classList.contains("hidden")))throw new Error("Tapuyla ödeme için ikinci ortak da onay ekranı gördü.");
     await pages[1].click("#rejectDeedPayment");
-    await pages[0].waitForSelector("#agreementMenu:not(.hidden)",{timeout:15000});
+    await Promise.all(pages.map(page=>page.waitForFunction(()=>gameState.pendingAgreementOffer===null,{timeout:15000})));await pages[0].waitForSelector("#agreementMenu:not(.hidden)",{timeout:15000});
     await pages[0].click("#deedPaymentOption");
     await pages[0].locator('#deedPaymentOwnedList input[value="'+agreementSpaces.deed+'"]').check();
     await pages[0].click("#sendDeedPayment");
     await pages[1].waitForSelector("#deedPaymentApproval:not(.hidden)",{timeout:15000});
     await pages[1].click("#acceptDeedPayment");
-    await pages[0].waitForFunction(({deed})=>gameState.pendingAgreementOffer===null&&gameState.propertyOwnership[deed]?.owner===1,{deed:agreementSpaces.deed},{timeout:20000});
+    await Promise.all(pages.map(page=>page.waitForFunction(({deed})=>gameState.pendingAgreementOffer===null&&gameState.propertyOwnership[deed]?.owner===1,{deed:agreementSpaces.deed},{timeout:20000})));
     console.log("Tapuyla ödeme başarılı: ret sonrası menüye dönüldü, ilk sahibin kabulüyle tapu devredildi.");
 
     // Ortak et: ilk sahip tek onay verir; ret sonrası tekrar teklif edilebilir.
@@ -268,7 +268,7 @@ async function waitForTurn(pages, timeoutMs=35000){
     await pages[0].click("#sendCoOwnership");
     await pages[1].waitForSelector("#coOwnershipApproval:not(.hidden)",{timeout:15000});
     await pages[1].click("#acceptCoOwnership");
-    await pages[0].waitForFunction(({coDeed})=>gameState.pendingAgreementOffer===null&&gameState.propertyOwnership[coDeed]?.coOwner===1,{coDeed:agreementSpaces.coDeed},{timeout:20000});
+    await Promise.all(pages.map(page=>page.waitForFunction(({coDeed})=>gameState.pendingAgreementOffer===null&&gameState.propertyOwnership[coDeed]?.coOwner===1,{coDeed:agreementSpaces.coDeed},{timeout:20000})));
     console.log("Ortak et başarılı: ret sonrası menüye dönüldü, ilk sahibin kabulüyle %50 ortaklık kuruldu.");
 
     // Testleri temizle ve ana çok oyunculu senaryoya dön.
