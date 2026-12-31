@@ -7,7 +7,8 @@ const path = require("node:path");
 const root = path.resolve(__dirname, "..");
 const mime = {".html":"text/html",".js":"text/javascript",".css":"text/css",".webmanifest":"application/manifest+json",".jpg":"image/jpeg",".png":"image/png"};
 const server = http.createServer((req,res)=>{
-  const requestedPath = decodeURIComponent(new URL(req.url,"http://localhost").pathname);\n  const pathname = requestedPath === "/" ? "/index.html" : requestedPath;
+  const requestedPath = decodeURIComponent(new URL(req.url,"http://localhost").pathname);
+  const pathname = requestedPath === "/" ? "/index.html" : requestedPath;
   const file = path.resolve(root, "."+pathname);
   if (!file.startsWith(root)) { res.writeHead(403).end(); return; }
   fs.readFile(file,(error,data)=>{
