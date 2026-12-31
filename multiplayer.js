@@ -29,7 +29,7 @@
  async function createRoom(name){
   await signIn();
   const room=await rpc("create_barutpoly_room",{p_name:name});
-  api.room=room;api.room.host_id=room.players?.[0]?.user_id;api.version=room.version||0;attach(room.id);return room;
+  api.room=room;api.room.host_id=room.host_id||room.players?.[0]?.user_id;api.version=room.version||0;attach(room.id);return room;
  }
  async function joinRoom(code,name){
   await signIn();
@@ -65,17 +65,21 @@
   api.version=Number(result.version)||api.version+1;
   return result;
  }
- async function respondToTrade(roomId,offerId,accept){
+ async function leaveRoom(roomId){
+   const result=await rpc("leave_barutpoly_room",{p_room_id:roomId});
+   if(api.room){api.room.players=result.players;api.room.state=result.state;api.room.status=result.status;}
+   return result;
+  }
+  async function respondToTrade(roomId,offerId,accept){
   const result=await rpc("respond_barutpoly_trade",{p_room_id:roomId,p_offer_id:String(offerId),p_accept:!!accept,p_expected_version:api.version});
   api.version=Number(result.version)||api.version+1;
   if(api.room){api.room.state=result.state;api.room.status=result.status||api.room.status;}
   return result;
  }
- async function resumeRoom(code,name){return await joinRoom(code,name);}
  function disconnect(){
   if(api.client&&api.subscription)api.client.removeChannel(api.subscription);
   api.subscription=null;api.room=null;api.version=0;
  }
- Object.assign(api,{ready,signIn,createRoom,joinRoom,resumeRoom,refreshRoom,startGame,publishState,respondToTrade,disconnect});
+ Object.assign(api,{ready,signIn,createRoom,joinRoom,refreshRoom,startGame,publishState,leaveRoom,respondToTrade,disconnect});
  root.BarutpolyMultiplayer=api;
 })(typeof window!=="undefined"?window:globalThis);
