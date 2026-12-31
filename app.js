@@ -812,7 +812,7 @@ async function showChanceCard(playerIndex){
       gameState.electricBaronClaimed=true;gameState.chanceDeck=gameState.chanceDeck.filter(item=>item.special!=="electricBaron");
       $("rollResult").textContent=pawnNames[playerIndex]+" artık Enerji Baronu! Başlangıç geçişi 4.000 ₺, enerji kira zarına tapu ve ev puanları eklenir.";
      }else{if(!professionRules.isClosed(gameState,"Enerji Baronu"))gameState.chanceDeck.push(card);$("rollResult").textContent="Enerji Baronu mesleği başka oyuncuya verildiği için edinilemedi.";}
-    }else{const closed=professionRules.reject(gameState,playerIndex,"Enerji Baronu");if(closed)gameState.electricBaronClaimed=true;else gameState.chanceDeck.push(card);$("rollResult").textContent=closed?"Bütün oyuncular Enerji Baronu mesleğini reddetti. Meslek bu oyun için kapandı.":pawnNames[playerIndex]+" Enerji Baronu teklifini reddetti.";}
+    }else{const closed=professionRules.reject(gameState,playerIndex,"Enerji Baronu");if(closed){gameState.electricBaronClaimed=true;gameState.chanceDeck=gameState.chanceDeck.filter(item=>item.special!=="electricBaron");}else gameState.chanceDeck.push(card);$("rollResult").textContent=closed?"Bütün oyuncular Enerji Baronu mesleğini reddetti. Meslek bu oyun için kapandı.":pawnNames[playerIndex]+" Enerji Baronu teklifini reddetti.";}
     chanceCardModal.classList.add("hidden");$("chanceCardArt").classList.remove("charity-apprentice-card-art");$("chanceCardArt").innerHTML="";$("chanceCardChoices").innerHTML="";$("closeChanceCard").style.display="";$("closeChanceCard").textContent="KAPAT";updatePlayerPanels();resolve();
    };
    accept.addEventListener("click",()=>finish(true),{once:true});reject.addEventListener("click",()=>finish(false),{once:true});
@@ -1634,6 +1634,7 @@ function setPlayerProfession(playerIndex,profession,options={}){
   if(previous==="Gayrimenkul Kralı"&&closed)gameState.realEstateKingClaimed=true;
   const returningCards={"Enerji Baronu":"electricBaron","Verilmiş Sadakası Olan":"charityApprentice"};
   const special=returningCards[previous];
+  if(special&&closed)gameState.chanceDeck=gameState.chanceDeck.filter(card=>card.special!==special);
   if(special&&!closed&&!gameState.chanceDeck.some(card=>card.special===special)){
    const card=chanceCards.find(item=>item.special===special);
    if(card)gameState.chanceDeck.push(card);
