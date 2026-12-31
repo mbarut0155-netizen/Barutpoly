@@ -24,7 +24,7 @@ async function visiblePromptAction(page){
     const click=el=>{if(el&&!el.disabled){el.click();return el.id||el.textContent.trim().slice(0,40)||el.className;}return null;};
     const forced=document.querySelector(".forced-installment-overlay");
     if(visible(forced)){
-      const assetButton=forced.querySelector("[data-mortgage], [data-sell-house]");
+      const assetButton=forced.querySelector("[data-sell-house]")||forced.querySelector("[data-mortgage]");
       if(assetButton)return click(assetButton);
     }
     for(const selector of ["#deedModal","#transportModal","#energyModal"]){
@@ -163,6 +163,20 @@ async function waitForTurn(pages, timeoutMs=35000){
         },{timeout:20000});
         tradeVerified=true;
         console.log("Botlar arası gerçek takas tamamlandı; tapu devri ve yapı iadesi doğrulandı.");
+        // Zorunlu tahsilatta önce ev satışı, ardından ipotekle borç kapatma testi.
+        await pages[0].evaluate(()=>{
+          gameState.pawnBalances[0]=0;
+          gameState.propertyOwnership[38]={owner:0,houses:0,mortgaged:false,valuePenalty:0,totalRentEarned:0};
+          gameState.propertyOwnership[39]={owner:0,houses:1,mortgaged:false,valuePenalty:0,totalRentEarned:0};
+          window.__forcedDebtTest=collectMandatoryAmount(0,2500,1,38,"Bot zorunlu tahsilat testi");
+        });
+        await pages[0].waitForSelector(".forced-installment-overlay",{timeout:10000});
+        await settleTurn(pages[0]);
+        const debtPaid=await pages[0].evaluate(async()=>await window.__forcedDebtTest);
+        const debtState=await pages[0].evaluate(()=>({balance:gameState.pawnBalances[0],recipientBalance:gameState.pawnBalances[1],mortgaged:gameState.propertyOwnership[38]?.mortgaged,houses:gameState.propertyOwnership[39]?.houses||0}));
+        if(!debtPaid||!debtState.mortgaged||debtState.houses!==0||debtState.balance<0)throw new Error("Zorunlu tahsilat/ev satışı/ipotek testi başarısız: "+JSON.stringify(debtState));
+        await pages[0].evaluate(async()=>{await BarutpolyMultiplayer.publishState(onlineState.activeOnlineRoom.id,serializeOnlineState());});
+        console.log("Zorunlu tahsilat tamamlandı: ev satışı ve ipotekle borç kapatıldı.");
         await settleTurn(pages[0]);
         seat=await waitForTurn(pages);
       }
