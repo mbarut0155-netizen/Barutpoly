@@ -180,6 +180,14 @@ async function waitForTurn(pages, timeoutMs=35000){
     if(pages.length)for(let i=0;i<pages.length;i++)await pages[i].screenshot({path:"bot-failure-"+(i+1)+".png",fullPage:true}).catch(()=>{});
     process.exitCode=1;
   }finally{
+    // Test oturumları odada bot bırakmamak için çıkış yapar.
+    for(const page of pages){
+      const inGame=await page.locator("#game").isVisible().catch(()=>false);
+      if(inGame){
+        await page.click("#exitGame",{timeout:2000}).catch(()=>{});
+        await page.waitForFunction(()=>document.querySelector("#game")?.classList.contains("hidden"),{timeout:5000}).catch(()=>{});
+      }
+    }
     for(const context of contexts)await context.close().catch(()=>{});
     if(browser)await browser.close().catch(()=>{});
     server.close();
