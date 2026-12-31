@@ -346,10 +346,7 @@ function showDeedPaymentSelection(){
  if((a.recipients||[a.recipient]).length>1){$("agreementMenuDescription").textContent="Bu tapu ortaklı. Tapuyla ödeme için iki ortağın onay sistemi henüz desteklenmiyor; normal ödeme veya iki ortağın onayladığı taksitli ödeme kullanılabilir.";return;}
  const owned=Object.keys(gameState.propertyOwnership).map(Number).filter(i=>gameState.propertyOwnership[i]?.owner===a.payer&&(gameState.propertyOwnership[i]?.coOwner===undefined||gameState.propertyOwnership[i]?.coOwner===null));
  $("deedPaymentSelectionDescription").textContent=pawnNames[a.payer]+" oyuncusu, "+a.amount.toLocaleString("tr-TR")+" ₺ borcuna karşılık devretmek istediği tapuları seçsin. Seçilen tapular karşı oyuncunun onayına sunulacak.";
- $("deedPaymentOwnedList").innerHTML=owned.length?owned.map(i=>{
-  const own=gameState.propertyOwnership[i];
-  return '<label class="deed-payment-choice"><input type="checkbox" value="'+i+'"><span><b>'+spaces[i][0]+'</b><small>'+(own.mortgaged?'İPOTEKTE':'İPOTEKSİZ')+' • '+(own.houses||0)+' ev/seviye</small></span></label>';
- }).join(""):'<p>Üzerine kayıtlı tapu bulunmuyor.</p>';
+ $("deedPaymentOwnedList").innerHTML=owned.length?groupedAssetMarkup(owned,{owner:a.payer,mode:"checkbox"}):'<p>Üzerine kayıtlı tapu bulunmuyor.</p>';
  agreementMenu.classList.add("hidden");
  deedPaymentSelection.classList.remove("hidden");
 }
@@ -427,7 +424,7 @@ function showCoOwnershipSelection(){
  if((a.recipients||[a.recipient]).length>1){$("agreementMenuDescription").textContent="Bu tapu zaten ortaklı. Üçüncü ortak eklenemez; taksitli ödeme için iki ortağın da onayı gerekir.";return;}
  const owned=Object.keys(gameState.propertyOwnership).map(Number).filter(i=>gameState.propertyOwnership[i]?.owner===a.payer&&(gameState.propertyOwnership[i]?.coOwner===undefined||gameState.propertyOwnership[i]?.coOwner===null)&&!gameState.propertyOwnership[i]?.mortgaged);
  $("coOwnershipSelectionDescription").textContent=pawnNames[a.payer]+" oyuncusu, "+a.amount.toLocaleString("tr-TR")+" ₺ kira borcuna karşılık kendi tapularından birinin %50 hissesini "+pawnNames[a.recipient]+" oyuncusuna teklif edebilir. Ortak tapuya üçüncü kişi eklenemez.";
- $("coOwnershipOwnedList").innerHTML=owned.length?owned.map(i=>'<label class="deed-payment-choice"><input type="radio" name="coOwnershipDeed" value="'+i+'"><span><b>'+spaces[i][0]+'</b><small>%100 senin tapun • %50 hisse teklif edilecek</small></span></label>').join(""):'<p>Ortaklığa açabileceğin ipoteksiz ve tek sahipli tapun bulunmuyor.</p>';
+ $("coOwnershipOwnedList").innerHTML=owned.length?groupedAssetMarkup(owned,{owner:a.payer,mode:"radio",status:false}):'<p>Ortaklığa açabileceğin ipoteksiz ve tek sahipli tapun bulunmuyor.</p>';
  agreementMenu.classList.add("hidden");
  coOwnershipSelection.classList.remove("hidden");
 }
@@ -1307,7 +1304,7 @@ function groupedAssetMarkup(indices,{owner=null,selected=[],mode="button",status
  const sorted=[...groups.values()].sort((a,b)=>({city:0,transport:1,energy:2,other:3}[a.type]-({city:0,transport:1,energy:2,other:3}[b.type])));
  return sorted.map(group=>'<section class="asset-group asset-group-'+group.type+'" style="--asset-group-color:'+tradeEscape(group.color)+'"><header class="asset-group-head"><span class="asset-group-swatch"></span><b>'+tradeEscape(group.title)+'</b><small>'+group.items.length+' varlık</small></header><div class="asset-group-items">'+group.items.map(i=>{
   const deed=gameState.propertyOwnership[i],name=tradeEscape(spaces[i][0]),mortgaged=!!deed?.mortgaged,shared=deed?.coOwner!==undefined&&deed?.coOwner!==null,level=Math.max(0,Number(deed?.houses)||0),state=(mortgaged?"İPOTEKTE":"İPOTEKSİZ")+(shared?" • ORTAK":"")+(level?" • "+(level>=6?"GÖKDELEN":level===5?"OTEL":level+" EV"):"");
-  if(mode==="checkbox")return '<label class="trade-asset-row asset-group-row asset-kind-'+group.type+'"><input type="checkbox" value="'+i+'" '+(selected.includes(i)?"checked":"")+'><span><b>'+name+'</b>'+(status?'<small>'+tradeEscape(state)+'</small>':'')+'</span><em>'+tradeEscape(group.type==="city"?"TAPU":group.type==="transport"?"ULAŞIM":"ENERJİ")+'</em></label>';
+  if(mode==="checkbox"||mode==="radio")return '<label class="trade-asset-row asset-group-row asset-kind-'+group.type+'"><input type="'+mode+'" '+(mode==="radio"?'name="assetGroupRadio" ':'')+'value="'+i+'" '+(selected.includes(i)?"checked":"")+'><span><b>'+name+'</b>'+(status?'<small>'+tradeEscape(state)+'</small>':'')+'</span><em>'+tradeEscape(group.type==="city"?"TAPU":group.type==="transport"?"ULAŞIM":"ENERJİ")+'</em></label>';
   return '<button type="button" class="player-asset-option asset-group-row asset-kind-'+group.type+'" data-asset="'+i+'" aria-pressed="false"><span><b>'+name+'</b>'+(status?'<small>'+tradeEscape(state)+'</small>':'')+'</span><em>'+tradeEscape(group.type==="city"?"TAPU":group.type==="transport"?"ULAŞIM":"ENERJİ")+'</em></button>';
  }).join("")+'</div></section>').join("");
 }
