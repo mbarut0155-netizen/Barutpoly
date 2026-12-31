@@ -38,8 +38,15 @@
  }
  function acceptRow(row){
   if(!row)return;
-  api.room={...api.room,id:row.id,code:row.room_code,host_id:row.host_id,players:row.players,state:row.state,status:row.status};
-  api.version=Number(row.state_version)||0;
+  const sameRoom=api.room&&api.room.id===row.id;
+  const incomingVersion=Number(row.state_version)||0;
+  const currentVersion=Number(api.version)||0;
+  const incomingTime=Date.parse(row.updated_at||"")||0;
+  const currentTime=Date.parse(api.room?.updated_at||"")||0;
+  if(sameRoom&&incomingVersion===currentVersion&&incomingTime&&currentTime&&incomingTime<currentTime)return;
+  const staleState=sameRoom&&incomingVersion<currentVersion;
+  api.room={...api.room,id:row.id,code:row.room_code,host_id:row.host_id,players:row.players,state:staleState?api.room.state:row.state,status:row.status,updated_at:row.updated_at||api.room?.updated_at};
+  api.version=Math.max(currentVersion,incomingVersion);
   if(typeof api.onRoomChange==="function")api.onRoomChange(api.room);
  }
  async function refreshRoom(roomId){
