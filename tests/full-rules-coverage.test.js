@@ -64,10 +64,10 @@ test("Şans ve Kamu Fonu ödemeleri Tarla kasasına gider; Finans Çırağı tak
  const end=app.indexOf("async function chargePublicFundAudit",start);
  const payment=app.slice(start,end);
  assert.ok(payment.includes('gameState.pawnProfessions[player]==="Tarım Ağası"'));
- assert.ok(payment.includes('gameState.pawnProfessions[player]==="Tarım Ağası"'));
- assert.ok(payment.includes('gameState.pawnProfessions[player]==="Tarım Ağası"'));
- assert.ok(payment.includes('gameState.pawnProfessions[player]==="Tarım Ağası"'));
- assert.ok(payment.includes('gameState.pawnProfessions[player]==="Tarım Ağası"'));
+ assert.ok(payment.includes("applyFinanceApprenticePayment(player,amount)"));
+ assert.ok(payment.includes("gameState.installmentDebts[player].push"));
+ assert.ok(payment.includes("addFieldTax(paid)"));
+ assert.ok(payment.includes("addFieldTax(remaining)"));
 });
 
 test("Kamu Fonu denetim kartı sonraki beş başlangıç geçişinde 500 TL tahsilat sayacı kurar",()=>{
