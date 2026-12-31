@@ -1,7 +1,7 @@
 name: Barutpoly regression and four-bot tests
 on:
   push:
-    branches: ["main", "four-bot-full-game-testing"]
+    branches: ["main"]
   pull_request:
   workflow_dispatch:
 jobs:
