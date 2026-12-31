@@ -77,8 +77,34 @@ function buildBoard(){
 }
 
 buildBoard();
+fetch('./city-scene.webp.b64?v=227').then(response=>response.ok?response.text():Promise.reject()).then(encoded=>{document.documentElement.style.setProperty('--barutpoly-city-scene','url("data:image/webp;base64,'+encoded.trim()+'")');}).catch(()=>{});
 
 // Şehir tapuları için kart modeli. Mali değerler daha sonra girilecek.
+function groupProgressMarkup(spaceIndex,playerIndex=gameState.currentPlayer){
+ const s=spaces[spaceIndex],name=s?.[0]||"",own=getPropertyOwner(spaceIndex);
+ let items=[],label="",color="#d6ad59",type="";
+ if(s?.[3]){items=CITY_GROUPS[s[3]]||[];label="RENK GRUBU";color=s[3];type="city";}
+ else if(transportNames.includes(name)){items=spaces.map((item,n)=>({s:item,n})).filter(x=>transportNames.includes(x.s[0]));label="ULAŞIM";color="#65a9d8";type="transport";}
+ else if(["Elektrik Santrali","Su Deposu"].includes(name)){items=spaces.map((item,n)=>({s:item,n})).filter(x=>["Elektrik Santrali","Su Deposu"].includes(x.s[0]));label="ENERJİ";color="#e0a344";type="energy";}
+ else return "";
+ const owned=items.filter(item=>{const deed=gameState.propertyOwnership[item.n];return deed&&BarutpolyEconomy.isDeedOwner(deed,playerIndex);}).length;
+ const already=own&&BarutpolyEconomy.isDeedOwner(own,playerIndex),projected=owned+(already?0:1),total=items.length,complete=projected>=total;
+ return '<div class="deed-group-meta deed-group-'+type+'" style="--meta-color:'+color+'"><span class="deed-group-dot"></span><b>'+label+'</b><span>Sende '+owned+'/'+total+'</span><span class="deed-group-projection">Alırsan '+projected+'/'+total+(complete?' · SET TAMAM':' · SET EKSİK')+'</span></div>';
+}
+function updateCardGroupMeta(modal,spaceIndex){
+ const content=modal.querySelector(".deed-content"),title=content?.querySelector("h2");if(!content||!title)return;
+ content.querySelector(".deed-group-meta")?.remove();title.insertAdjacentHTML("afterend",groupProgressMarkup(spaceIndex));
+}
+function refreshBoardGroupBadges(){
+ document.querySelectorAll(".tile[data-slot]").forEach(tile=>{
+  const index=boardState.tileOrder[Number(tile.dataset.slot)],s=spaces[index],name=s?.[0]||"",meta=groupProgressMarkup(index);
+  tile.querySelector(".tile-group-progress")?.remove();if(!meta)return;
+  const parsed=document.createElement("div");parsed.innerHTML=meta;const data=parsed.firstElementChild;if(!data)return;
+  const badge=document.createElement("span");badge.className="tile-group-progress";badge.style.setProperty("--meta-color",data.style.getPropertyValue("--meta-color"));
+  const count=data.querySelector("span:nth-of-type(2)")?.textContent.match(/(\d+\/\d+)/)?.[1]||"";
+  badge.textContent=(s[3]?"● ":name==="Elektrik Santrali"||name==="Su Deposu"?"⚡ ":"↗ ")+count;badge.title=data.textContent.trim();tile.appendChild(badge);
+ });
+}
 const deedModal=document.createElement("div");
 deedModal.id="deedModal";
 deedModal.className="deed-overlay hidden";
@@ -114,7 +140,7 @@ function showDeedCard(spaceIndex){
  const s=spaces[spaceIndex];
  const tile=document.querySelector('.tile[data-slot="'+gameState.pawnPositions[gameState.currentPlayer]+'"]');
  const photo=tile?tile.style.getPropertyValue("--city-photo"):"";
- $("deedTitle").textContent=s[0];
+ $("deedTitle").textContent=s[0];updateCardGroupMeta(deedModal,spaceIndex);
  const rentGrid=deedModal.querySelector(".deed-rent-grid");
  const rents=BarutpolyEconomy.rentTable(s[0]);
  if(rents){
@@ -165,7 +191,7 @@ function showTransportCard(spaceIndex){
  const s=spaces[spaceIndex];
  const tile=document.querySelector('.tile[data-slot="'+gameState.pawnPositions[gameState.currentPlayer]+'"]');
  const photo=tile?tile.style.getPropertyValue("--transport-photo"):"";
- $("transportTitle").textContent=s[0];
+ $("transportTitle").textContent=s[0];updateCardGroupMeta(transportModal,spaceIndex);
  const transportRents=BarutpolyEconomy.transportRents;
  transportModal.querySelector(".transport-rent-grid").innerHTML=transportRents.map((rent,index)=>`<div><span>${index+1} istasyon</span><b>${rent.toLocaleString("tr-TR")} ₺</b></div>`).join("");
  const basePrice=BarutpolyEconomy.priceValue(s[1]);
@@ -205,7 +231,7 @@ function showEnergyCard(spaceIndex){
  const s=spaces[spaceIndex];
  const tile=document.querySelector('.tile[data-slot="'+gameState.pawnPositions[gameState.currentPlayer]+'"]');
  const photo=tile?getComputedStyle(tile).backgroundImage:"";
- $("energyTitle").textContent=s[0];
+ $("energyTitle").textContent=s[0];updateCardGroupMeta(energyModal,spaceIndex);
  const purchasePrice=BarutpolyEconomy.priceValue(s[1]);
  const mortgage=BarutpolyEconomy.mortgage(purchasePrice);
  energyModal.querySelector(".deed-buy").innerHTML=purchasePrice.toLocaleString("tr-TR")+" ₺ <small>SATIN AL</small>";
@@ -270,6 +296,7 @@ function collectFieldBank(playerIndex){
  $("rollResult").textContent=pawnNames[playerIndex]+" Tarım Ağası olarak tarlalarda biriken "+amount.toLocaleString("tr-TR")+" ₺ vergiyi topladı.";return amount;
 }
 function refreshBoardDevelopment(){
+ refreshBoardGroupBadges();
  document.querySelectorAll(".tile .development-marker").forEach(el=>el.remove());
  Object.keys(gameState.propertyOwnership).forEach(key=>{
   const own=gameState.propertyOwnership[key],level=own?.houses||0;
@@ -1344,8 +1371,10 @@ function tradeSelectionPreview(isRequested,selected){
   const summary=tradeValuation({from:gameState.currentPlayer,to:tradeWizard.target,requested:tradeWizard.requested,offered:selected});
   return tradeValuationMarkup(summary)+(summary.proposerCash>gameState.pawnBalances[gameState.currentPlayer]?'<p class="trade-cash-warning">Nakit farkı '+tradeMoney(summary.proposerCash)+'; bakiyen bu teklifi göndermeye yetmiyor.</p>':'');
  }
- const summary=tradeSideValue(gameState.currentPlayer,selected);
- return '<div class="trade-selection-value"><span>Seçilen tapuların değeri</span><b>'+tradeMoney(summary.total)+'</b>'+(summary.bonus?'<small>Set tamamlama bonusu: +'+tradeMoney(summary.bonus)+'</small>':'')+'</div>';
+ const receiver=isRequested?tradeWizard.target:gameState.currentPlayer;
+ const summary=tradeSideValue(receiver,selected);
+ const details=summary.completed.length?'<small class="trade-set-bonus">'+summary.completed.map(x=>'+'+tradeMoney(x.bonus)+' '+tradeEscape(x.label||"set bonusu")+' · '+x.cities.map(tradeEscape).join(" + ")).join(' / ')+'</small>':'<small class="trade-set-bonus">Bu seçimle henüz set bonusu oluşmuyor.</small>';
+ return '<div class="trade-selection-value"><span>'+(isRequested?'İstenen tapuların değeri':'Verdiğin tapuların değeri')+'</span><b>'+tradeMoney(summary.total)+'</b>'+details+'</div>';
 }
 function showTradePlayerPicker(){
  const current=gameState.currentPlayer,targets=gameState.playerAlive.map((alive,index)=>alive&&index!==current?index:-1).filter(index=>index>=0);
@@ -1623,7 +1652,7 @@ logisticsOfferModal.innerHTML=`
  </div>
 </section>`;
 document.body.appendChild(logisticsOfferModal);
-function showLogisticsOffer(p){$("logisticsOfferPlayer").textContent=pawnNames[p]+" için meslek teklifi";$("logisticsOfferNote").textContent=gameState.pawnProfessions[p]?"Kabul edersen mevcut mesleğinin yerini Lojistik Kralı alacak.":"Bu meslek yalnızca bir oyuncuya verilebilir.";logisticsOfferModal.classList.remove("hidden");return new Promise(resolve=>{const done=v=>{logisticsOfferModal.classList.add("hidden");resolve(v);};$("acceptLogisticsOffer").onclick=()=>done(true);$("rejectLogisticsOffer").onclick=()=>done(false);});}
+function showLogisticsOffer(p){$("logisticsOfferPlayer").textContent=pawnNames[p]+" için meslek teklifi";$("logisticsOfferNote").textContent=gameState.pawnProfessions[p]?"Kabul edersen mevcut mesleğinin yerini Lojistik Kralı alacak.":"Şartları tamamlayan oyuncular arasından bu mesleği yalnızca bir kişi alabilir.";logisticsOfferModal.classList.remove("hidden");return new Promise(resolve=>{const done=v=>{logisticsOfferModal.classList.add("hidden");resolve(v);};$("acceptLogisticsOffer").onclick=()=>done(true);$("rejectLogisticsOffer").onclick=()=>done(false);});}
 async function checkLogisticsKingOffer(p){if(gameState.logisticsKingClaimed||p<0||!gameState.playerAlive[p]||gameState.logisticsOfferShown[p])return;if(gameState.pawnProfessions.some((held,index)=>index!==p&&held==="Lojistik Kralı"))return;gameState.logisticsOfferShown[p]=true;const accepted=await showLogisticsOffer(p);if(accepted&&setPlayerProfession(p,"Lojistik Kralı")){gameState.logisticsKingClaimed=true;refreshTransportStars();$("rollResult").textContent=pawnNames[p]+" artık Lojistik Kralı oldu.";}else{gameState.logisticsOfferRejected[p]=true;if(gameState.logisticsOfferRejected.every(Boolean)){gameState.logisticsKingClaimed=true;$("rollResult").textContent="Bütün oyuncular reddetti. Lojistik Kralı mesleği oyundan kaldırıldı.";}}}
 const fieldKingOfferModal=document.createElement("div");
 fieldKingOfferModal.className="profession-offer-overlay hidden";
@@ -1634,14 +1663,22 @@ function showFieldKingOffer(playerIndex){
  return new Promise(resolve=>{const finish=v=>{fieldKingOfferModal.classList.add("hidden");resolve(v);};$("acceptFieldKing").onclick=()=>finish(true);$("rejectFieldKing").onclick=()=>finish(false);});
 }
 async function checkFieldKingOffer(playerIndex,landedSpaceIndex){
- if(gameState.fieldKingOfferResolved||spaces[landedSpaceIndex]?.[0]!=="TARLA"||!gameState.playerAlive[playerIndex])return false;
- gameState.fieldKingOfferResolved=true;const accepted=await showFieldKingOffer(playerIndex);
- if(accepted&&setPlayerProfession(playerIndex,"Tarım Ağası")){$("rollResult").textContent=pawnNames[playerIndex]+" artık Tarım Ağası oldu.";return true;}
- $("rollResult").textContent=pawnNames[playerIndex]+" Tarım Ağası teklifini reddetti. Meslek başka oyuncuya sunulmayacak.";return false;
+ if(gameState.fieldKingClaimed||spaces[landedSpaceIndex]?.[0]!=="TARLA"||!gameState.playerAlive[playerIndex]||gameState.fieldKingOfferShown?.[playerIndex])return false;
+ if(gameState.pawnProfessions.some((held,index)=>index!==playerIndex&&held==="Tarım Ağası"))return false;
+ gameState.fieldKingOfferShown=gameState.fieldKingOfferShown||[false,false,false,false];
+ gameState.fieldKingOfferShown[playerIndex]=true;
+ const accepted=await showFieldKingOffer(playerIndex);
+ if(accepted&&setPlayerProfession(playerIndex,"Tarım Ağası")){
+  gameState.fieldKingClaimed=true;
+  $("rollResult").textContent=pawnNames[playerIndex]+" artık Tarım Ağası oldu.";
+  return true;
+ }
+ $("rollResult").textContent=pawnNames[playerIndex]+" Tarım Ağası teklifini reddetti. Diğer uygun oyunculara da teklif sunulabilir.";
+ return false;
 }
 function showProfessionOffer(playerIndex){
  $("professionOfferPlayer").textContent=pawnNames[playerIndex]+" için meslek teklifi";
- $("professionOfferNote").textContent=gameState.pawnProfessions[playerIndex]?"Kabul edersen mevcut mesleğinin yerini Gayrimenkul Kralı alacak.":"Bu meslek yalnızca bir oyuncuya verilebilir.";
+ $("professionOfferNote").textContent=gameState.pawnProfessions[playerIndex]?"Kabul edersen mevcut mesleğinin yerini Gayrimenkul Kralı alacak.":"Şartları tamamlayan oyuncular arasından bu mesleği yalnızca bir kişi alabilir.";
  professionOfferModal.classList.remove("hidden");
  return new Promise(resolve=>{
   const finish=accepted=>{professionOfferModal.classList.add("hidden");resolve(accepted);};
@@ -1815,12 +1852,12 @@ $("rollDice").onclick=async()=>{
   }
  }
  const dice=$("diceDisplay"),result=$("rollResult");
- const render3DDice=(values,rolling=false)=>{
+ const renderClassicDice=(values,rolling=false)=>{
   dice.classList.toggle("dice-rolling",rolling);
-  dice.innerHTML=values.map((value,index)=>'<span class="die-scene"><span class="die-cube" data-face="'+value+'" style="--die-delay:'+index*70+'ms"><span class="die-face die-front">⚀</span><span class="die-face die-back">⚅</span><span class="die-face die-right">⚂</span><span class="die-face die-left">⚃</span><span class="die-face die-top">⚄</span><span class="die-face die-bottom">⚁</span></span></span>').join("");
+  dice.innerHTML=values.map((value,index)=>'<span class="classic-die" data-value="'+value+'" style="--die-delay:'+index*110+'ms" aria-label="'+value+' nokta"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>').join("");
  };
- render3DDice([1,1],true);
- await new Promise(resolve=>setTimeout(resolve,620));
+ renderClassicDice([1,1],true);
+ await new Promise(resolve=>setTimeout(resolve,520));
  dice.classList.remove("dice-rolling");
  // Ağırlıklı zar dağılımı: çift %10, toplam 2–7 %50, toplam 8–12 %40.
  // 7 iki aralıkta geçtiği için alt aralığa dahil edildi; yüksek aralık 8–12.
@@ -1842,7 +1879,9 @@ $("rollDice").onclick=async()=>{
  }
  const steps=a+b;
   gameState.lastDiceTotal=steps;
-  render3DDice([a,b],false);
+  renderClassicDice([a,b],true);
+ await new Promise(resolve=>setTimeout(resolve,520));
+ dice.classList.remove('dice-rolling');
  const rollingPlayer=gameState.currentPlayer;
  if(jailAction==="double-attempt"&&a!==b){
   gameState.jailTurns[rollingPlayer]++;
