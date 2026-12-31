@@ -7,7 +7,7 @@ const cards=require("../cards.js");
 const app=fs.readFileSync(path.join(__dirname,"../app.js"),"utf8");
 
 const chanceHandler=app.slice(app.indexOf("async function showChanceCard"),app.indexOf("const publicFundCards"));
-const fundHandler=app.slice(app.indexOf("async function showPublicFundCard"),app.indexOf("async function showIncomeTaxModal"));
+const fundHandler=app.slice(app.indexOf("async function showPublicFundCard"),app.indexOf("function nextActivePlayer"));
 const landingHandler=app.slice(app.indexOf("async function resolvePublicFundLanding"));
 
 test("40 kutunun tamamı tek ve bilinen bir oyun alanı türüne ayrılır",()=>{
