@@ -1,0 +1,31 @@
+name: Barutpoly Finance Baron regression
+on:
+  push:
+    branches:
+      - fix/profession-trade-dice-city
+  pull_request:
+    branches:
+      - main
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm install
+      - name: Unit tests
+        run: npm test
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Browser board tests
+        run: npm run test:browser
+      - name: Four-player online bot test
+        run: npm run test:bots
