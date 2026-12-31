@@ -7,7 +7,7 @@ const path = require("node:path");
 const root = path.resolve(__dirname, "..");
 const mime = {".html":"text/html",".js":"text/javascript",".css":"text/css",".webmanifest":"application/manifest+json",".jpg":"image/jpeg",".png":"image/png"};
 const server = http.createServer((req,res)=>{
-  const pathname = decodeURIComponent(new URL(req.url,"http://localhost").pathname);
+  const requestedPath = decodeURIComponent(new URL(req.url,"http://localhost").pathname);\n  const pathname = requestedPath === "/" ? "/index.html" : requestedPath;
   const file = path.resolve(root, "."+pathname);
   if (!file.startsWith(root)) { res.writeHead(403).end(); return; }
   fs.readFile(file,(error,data)=>{
@@ -153,7 +153,7 @@ async function waitForTurn(pages, timeoutMs=35000){
       if(pageErrors.length)throw new Error("Tarayıcı hatası: "+pageErrors.join(" | "));
       await sleep(450);
     }
-    if(!tradeVerified)throw new Error("48 turluk denemede botlar arası takas doğrulanamadı.");
+    if(!tradeVerified)throw new Error("60 turluk denemede botlar arası takas doğrulanamadı.");
     console.log("Tamamlanan gerçek bot turları: "+completedTurns);
 
     let bankruptcies=0;
