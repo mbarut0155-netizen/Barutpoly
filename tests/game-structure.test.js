@@ -197,12 +197,14 @@ test("şans ve kamu fonu kart desteleri eksiksiz ve benzersiz kimliklidir",()=>{
  assert.equal(cardsModule.publicFundCards.filter(c=>c.special==="noSale").length,1);
 });
 
-test("boşalan meslekler yeniden uygun oyunculara sunulur ve aynı meslek tek kişide kalır",()=>{
- assert.match(app,/if\(profession!==null&&gameState\.pawnProfessions\.some\(\(held,index\)=>index!==playerIndex&&held===profession\)\)return false/);
- assert.match(app,/const claimFlags=\{"Gayrimenkul Kralı":"realEstateKingClaimed","Lojistik Kralı":"logisticsKingClaimed","Enerji Baronu":"electricBaronClaimed","Tarım Ağası":"fieldKingClaimed","Verilmiş Sadakası Olan":"charityProfessionClaimed"\}/);
- assert.match(app,/if\(claimFlag&&!gameState\.pawnProfessions\.some\(\(held,index\)=>index!==playerIndex&&held===previous\)\)gameState\[claimFlag\]=false/);
- assert.match(app,/Meslek diğer uygun oyunculara açık kalacak/);
- assert.doesNotMatch(app,/Bütün oyuncular reddetti\. Lojistik Kralı mesleği oyundan kaldırıldı/);
+test("boşalan meslekler reddeden eski sahibine kapanır, diğer uygun oyunculara açılır",()=>{
+ assert.match(app,/professionRules\.canOffer\(gameState,playerIndex,profession\)/);
+ assert.match(app,/professionRules\.reject\(gameState,playerIndex,previous\)/);
+ assert.match(app,/professionRules\.canOffer\(gameState,p,"Lojistik Kralı"\)/);
+ assert.match(app,/gameState\.logisticsOfferRejected\[playerIndex\]=true/);
+ assert.match(app,/gameState\.fieldKingOfferRejected\[playerIndex\]=true/);
+ assert.doesNotMatch(app,/gameState\[offerFlag\]\[playerIndex\]=false/);
+ assert.match(fs.readFileSync(require.resolve("../profession-rules.js"),"utf8"),/professionPermanentlyClosed/);
 });
 
 test("oyundaki tüm mesleklerin piyon simgeleri ve CSS sınıfları tanımlıdır",()=>{
@@ -371,7 +373,7 @@ test("Gayrimenkul Kralı renk setinden tapu verince kalan tapudaki gökdelen 3 e
 
 
 test("piyon çizimi mevcut DOM öğelerini korur ve hareket sırasında yalnızca taşınan piyonu animasyonla taşır",()=>{
- assert.match(app,/function renderPawns\(animate=false\)/);
+ assert.match(app,/function renderPawns\(animate=false,movingPlayerIndex=-1\)/);
  assert.match(app,/marker\.animate\(/);
  assert.doesNotMatch(app,/querySelectorAll\("\.pawn-stack"\)\.forEach\(stack=>stack\.remove\(\)\)/);
  const start=app.indexOf("function renderPawns(animate=false)"),end=app.indexOf("function updatePlayerPanels",start);
@@ -383,7 +385,7 @@ test("zar atma kilidi zar animasyonundan önce devreye girer ve görünür anima
  assert.ok(block.indexOf("gameState.moving=true")<block.indexOf("checkRealEstateKingOffer"));
  assert.match(block,/dice\.classList\.toggle\("dice-rolling",rolling\)/);
  assert.match(block,/dice\.classList\.remove\("dice-rolling"\)/);
- assert.match(block,/setTimeout\(resolve,520\)/);
+ assert.match(block,/setTimeout\(resolve,280\)/);
  assert.match(css,/\.dice-display\.dice-rolling/);
 });
 
@@ -391,7 +393,7 @@ test("dosya ve servis çalışanı sürümleri birbiriyle uyumludur",()=>{
  const version=htmlSource.match(/app\.js\?v=(\d+)/)?.[1];
  assert.ok(version,"index sürüm numarası");
  assert.match(swSource,new RegExp("const CACHE='barutpoly-v"+version+"'"));
- for(const name of ["board.js","economy.js","cards.js","styles.css","professions.js","state.js","turns.js","players.js","multiplayer-config.js","multiplayer.js","app.js"])assert.ok(swSource.includes("./"+name+"?v="+version),name);
+ for(const name of ["board.js","economy.js","cards.js","styles.css","professions.js","profession-rules.js","state.js","turns.js","players.js","multiplayer-config.js","multiplayer.js","app.js"])assert.ok(swSource.includes("./"+name+"?v="+version),name);
 });
 
 
