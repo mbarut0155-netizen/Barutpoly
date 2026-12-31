@@ -120,7 +120,7 @@ test("ödeme anlaşması yanıtı ilk tapu sahibinin RPC onayına gönderilir",a
  const result=await api.respondToPaymentAgreement("room-1","agreement-1",true);
  const response=calls.find(call=>call.name==="respond_barutpoly_agreement");
  assert.ok(response,"Ödeme anlaşması RPC çağrılmalı");
- assert.deepEqual(response.args,{p_room_id:"room-1",p_offer_id:"agreement-1",p_accept:true,p_expected_version:0});
+ assert.equal(JSON.stringify(response.args),JSON.stringify({p_room_id:"room-1",p_offer_id:"agreement-1",p_accept:true,p_expected_version:0}));
  assert.equal(api.version,1);
  assert.equal(typeof result,"object");
 });
