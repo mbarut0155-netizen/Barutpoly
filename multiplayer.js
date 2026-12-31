@@ -36,7 +36,7 @@
    throw missing;
   }
   api.user=data.session.user;
-  const room=await rpc("resume_barutpoly_room",{p_code:String(code).replace(/\\D/g,"")});
+  const room=await rpc("resume_barutpoly_room",{p_code:String(code).replace(/\D/g,"")});
   api.room=room;
   api.version=Number(room.version)||0;
   attach(room.id);
