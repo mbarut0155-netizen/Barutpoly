@@ -1,0 +1,186 @@
+/* Four independent browser bots exercise the real multiplayer client and Supabase room. */
+const { chromium } = require("playwright");
+const http = require("node:http");
+const fs = require("node:fs");
+const path = require("node:path");
+
+const root = path.resolve(__dirname, "..");
+const mime = {".html":"text/html",".js":"text/javascript",".css":"text/css",".webmanifest":"application/manifest+json",".jpg":"image/jpeg",".png":"image/png"};
+const server = http.createServer((req,res)=>{
+  const pathname = decodeURIComponent(new URL(req.url,"http://localhost").pathname);
+  const file = path.resolve(root, "."+pathname);
+  if (!file.startsWith(root)) { res.writeHead(403).end(); return; }
+  fs.readFile(file,(error,data)=>{
+    if(error){res.writeHead(404).end("Not found");return;}
+    res.writeHead(200,{"content-type":mime[path.extname(file)]||"application/octet-stream","cache-control":"no-store"});res.end(data);
+  });
+});
+
+const sleep = ms => new Promise(resolve=>setTimeout(resolve,ms));
+async function visiblePromptAction(page){
+  return page.evaluate(()=>{
+    const visible=el=>!!el&&!el.classList.contains("hidden")&&getComputedStyle(el).display!=="none"&&getComputedStyle(el).visibility!=="hidden";
+    const click=el=>{if(el&&!el.disabled){el.click();return el.id||el.textContent.trim().slice(0,40)||el.className;}return null;};
+    for(const selector of ["#deedModal","#transportModal","#energyModal"]){
+      const modal=document.querySelector(selector);
+      if(visible(modal)){const buy=modal.querySelector(".deed-buy");if(buy&&!buy.disabled)return click(buy);const pass=modal.querySelector(".deed-pass");if(pass&&!pass.disabled)return click(pass);}
+    }
+    const tradeAccept=document.querySelector("#acceptTrade");
+    if(visible(document.querySelector("#tradeModal"))&&tradeAccept&&!tradeAccept.disabled)return click(tradeAccept);
+    const tradeReject=document.querySelector("#rejectTrade");
+    if(visible(document.querySelector("#tradeModal"))&&tradeReject)return click(tradeReject);
+    const special=[
+      ["#rollForJail"],["#payJailFee"],["#stayOnField"],["#closeChanceCard"],
+      ["#acceptFieldKing"],["#acceptLogisticsOffer"],["#acceptProfessionOffer"],
+      ["#closePlayerAssets"],["#closeAgreementMenu"]
+    ];
+    const chance=document.querySelector(".chance-card-overlay");
+    if(visible(chance)){
+      const choice=chance.querySelector("#chanceCardChoices button:not(:disabled)");
+      if(choice)return click(choice);
+      const close=chance.querySelector("#closeChanceCard");
+      if(close)return click(close);
+    }
+    for(const [selector] of special){const el=document.querySelector(selector);if(visible(el)&&el.closest(".chance-card-overlay,.profession-offer-overlay,.farm-destination-overlay,.deed-overlay")){const result=click(el);if(result)return result;}}
+    const overlays=[...document.querySelectorAll(".profession-offer-overlay,.farm-destination-overlay,.deed-overlay")].filter(visible);
+    for(const overlay of overlays){
+      const buttons=[...overlay.querySelectorAll("button:not(:disabled)")];
+      if(!buttons.length)continue;
+      const preferred=buttons.find(b=>/KABUL|SATIN AL|ÖDE|DEVAM|KULLAN|KAPAT|PAS GEÇ|REDDET|VAZGEÇ/i.test(b.textContent));
+      return click(preferred||buttons[0]);
+    }
+    return null;
+  });
+}
+async function settleTurn(page, timeoutMs=30000){
+  const start=Date.now();
+  while(Date.now()-start<timeoutMs){
+    const action=await visiblePromptAction(page).catch(()=>null);
+    if(action)await sleep(180);
+    const state=await page.evaluate(()=>{
+      const button=document.querySelector("#rollDice");
+      const modal=[...document.querySelectorAll(".deed-overlay,.chance-card-overlay,.profession-offer-overlay,.farm-destination-overlay")].some(el=>!el.classList.contains("hidden")&&getComputedStyle(el).display!=="none");
+      return {enabled:!!button&&!button.disabled,modal,turn:document.querySelector("#turnName")?.textContent,result:document.querySelector("#rollResult")?.textContent};
+    });
+    if(state.enabled&&!state.modal)return state;
+    await sleep(180);
+  }
+  const diagnostic=await page.evaluate(()=>({turn:document.querySelector("#turnName")?.textContent,rollDisabled:document.querySelector("#rollDice")?.disabled,result:document.querySelector("#rollResult")?.textContent,visible:[...document.querySelectorAll(".deed-overlay,.chance-card-overlay,.profession-offer-overlay,.farm-destination-overlay")].filter(el=>!el.classList.contains("hidden")).map(el=>el.id||el.className)}));
+  throw new Error("Bot turu tamamlayamadı: "+JSON.stringify(diagnostic));
+}
+async function waitForTurn(pages, timeoutMs=35000){
+  const start=Date.now();
+  while(Date.now()-start<timeoutMs){
+    for(let seat=0;seat<pages.length;seat++){
+      const ready=await pages[seat].locator("#rollDice").isEnabled().catch(()=>false);
+      if(ready)return seat;
+      await visiblePromptAction(pages[seat]).catch(()=>null);
+    }
+    await sleep(250);
+  }
+  const state=await Promise.all(pages.map(p=>p.evaluate(()=>({turn:document.querySelector("#turnName")?.textContent,disabled:document.querySelector("#rollDice")?.disabled,result:document.querySelector("#rollResult")?.textContent}))));
+  throw new Error("Hiçbir botun sırası etkinleşmedi: "+JSON.stringify(state));
+}
+
+(async()=>{
+  let browser;
+  const contexts=[],pages=[],pageErrors=[];
+  try{
+    await new Promise(resolve=>server.listen(4173,"127.0.0.1",resolve));
+    browser=await chromium.launch({headless:true,args:["--no-sandbox"]});
+    for(let seat=0;seat<4;seat++){
+      const context=await browser.newContext();
+      contexts.push(context);
+      const page=await context.newPage();
+      page.setDefaultTimeout(10000);
+      page.on("pageerror",error=>pageErrors.push("Bot "+(seat+1)+": "+error.message));
+      page.on("dialog",dialog=>dialog.accept().catch(()=>{}));
+      pages.push(page);
+      await page.goto("http://127.0.0.1:4173",{waitUntil:"domcontentloaded"});
+    }
+    await pages[0].click("#createRoom");
+    await pages[0].locator("#roomPlayerName").fill("Test Bot 1");
+    await pages[0].click("#confirmRoomAction");
+    await pages[0].waitForFunction(()=>document.querySelector("#roomCode")?.textContent.trim().match(/^\\d{6}$/),{timeout:20000});
+    const code=await pages[0].locator("#roomCode").textContent();
+    for(let seat=1;seat<4;seat++){
+      await pages[seat].click("#joinRoom");
+      await pages[seat].locator("#roomPlayerName").fill("Test Bot "+(seat+1));
+      await pages[seat].locator("#joinRoomCode").fill(code.trim());
+      await pages[seat].click("#confirmRoomAction");
+      await pages[seat].waitForFunction(()=>document.querySelector("#roomPlayers")?.querySelectorAll(".room-player").length>=2,{timeout:20000});
+    }
+    await pages[0].waitForFunction(()=>document.querySelector("#roomPlayers")?.querySelectorAll(".room-player").length===4,{timeout:30000});
+    await pages[0].click("#startOnlineGame");
+    for(const page of pages)await page.waitForFunction(()=>!document.querySelector("#game")?.classList.contains("hidden"),{timeout:25000});
+    console.log("4 bağımsız bot aynı çevrim içi odaya katıldı ve oyun başladı.");
+
+    let completedTurns=0,tradeVerified=false;
+    for(let turn=0;turn<48;turn++){
+      const seat=await waitForTurn(pages);
+      await pages[seat].click("#rollDice");
+      await settleTurn(pages[seat]);
+      completedTurns++;
+      if(completedTurns===12&&!tradeVerified){
+        const current=await pages[seat].evaluate(()=>typeof gameState!=="undefined"&&typeof openPlayerAssets==="function");
+        if(current){
+          await pages[seat].evaluate(async()=>{
+            const spaces=BarutpolyBoard.spaces;
+            const a=spaces.findIndex(x=>x[0]==="Adana"),b=spaces.findIndex(x=>x[0]==="Sinop");
+            gameState.propertyOwnership[a]={owner:0,houses:1,totalRentEarned:0,valuePenalty:0};
+            gameState.propertyOwnership[b]={owner:1,houses:0,totalRentEarned:0,valuePenalty:0};
+            const snapshot=JSON.parse(JSON.stringify(gameState));snapshot.boardTileOrder=[...boardState.tileOrder];
+            await BarutpolyMultiplayer.publishState(onlineState.activeOnlineRoom.id,snapshot);
+          });
+          await sleep(1200);
+          if(seat===0){
+            await pages[0].evaluate(()=>openPlayerAssets(0));
+            await pages[0].click("#openTradeButton");
+            await pages[0].click('[data-trade-player="1"]');
+            const requested=await pages[0].locator('.trade-asset-list input[value]').count();
+            if(requested){
+              await pages[0].locator('.trade-asset-list input[value]').first().check();
+              await pages[0].click("#tradeDone");
+              await pages[0].locator('.trade-asset-list input[value]').first().check();
+              await pages[0].click("#tradeDone");
+              await pages[1].waitForSelector("#acceptTrade",{timeout:12000});
+              await pages[1].click("#acceptTrade");
+              await pages[0].waitForFunction(()=>{
+                const a=BarutpolyBoard.spaces.findIndex(x=>x[0]==="Adana"),b=BarutpolyBoard.spaces.findIndex(x=>x[0]==="Sinop");
+                return gameState.propertyOwnership[a]?.owner===1&&gameState.propertyOwnership[a]?.houses===0&&gameState.propertyOwnership[b]?.owner===0;
+              },{timeout:15000});
+              tradeVerified=true;
+              console.log("Botlar arası gerçek takas tamamlandı; tapu devri ve yapı iadesi doğrulandı.");
+            }
+          }
+        }
+      }
+      if(pageErrors.length)throw new Error("Tarayıcı hatası: "+pageErrors.join(" | "));
+      await sleep(450);
+    }
+    if(!tradeVerified)throw new Error("48 turluk denemede botlar arası takas doğrulanamadı.");
+    console.log("Tamamlanan gerçek bot turları: "+completedTurns);
+
+    let bankruptcies=0;
+    while(bankruptcies<3){
+      const seat=await waitForTurn(pages);
+      await pages[seat].click("#bankruptPlayer");
+      await sleep(700);
+      bankruptcies++;
+      await sleep(700);
+    }
+    await pages[0].waitForFunction(()=>gameState.gameFinished===true,{timeout:15000});
+    const final=await pages[0].evaluate(()=>({alive:gameState.playerAlive,balances:gameState.pawnBalances,currentPlayer:gameState.currentPlayer,result:document.querySelector("#rollResult")?.textContent}));
+    if(final.alive.filter(Boolean).length!==1)throw new Error("İflas sonrası tek kazanan kalmadı: "+JSON.stringify(final));
+    console.log("İflas senaryosu tamamlandı: "+JSON.stringify(final));
+    console.log("DÖRT BOT TESTİ BAŞARILI.");
+  }catch(error){
+    console.error("DÖRT BOT TESTİ BAŞARISIZ:",error.stack||error);
+    if(pages.length)for(let i=0;i<pages.length;i++)await pages[i].screenshot({path:"bot-failure-"+(i+1)+".png",fullPage:true}).catch(()=>{});
+    process.exitCode=1;
+  }finally{
+    for(const context of contexts)await context.close().catch(()=>{});
+    if(browser)await browser.close().catch(()=>{});
+    server.close();
+  }
+})();
