@@ -156,7 +156,7 @@ test("bütün Şans ve Kamu Fonu kartlarının benzersiz kimlikleri ve özel etk
  const chance=app.slice(app.indexOf("async function showChanceCard("),app.indexOf("async function showPublicFundCard("));
  const fund=app.slice(app.indexOf("async function showPublicFundCard("),app.indexOf("function nextActivePlayer("));
  assert.equal(cards.chanceCards.length,31);assert.equal(cards.publicFundCards.length,20);
- for(const card of cards.chanceCards){assert.ok(card.id>=1&&card.id<=31);if(card.special)assert.ok(chance.includes(card.special), "Şans kartı etkisi eksik: "+card.special);else assert.ok(Number.isFinite(card.amount), "Şans kartı tutarı eksik: "+card.id);}
+ for(const card of cards.chanceCards){assert.ok(card.id>=1&&card.id<=31);if(card.special)assert.ok(chance.includes(card.special), "Şans kartı etkisi eksik: "+card.special);else if(card.birthday)assert.equal(card.birthday,true,"Doğum günü kartı oyunculardan tahsilat yapar.");else assert.ok(Number.isFinite(card.amount), "Şans kartı tutarı eksik: "+card.id);}
  for(const card of cards.publicFundCards){assert.ok(card.id>=1&&card.id<=20);if(card.special)assert.ok(fund.includes(card.special), "Kamu Fonu kartı etkisi eksik: "+card.special);else assert.ok(Number.isFinite(card.amount)||Number.isFinite(card.perDeed), "Kamu Fonu kartı tutarı eksik: "+card.id);}
  assert.equal(new Set(cards.chanceCards.map(c=>c.id)).size,31);assert.equal(new Set(cards.publicFundCards.map(c=>c.id)).size,20);
 });
