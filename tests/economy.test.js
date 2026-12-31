@@ -149,3 +149,40 @@ test("tamamlanan ikili sette ara grup bonusu eklenmez, yalnızca set bonusu hesa
 test("enerji tapuları ikili set olarak şehir ikili set bonuslarını kullanır",()=>{const board=require("../board.js"),spaces=board.spaces,group=spaces.map((s,n)=>({s,n})).filter(x=>["Elektrik Santrali","Su Deposu"].includes(x.s[0])),ownership={};group.forEach(({n})=>ownership[n]={owner:0,mortgaged:false});let result=economy.tradeSetBonus(spaces,ownership,1,[group[0].n]);assert.equal(result.bonus,2000);assert.equal(result.completed[0].type,"partial");result=economy.tradeSetBonus(spaces,ownership,1,group.map(x=>x.n));assert.equal(result.bonus,7000);assert.equal(result.completed[0].type,"complete");});
 
 test("ulaşım takasında verilen tapu sayısına göre 0, 1000, 2000 ve 5000 TL bonus hesaplanır",()=>{const board=require("../board.js"),spaces=board.spaces,group=spaces.map((s,n)=>({s,n})).filter(x=>board.transportNames.includes(x.s[0])),ownership={};group.forEach(({n})=>ownership[n]={owner:0,mortgaged:false});for(const [count,expected] of [[1,0],[2,1000],[3,2000],[4,5000]]){const result=economy.tradeSetBonus(spaces,ownership,1,group.slice(0,count).map(x=>x.n));assert.equal(result.bonus,expected);if(expected)assert.equal(result.completed[0].type,"transport");}});
+
+
+test("bütün Şans ve Kamu Fonu kartlarının benzersiz kimlikleri ve özel etkilerinin kod karşılıkları vardır",()=>{
+ const fs=require("node:fs"),cards=require("../cards.js"),app=fs.readFileSync(require.resolve("../app.js"),"utf8");
+ const chance=app.slice(app.indexOf("async function showChanceCard("),app.indexOf("async function showPublicFundCard("));
+ const fund=app.slice(app.indexOf("async function showPublicFundCard("),app.indexOf("function nextActivePlayer("));
+ assert.equal(cards.chanceCards.length,31);assert.equal(cards.publicFundCards.length,20);
+ for(const card of cards.chanceCards){assert.ok(card.id>=1&&card.id<=31);if(card.special)assert.ok(chance.includes(card.special), "Şans kartı etkisi eksik: "+card.special);else assert.ok(Number.isFinite(card.amount), "Şans kartı tutarı eksik: "+card.id);}
+ for(const card of cards.publicFundCards){assert.ok(card.id>=1&&card.id<=20);if(card.special)assert.ok(fund.includes(card.special), "Kamu Fonu kartı etkisi eksik: "+card.special);else assert.ok(Number.isFinite(card.amount)||Number.isFinite(card.perDeed), "Kamu Fonu kartı tutarı eksik: "+card.id);}
+ assert.equal(new Set(cards.chanceCards.map(c=>c.id)).size,31);assert.equal(new Set(cards.publicFundCards.map(c=>c.id)).size,20);
+});
+
+test("zar algoritması çiftleri yüzde 10, düşük toplamları yüzde 50 ve yüksek toplamları yüzde 40 ağırlıkla seçer",()=>{
+ const app=require("node:fs").readFileSync(require.resolve("../app.js"),"utf8");
+ assert.match(app,/if\(chance<0\.10\)\{/);
+ assert.match(app,/const low=chance<0\.60/);
+ assert.match(app,/let a,b;\s*const chance=Math\.random\(\)/);
+ assert.match(app,/gameState\.currentPlayer=nextActivePlayer\(rollingPlayer\)/);
+});
+
+test("hapishaneye giriş, üç tur sayacı, ücretli çıkış ve çift zar çıkışı kodda bulunur",()=>{
+ const app=require("node:fs").readFileSync(require.resolve("../app.js"),"utf8");
+ assert.match(app,/function sendPlayerToJail\(player\)/);
+ assert.match(app,/gameState\.jailedPlayers\[player\]=true;gameState\.jailTurns\[player\]=0/);
+ assert.match(app,/jailTurns\[rollingPlayer\]\+\+/);
+ assert.match(app,/jailAction==="double-attempt"&&a===b/);
+ assert.match(app,/collectJailFee\(jailPlayer\)/);
+});
+
+test("iflas işlemi tapuları serbest bırakır, oyuncuyu eler ve son oyuncuyu kazanan ilan eder",()=>{
+ const app=require("node:fs").readFileSync(require.resolve("../app.js"),"utf8");
+ const start=app.indexOf("function bankruptCurrentPlayer("),end=app.indexOf("function renderPawns(",start),block=app.slice(start,end);
+ assert.match(block,/confirm\(/);assert.match(block,/delete gameState\.propertyOwnership\[key\]/);
+ assert.match(block,/gameState\.playerAlive\[eliminated\]=false/);
+ assert.match(block,/gameState\.gameFinished=true/);assert.match(block,/gameState\.currentPlayer=-1/);
+ assert.match(block,/İflas eden oyuncular izleme modunda/);
+});
