@@ -1883,10 +1883,15 @@ async function submitAgreementOffer(type,details={}){
 }
 async function respondToAgreement(accepted){
  const offer=gameState.pendingAgreementOffer;
- if(!offer||offer.status!=="pending"||onlineState.onlineSeat!==offer.approver)return;
- offer.status=accepted?"accepted":"rejected";
+ if(!offer||offer.status!=="pending"||onlineState.onlineSeat!==offer.approver||!onlineState.activeOnlineRoom)return;
  installmentApproval.classList.add("hidden");deedPaymentApproval.classList.add("hidden");coOwnershipApproval.classList.add("hidden");
- await syncOnlineMutation();handleAgreementSnapshot();
+ try{
+  const result=await BarutpolyMultiplayer.respondToPaymentAgreement(onlineState.activeOnlineRoom.id,offer.id,accepted);
+  applyOnlineSnapshot(result.state);
+ }catch(error){
+  $("rollResult").textContent="Anlaşma yanıtı kaydedilemedi: "+(error.message||"Bağlantı hatası.");
+  await BarutpolyMultiplayer.refreshRoom(onlineState.activeOnlineRoom.id).catch(()=>{});
+ }
 }
 async function resolveAcceptedAgreementOffer(offer){
  if(!offer||agreementSnapshotState.lastProcessedOfferId===offer.id)return;
