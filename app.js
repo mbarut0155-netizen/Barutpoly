@@ -1196,9 +1196,10 @@ function bankruptCurrentPlayer(force=false,targetPlayer=gameState.currentPlayer)
  updatePlayerPanels();
  const remaining=BarutpolyTurns.remainingPlayers(gameState.playerAlive);
  if(remaining<=1){
+  const winner=gameState.playerAlive.findIndex(Boolean);
   gameState.gameFinished=true;
-  gameState.currentPlayer=gameState.playerAlive.findIndex(Boolean);
-  $("rollResult").textContent=remaining===1?pawnNames[gameState.currentPlayer]+" oyunu kazandı! İflas eden oyuncular izleme modunda.":"Tüm oyuncular iflas etti. Oyun sona erdi.";
+  gameState.currentPlayer=-1;
+  $("rollResult").textContent=remaining===1?pawnNames[winner]+" oyunu kazandı! İflas eden oyuncular izleme modunda.":"Tüm oyuncular iflas etti. Oyun sona erdi.";
  }else{
   gameState.currentPlayer=nextActivePlayer(eliminated);
   $("rollResult").textContent=pawnNames[eliminated]+" iflas etti. Mal varlığı bankaya döndü; izleme modunda. Sıradaki: "+pawnNames[gameState.currentPlayer];
