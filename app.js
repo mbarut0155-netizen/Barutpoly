@@ -1728,13 +1728,13 @@ function renderOnlineRoom(room){
  (room.players||[]).forEach((player,index)=>{
   const item=document.createElement("div");item.className="room-player";
   const label=document.createElement("span");label.textContent=(index===0?"👑 ":"")+" "+(player.name||("Oyuncu "+(index+1)));
-  const state=document.createElement("small");state.textContent=index===0?"Oda sahibi":"Katıldı";
+  const state=document.createElement("small");state.textContent=player.departed?"Masadan ayrıldı":(index===0?"Oda sahibi":"Katıldı");
   item.append(label,state);list.appendChild(item);
  });
  const isHost=(room.players||[])[0]?.user_id===BarutpolyMultiplayer.user?.id;
- $("startOnlineGame").classList.toggle("hidden",!(isHost&&room.players.length>=2&&room.status==="waiting"));
+ $("startOnlineGame").classList.toggle("hidden",!(isHost&&room.players.filter(player=>!player.departed).length>=2&&room.status==="waiting"));
  $("confirmRoomAction").classList.toggle("hidden",room.status!=="waiting"||!isHost&&onlineState.onlineRoomMode==="create");
- $("roomHint").textContent=room.status==="playing"?"Oyun devam ediyor. Bağlantı kesilirse oda koduyla yeniden bağlanabilirsin.":("Oyuncular: "+room.players.length+"/4. En az 2 gerçek oyuncu katıldığında oyun başlayabilir.");
+ $("roomHint").textContent=room.status==="playing"?"Oyun devam ediyor. Oyun başladıktan sonra yeni oyuncu katılamaz.":("Oyuncular: "+room.players.filter(player=>!player.departed).length+"/4. En az 2 gerçek oyuncu katıldığında oyun başlayabilir.");
 }
 async function openRoom(create){
  const name=$("roomPlayerName").value.trim();
@@ -1763,7 +1763,7 @@ $("startOnlineGame").onclick=async()=>{
  const button=$("startOnlineGame");button.disabled=true;
  try{
   Object.assign(gameState,JSON.parse(JSON.stringify(initialGameSnapshot)));
-  gameState.playerAlive=[0,1,2,3].map(i=>i<onlineState.activeOnlineRoom.players.length);
+  gameState.playerAlive=[0,1,2,3].map(i=>onlineState.activeOnlineRoom.players.some((player,index)=>(player.seat??index)===i&&!player.departed));
   gameState.currentPlayer=0;gameState.gameFinished=false;gameState.moving=false;
   const result=await BarutpolyMultiplayer.startGame(onlineState.activeOnlineRoom.id,serializeOnlineState());
   onlineState.activeOnlineRoom.status="playing";onlineState.activeOnlineRoom.state=result.state;
@@ -1933,8 +1933,21 @@ $("bankruptPlayer").onclick=async()=>{
   catch(error){if(onlineState.lastSyncedOnlineState)applyOnlineSnapshot(onlineState.lastSyncedOnlineState);$("rollResult").textContent="İflas işlemi eşitlenemedi; son kayıtlı durum geri yüklendi.";}
  }
 };
-$("exitGame").onclick=()=>{
- if(onlineState.isOnlineGame){$("game").classList.add("hidden");$("lobby").classList.remove("hidden");$("roomPanel").classList.remove("hidden");$("roomTitle").textContent="Çevrim içi oyun";$("roomHint").textContent="Oyun diğer telefonlarda devam ediyor."; $("returnOnlineGame").classList.remove("hidden");}
- else{$("game").classList.add("hidden");$("lobby").classList.remove("hidden");}
+function finishLocalDeparture(){
+ localStorage.removeItem("barutpolyOnlineRoom");localStorage.removeItem("barutpolyOnlineName");
+ onlineState.isOnlineGame=false;onlineState.onlineSeat=-1;onlineState.activeOnlineRoom=null;onlineState.lastSyncedOnlineState=null;
+ BarutpolyMultiplayer.disconnect();
+ $("game").classList.add("hidden");$("roomPanel").classList.add("hidden");$("lobby").classList.remove("hidden");
+ $("roomHint").textContent="Masadan ayrıldın. Bu oyuna tekrar katılamazsın.";
+ $("roomTitle").textContent="Oyundan ayrıldın";
+}
+$("exitGame").onclick=async()=>{
+ const room=onlineState.activeOnlineRoom;
+ if(onlineState.isOnlineGame&&room){
+  $("exitGame").disabled=true;
+  try{await BarutpolyMultiplayer.leaveRoom(room.id);finishLocalDeparture();}
+  catch(error){$("rollResult").textContent="Masadan ayrılamadın: "+(error.message||"Bağlantı hatası.");}
+  finally{$("exitGame").disabled=false;}
+ }else{$("game").classList.add("hidden");$("lobby").classList.remove("hidden");}
 };
 if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));}
