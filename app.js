@@ -789,7 +789,13 @@ async function showChanceCard(playerIndex){
   chanceCardModal.classList.remove("hidden");
   return new Promise(resolve=>{$("closeChanceCard").onclick=()=>{chanceCardModal.classList.add("hidden");gameState.chanceDeck.push(card);$("chanceCardArt").innerHTML="";$("closeChanceCard").textContent="KAPAT";updatePlayerPanels();resolve();};});
  }
- if(card.special==="electricBaron"){
+ if(card.special==="electricBaron"&&!professionRules.canOffer(gameState,playerIndex,"Enerji Baronu")){
+   $("chanceCardTitle").textContent="ENERJİ BARONU TEKLİFİ";
+   $("chanceCardDescription").textContent="Bu mesleği daha önce reddettiğin veya mesleğin bu oyun için kapandığı için teklif sana yeniden sunulmayacak.";
+   $("chanceCardArt").innerHTML='<div class="public-fund-symbol">🚫</div>';$("chanceCardChoices").innerHTML="";$("closeChanceCard").textContent="KAPAT";chanceCardModal.classList.remove("hidden");
+   return new Promise(resolve=>{$("closeChanceCard").onclick=()=>{chanceCardModal.classList.add("hidden");if(!professionRules.isClosed(gameState,"Enerji Baronu"))gameState.chanceDeck.push(card);$("chanceCardArt").innerHTML="";resolve();};});
+  }
+  if(card.special==="electricBaron"){
   $("chanceCardTitle").textContent="ELEKTRİK BARONU";
   $("chanceCardDescription").textContent="Enerji Baronu mesleğini edinirsiniz. Elektrik Santrali ve Su Deposu tapularından kira alırken, ödeme yapan oyuncunun her tapusu 2 puan, her ev/seviye 1 puan olarak atılan zar toplamına eklenir. Başlangıçtan her geçişinizde 4.000 ₺ alırsınız. Meslek yalnızca bir oyuncuya verilir.";
   $("chanceCardArt").classList.add("charity-apprentice-card-art");
@@ -812,7 +818,13 @@ async function showChanceCard(playerIndex){
    accept.addEventListener("click",()=>finish(true),{once:true});reject.addEventListener("click",()=>finish(false),{once:true});
   });
  }
- if(card.special==="charityApprentice"){
+ if(card.special==="charityApprentice"&&!professionRules.canOffer(gameState,playerIndex,"Verilmiş Sadakası Olan")){
+   $("chanceCardTitle").textContent="VERİLMİŞ SADAKASI OLAN TEKLİFİ";
+   $("chanceCardDescription").textContent="Bu mesleği daha önce reddettiğin veya mesleğin bu oyun için kapandığı için teklif sana yeniden sunulmayacak.";
+   $("chanceCardArt").innerHTML='<div class="public-fund-symbol">🚫</div>';$("chanceCardChoices").innerHTML="";$("closeChanceCard").textContent="KAPAT";chanceCardModal.classList.remove("hidden");
+   return new Promise(resolve=>{$("closeChanceCard").onclick=()=>{chanceCardModal.classList.add("hidden");if(!professionRules.isClosed(gameState,"Verilmiş Sadakası Olan"))gameState.chanceDeck.push(card);$("chanceCardArt").innerHTML="";resolve();};});
+  }
+  if(card.special==="charityApprentice"){
   $("chanceCardTitle").textContent="VERİLMİŞ SADAKASI OLAN";
   $("chanceCardDescription").textContent="Verilmiş Sadakası Olan mesleğini edindiniz. Bir kereliğine mahsus KURTAR butonuna bastığınızda o ana kadar birikmiş tüm taksitli ödemelerinizi ve sonraki taksitlerinizi banka karşılar. Kendi bakiyenizden ödeme yapmaz, mallarınızı ipotek etmezsiniz. Ayrıca banka hesabınıza 2.000 ₺ yatırır.";
   $("chanceCardArt").classList.add("charity-apprentice-card-art");
