@@ -1482,7 +1482,27 @@ function openPlayerAssets(playerIndex){
  const tradeButton=$("openTradeButton");const canOpenTrade=gameState.playerAlive[playerIndex]&&playerIndex===gameState.currentPlayer&&!gameState.moving&&!gameState.gameFinished&&!gameState.pendingTrade&&(!onlineState.isOnlineGame||onlineState.onlineSeat===playerIndex);tradeButton.classList.toggle("hidden",!canOpenTrade);
  const list=$("playerAssetsList");
  const owned=Object.keys(gameState.propertyOwnership).map(Number).filter(i=>gameState.propertyOwnership[i]&&BarutpolyEconomy.isDeedOwner(gameState.propertyOwnership[i],playerIndex));
- list.innerHTML=owned.length?owned.map(i=>'<button type="button" class="player-asset-option" data-asset="'+i+'" aria-pressed="false"><span>'+spaces[i][0]+'</span><small>'+(gameState.propertyOwnership[i].mortgaged?'İPOTEKTE':'İPOTEKSİZ')+'</small></button>').join(""):'<p class="player-assets-empty">Bu oyuncunun henüz tapusu yok.</p>';
+ const assetGroups=new Map();
+ const groupLabels={"#c0395b":"KIRMIZI GRUP","#00a6c7":"TURKUAZ GRUP","#ed654f":"MERCAN GRUP","#d98a25":"TURUNCU GRUP","#25885d":"YEŞİL GRUP","#cf4d91":"PEMBE GRUP","#168c86":"PETROL GRUP","#c49a35":"ALTIN GRUP"};
+ const groupOrder=["#c0395b","#00a6c7","#ed654f","#d98a25","#25885d","#cf4d91","#168c86","#c49a35"];
+ const cityGroups=new Map(groupOrder.map(color=>[color,[]]));
+ const transportAssets=[],energyAssets=[],fieldAssets=[],otherAssets=[];
+ owned.forEach(i=>{
+  const name=spaces[i][0];
+  if(spaces[i][3])cityGroups.get(spaces[i][3])?.push(i);
+  else if(transportNames.includes(name))transportAssets.push(i);
+  else if(name==="Elektrik Santrali"||name==="Su Deposu")energyAssets.push(i);
+  else if(name==="TARLA")fieldAssets.push(i);
+  else otherAssets.push(i);
+ });
+ const assetButton=i=>{
+  const deed=gameState.propertyOwnership[i],name=spaces[i][0],houses=Number(deed.houses)||0;
+  const status=deed.mortgaged?"İPOTEKTE":deed.coOwner!==undefined&&deed.coOwner!==null?"ORTAK TAPU":houses>=6?"GÖKDELEN":houses===5?"OTEL":houses>0?houses+" EV":"TAPU";
+  return '<button type="button" class="player-asset-option '+(spaces[i][3]?'city-asset-option':'')+'" data-asset="'+i+'" aria-pressed="false" '+(spaces[i][3]?'style="--asset-color:'+spaces[i][3]+'"':'')+'><span>'+tradeEscape(spaces[i][0])+'</span><small>'+status+'</small></button>';
+ };
+ const section=(title,kind,items,color)=>items.length?'<section class="player-assets-group '+kind+'" '+(color?'style="--asset-color:'+color+'"':'')+'><header><b>'+title+'</b><span>'+items.length+' varlık</span></header><div class="player-assets-group-items">'+items.map(assetButton).join("")+'</div></section>':'';
+ const cityMarkup=groupOrder.map(color=>section(groupLabels[color],"city-group",[...(cityGroups.get(color)||[])].sort((a,b)=>a-b),color)).join("");
+ list.innerHTML=owned.length?cityMarkup+section("ULAŞIM","transport-group",transportAssets)+section("ENERJİ TESİSLERİ","energy-group",energyAssets)+section("TARLALAR","field-group",fieldAssets)+section("DİĞER VARLIKLAR","other-group",otherAssets):'<p class="player-assets-empty">Bu oyuncunun henüz mal varlığı yok.</p>';
  list.querySelectorAll('button[data-asset]').forEach(option=>{
   option.addEventListener("click",()=>{
    uiState.selectedAssetIndex=Number(option.dataset.asset);
