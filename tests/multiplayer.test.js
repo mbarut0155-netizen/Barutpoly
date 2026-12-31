@@ -96,3 +96,20 @@ test("gecikmiş oda yenilemesi daha yeni oyun durumunu ve sürümünü geri alam
  assert.deepEqual(api.room.state,{currentPlayer:2});
  assert.equal(api.room.players.length,2);
 });
+
+test("aynı sürümlü oda yenilemesi bekleyen yerel hamleyi ezmez",async()=>{
+ const {api,row}=createHarness();
+ await api.createRoom("Barut");
+ api.version=5;
+ api.room.state={currentPlayer:2};
+ api.room.state_version=5;
+ api.room.updated_at="2026-12-31T01:00:00.000Z";
+ row.state_version=5;
+ row.state={currentPlayer:1};
+ row.updated_at="2026-12-31T01:01:00.000Z";
+ row.players=[...row.players,{user_id:"player-2",name:"Yeni oyuncu",seat:1}];
+ await api.refreshRoom("room-1");
+ assert.equal(api.version,5);
+ assert.deepEqual(api.room.state,{currentPlayer:2});
+ assert.equal(api.room.players.length,2);
+});
