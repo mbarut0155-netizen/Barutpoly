@@ -933,22 +933,8 @@ async function showChanceCard(playerIndex){
        if(deed.owner===opponent)points+=(deed.houses||0);
       });
       const amount=points*50;
-      const payment={recipient:playerIndex,propertyName:"Enerji Baronunun Çırağı",remaining:[amount]};
-      const paid=Math.min(gameState.pawnBalances[opponent],amount);
-      gameState.pawnBalances[opponent]-=paid;
-      payment.remaining[0]-=paid;
-      if(paid>0)creditInstallment(payment,paid);
-      let opponentPaid=paid;
-      paidTotal+=paid;
-      if(payment.remaining[0]>0){
-       const shortfall=payment.remaining[0];
-       let potential=0;
-       Object.keys(gameState.propertyOwnership).map(Number).filter(i=>gameState.propertyOwnership[i]?.owner===opponent).forEach(i=>{const v=forcedAssetValue(i,gameState.propertyOwnership[i]);potential+=v.mortgage+v.houses;});
-       if(potential<shortfall||!(await openForcedInstallmentCollection(opponent,payment,shortfall))){
-        bankruptCurrentPlayer(true,opponent);
-        forcedBankruptcyNotice(opponent);
-       }else{paidTotal+=shortfall;opponentPaid+=shortfall;}
-      }
+      const collected=await collectMandatoryAmount(opponent,amount,[playerIndex],null,"Enerji Baronunun Çırağı");
+      if(collected)paidTotal+=amount;
       paymentResults.push(pawnNames[opponent]+": "+opponentPaid.toLocaleString("tr-TR")+" ₺ ödedi");
      }
      gameState.chanceDeck.push(card);returnedToDeck=true;
@@ -1588,7 +1574,7 @@ function renderSelectedAsset(){
  else photoEl.style.backgroundImage=photo||"linear-gradient(135deg,#6b5945,#25232a)";
  $("toggleAssetMortgage").addEventListener("click",async()=>{
   if(uiState.assetsPlayerIndex!==gameState.currentPlayer||!gameState.playerAlive[uiState.assetsPlayerIndex])return;
-  if(own.mortgaged){if(gameState.financeApprenticeActive[uiState.assetsPlayerIndex]){if(!applyFinanceApprenticePayment(uiState.assetsPlayerIndex,price))return;}else{if(gameState.pawnBalances[uiState.assetsPlayerIndex]<price)return;gameState.pawnBalances[uiState.assetsPlayerIndex]-=price;}own.mortgaged=false;delete own.mortgagedBy;}
+  if(own.mortgaged){if(gameState.financeApprenticeActive[uiState.assetsPlayerIndex]){if(!applyFinanceApprenticePayment(uiState.assetsPlayerIndex,price))return;}else if(gameState.pawnProfessions[uiState.assetsPlayerIndex]==="Finans Baronu"){if(!await collectMandatoryAmount(uiState.assetsPlayerIndex,price,null,null,spaces[i][0]+" ipotek kaldırma bedeli"))return;}else{if(gameState.pawnBalances[uiState.assetsPlayerIndex]<price)return;gameState.pawnBalances[uiState.assetsPlayerIndex]-=price;}own.mortgaged=false;delete own.mortgagedBy;}
   else{addPlayerCash(uiState.assetsPlayerIndex,mortgage);own.mortgaged=true;own.mortgagedBy=uiState.assetsPlayerIndex;}
   await syncOnlineMutation();updatePlayerPanels();openPlayerAssets(uiState.assetsPlayerIndex);const again=$("playerAssetsList").querySelector('button[data-asset="'+i+'"]');if(again){again.checked=true;uiState.selectedAssetIndex=i;renderSelectedAsset();}
  });
