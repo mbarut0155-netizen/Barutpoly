@@ -1310,3 +1310,28 @@ footer span{color:#f2d68d}
 @keyframes dieTumble{0%{transform:translateY(-5px) rotateX(0) rotateY(0) rotateZ(0)}45%{transform:translateY(-10px) rotateX(390deg) rotateY(280deg) rotateZ(35deg)}78%{transform:translateY(2px) rotateX(690deg) rotateY(560deg) rotateZ(-12deg)}100%{transform:translateY(0) rotateX(720deg) rotateY(720deg) rotateZ(0)}}
 @media(max-width:600px){.dice-display{gap:15px;min-height:42px;margin:7px 0 3px}.die-scene{width:38px;height:38px}.die-cube{--die-size:38px}.die-face{border-radius:7px}}
 @media(prefers-reduced-motion:reduce){.die-cube,.dice-display.dice-rolling .die-cube{animation:none!important;transition:none!important}}
+
+/* Premium city scene backdrop, including mobile devices */
+body{background:linear-gradient(180deg,#08121de0 0%,#10141be8 42%,#090b10f2 100%),var(--barutpoly-city-scene),radial-gradient(ellipse at 50% 0%,#29202a 0,#101015 45%,#08080b 100%);background-size:cover,cover,cover;background-position:center,center 42%,center;background-attachment:fixed,fixed,fixed}
+.app-shell{position:relative;z-index:1}
+body:before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:linear-gradient(90deg,#06101a66,transparent 24%,transparent 76%,#06101a66);opacity:.7}
+.tile-group-progress{position:absolute;z-index:4;top:2px;right:2px;padding:1px 3px;border:1px solid var(--meta-color);border-radius:5px;background:#071018e8;color:#fff;font-size:clamp(5px,1vw,8px);font-weight:950;line-height:1.2;text-shadow:none;box-shadow:0 1px 4px #0009;white-space:nowrap}
+.deed-group-meta{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin:8px 0 12px;padding:9px 10px;border:1px solid color-mix(in srgb,var(--meta-color) 70%,transparent);border-radius:10px;background:linear-gradient(110deg,color-mix(in srgb,var(--meta-color) 18%,#121820),#141821);font-size:12px;color:#f8f1e3}
+.deed-group-dot{width:13px;height:13px;border-radius:50%;background:var(--meta-color);border:2px solid #fff9;box-shadow:0 0 0 2px color-mix(in srgb,var(--meta-color) 35%,transparent)}
+.deed-group-meta b{font-size:10px;letter-spacing:.8px;color:var(--meta-color)}
+.deed-group-projection{flex-basis:100%;padding-left:20px;font-weight:850;color:#ffe4a5}
+.trade-selection-value .trade-set-bonus{display:block;margin-top:5px;color:#f2d18b;font-size:11px;line-height:1.4}
+.dice-display{display:flex;justify-content:center;align-items:center;gap:clamp(16px,4vw,28px);min-height:clamp(54px,12vw,82px);margin:14px 0 8px;filter:drop-shadow(0 8px 9px #0009)}
+.classic-die{width:clamp(46px,10vw,68px);height:clamp(46px,10vw,68px);padding:10%;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);gap:4%;border-radius:19%;background:linear-gradient(145deg,#fff,#eee9dc 72%,#d4cfc2);border:1px solid #fff;box-shadow:inset 0 2px 3px #fff,inset 0 -4px 7px #aaa49a,0 5px 12px #0008;transform:rotate(-5deg);animation:classicDiceSettle .25s ease-out both;animation-delay:var(--die-delay,0ms)}
+.classic-die i{display:block;align-self:center;justify-self:center;width:78%;height:78%;border-radius:50%;background:#17191d;opacity:0;box-shadow:inset 0 1px 1px #0008}
+.classic-die[data-value="1"] i:nth-child(5),
+.classic-die[data-value="2"] i:nth-child(1),.classic-die[data-value="2"] i:nth-child(9),
+.classic-die[data-value="3"] i:nth-child(1),.classic-die[data-value="3"] i:nth-child(5),.classic-die[data-value="3"] i:nth-child(9),
+.classic-die[data-value="4"] i:nth-child(1),.classic-die[data-value="4"] i:nth-child(3),.classic-die[data-value="4"] i:nth-child(7),.classic-die[data-value="4"] i:nth-child(9),
+.classic-die[data-value="5"] i:nth-child(1),.classic-die[data-value="5"] i:nth-child(3),.classic-die[data-value="5"] i:nth-child(5),.classic-die[data-value="5"] i:nth-child(7),.classic-die[data-value="5"] i:nth-child(9),
+.classic-die[data-value="6"] i:nth-child(1),.classic-die[data-value="6"] i:nth-child(3),.classic-die[data-value="6"] i:nth-child(4),.classic-die[data-value="6"] i:nth-child(6),.classic-die[data-value="6"] i:nth-child(7),.classic-die[data-value="6"] i:nth-child(9){opacity:1}
+.dice-display.dice-rolling .classic-die{animation:classicDiceRoll .52s cubic-bezier(.2,.7,.2,1) both;animation-delay:var(--die-delay,0ms)}
+@keyframes classicDiceRoll{0%{transform:translateY(-14px) rotate(-20deg) scale(.88)}28%{transform:translateY(7px) rotate(95deg) scale(1.05)}55%{transform:translateY(-7px) rotate(205deg) scale(.98)}78%{transform:translateY(3px) rotate(320deg) scale(1.02)}100%{transform:translateY(0) rotate(355deg) scale(1)}}
+@keyframes classicDiceSettle{from{opacity:.5;transform:translateY(-5px) rotate(12deg) scale(.92)}to{opacity:1;transform:translateY(0) rotate(-5deg) scale(1)}}
+@media(max-width:600px){.dice-display{min-height:60px;margin:8px 0 5px}.classic-die{width:48px;height:48px;border-radius:9px;padding:5px;gap:3px}.tile-group-progress{font-size:5px;top:1px;right:1px;padding:1px 2px}.deed-group-meta{font-size:11px}}
+@media(prefers-reduced-motion:reduce){.classic-die,.dice-display.dice-rolling .classic-die{animation:none!important}}
