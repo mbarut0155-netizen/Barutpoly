@@ -199,7 +199,7 @@ async function waitForTurn(pages, timeoutMs=35000){
       if(pageErrors.length)throw new Error("Tarayıcı hatası: "+pageErrors.join(" | "));
       await sleep(450);
     }
-    const gameEndedNaturally=await pages[0].evaluate(()=>gameState.gameFinished);
+    const gameEndedNaturally=(await Promise.all(pages.map(page=>page.evaluate(()=>gameState.gameFinished).catch(()=>false)))).some(Boolean);
     if(completedTurns<60&&!gameEndedNaturally)throw new Error("60 gerçek bot turu tamamlanamadı; tamamlanan: "+completedTurns);
     if(!tradeVerified)throw new Error("60 turluk denemede botlar arası takas doğrulanamadı.");
     console.log("Tamamlanan gerçek bot turları: "+completedTurns);
@@ -232,7 +232,9 @@ async function waitForTurn(pages, timeoutMs=35000){
     }
 
     let bankruptcies=0;
-    while(bankruptcies<3&&!await pages[0].evaluate(()=>gameState.gameFinished)){
+    while(bankruptcies<3){
+      const finishedOnAnyClient=(await Promise.all(pages.map(page=>page.evaluate(()=>gameState.gameFinished).catch(()=>false)))).some(Boolean);
+      if(finishedOnAnyClient)break;
       const seat=await waitForTurn(pages);
       const didBankrupt=await pages[seat].evaluate(()=>{
         const button=document.querySelector("#bankruptPlayer");
