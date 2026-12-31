@@ -1322,21 +1322,7 @@ function tradeValueOfAsset(i){
  const value=spaces[i]?.[3]?BarutpolyEconomy.currentDeedValue(base,deed):base;
  return deed.mortgaged?BarutpolyEconomy.mortgage(value):value;
 }
-function tradeSetBonus(receiver,incoming){
- const incomingSet=new Set(incoming||[]);let bonus=0;const completed=[];
- Object.keys(CITY_GROUPS).forEach(color=>{
-  const group=CITY_GROUPS[color]||[];
-  if(!group.length||!group.some(item=>incomingSet.has(item.n)))return;
-  const wasComplete=group.every(item=>{const deed=gameState.propertyOwnership[item.n];return deed&&BarutpolyEconomy.isDeedOwner(deed,receiver)&&!deed.mortgaged;});
-  const willComplete=group.every(item=>{
-   const deed=gameState.propertyOwnership[item.n];
-   if(incomingSet.has(item.n))return !!deed&&!deed.mortgaged;
-   return !!deed&&BarutpolyEconomy.isDeedOwner(deed,receiver)&&!deed.mortgaged;
-  });
-  if(!wasComplete&&willComplete){bonus+=5000;completed.push(group.map(item=>spaces[item.n][0]));}
- });
- return {bonus,completed};
-}
+function tradeSetBonus(receiver,incoming){return BarutpolyEconomy.tradeSetBonus(spaces,gameState.propertyOwnership,receiver,incoming);}
 function tradeSideValue(receiver,incoming){
  const assets=(incoming||[]).reduce((sum,index)=>sum+tradeValueOfAsset(index),0);
  const set=tradeSetBonus(receiver,incoming);
