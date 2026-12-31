@@ -1,4 +1,4 @@
-name: Barutpoly regression and four-bot tests
+name: Barutpoly regression and five-client comprehensive tests
 on:
   push:
     branches: ["main"]
@@ -20,5 +20,5 @@ jobs:
       - run: npm test
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
-      - name: Run four independent multiplayer bots
+      - name: Run four players plus fifth capacity/departure bot
         run: npm run test:bots
