@@ -171,6 +171,7 @@ async function waitForTurn(pages, timeoutMs=35000){
         // Zorunlu tahsilatta önce ev satışı, ardından ipotekle borç kapatma testi.
         await pages[0].evaluate(()=>{
           gameState.pawnBalances[0]=0;
+          Object.keys(gameState.propertyOwnership).forEach(key=>{if(gameState.propertyOwnership[key]?.owner===0||gameState.propertyOwnership[key]?.coOwner===0)delete gameState.propertyOwnership[key];});
           gameState.propertyOwnership[38]={owner:0,houses:0,mortgaged:false,valuePenalty:0,totalRentEarned:0};
           gameState.propertyOwnership[39]={owner:0,houses:1,mortgaged:false,valuePenalty:0,totalRentEarned:0};
           window.__forcedDebtTest=collectMandatoryAmount(0,5000,1,38,"Bot zorunlu tahsilat testi");
