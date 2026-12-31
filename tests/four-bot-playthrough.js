@@ -47,7 +47,8 @@ async function visiblePromptAction(page){
     ];
     const chance=document.querySelector(".chance-card-overlay");
     if(visible(chance)){
-      const choice=chance.querySelector("#chanceCardChoices button:not(:disabled)");
+      const choice=chance.querySelector("#chanceCardChoices button:not(:disabled)") ||
+        [...chance.querySelectorAll("button:not(:disabled)")].find(button=>/KABUL ET|REDDET|DEVAM ET|SEÇ/i.test(button.textContent));
       if(choice)return click(choice);
       const close=chance.querySelector("#closeChanceCard");
       if(close)return click(close);
