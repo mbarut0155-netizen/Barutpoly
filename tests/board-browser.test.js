@@ -53,7 +53,7 @@ test("gerçek Chromium tarayıcısında 40 kutu çizilir ve her kutu doğru oyun
  const setup=await page.evaluate(()=>{
   const calls=[];
   const spy=name=>(...args)=>{calls.push({name,args});return Promise.resolve(name==="sendPlayerToJail"?true:undefined);};
-  for(const name of ["showTaxExemption","showIncomeTaxModal","payPublicFundTax","checkFieldKingOffer","handleFieldKingLanding","showChanceCard","showPublicFundCard","showDeedCard","checkLogisticsKingOffer","showTransportCard","showEnergyCard","showJailExemption"])window[name]=spy(name);
+  for(const name of ["showTaxExemption","showIncomeTaxModal","payPublicFundTax","checkFieldKingOffer","handleFieldKingLanding","showChanceCard","showPublicFundCard","showDeedCard","checkLogisticsKingOffer","showTransportCard","showEnergyCard","showJailExemption","sendPlayerToJail"])window[name]=spy(name);
   window.__landingCalls=calls;
   window.__resetLandingCalls=()=>{calls.length=0;};
   return {hasHandler:typeof window.resolvePublicFundLanding==="function",spaceCount:window.BarutpolyBoard.spaces.length};
