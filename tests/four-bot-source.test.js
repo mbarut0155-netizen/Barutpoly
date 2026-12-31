@@ -16,7 +16,7 @@ test("meslek ve çırak kartlarında yalnızca geçerli Tarım Ağası adı kull
 
 test("dört bot yalnızca test otomasyonunda bulunur; üretim sayfasına eklenmez",()=>{
  const html=fs.readFileSync(require.resolve("../index.html"),"utf8");
- assert.match(html,/app\.js\?v=219/);
+ assert.match(html,/app\.js\?v=220/);
  assert.doesNotMatch(html,/four-bot-playthrough/);
  assert.match(fs.readFileSync(require.resolve("./four-bot-playthrough.js"),"utf8"),/chromium\.launch/);
 });
