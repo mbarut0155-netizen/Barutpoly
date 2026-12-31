@@ -1,0 +1,119 @@
+const test=require("node:test");
+const assert=require("node:assert/strict");
+const http=require("node:http");
+const fs=require("node:fs");
+const path=require("node:path");
+const {chromium}=require("playwright");
+const board=require("../board.js");
+
+const root=path.resolve(__dirname,"..");
+const mime={".html":"text/html",".js":"text/javascript",".css":"text/css",".webmanifest":"application/manifest+json",".jpg":"image/jpeg",".png":"image/png"};
+let server,browser,page,baseUrl;
+
+test("gerçek Chromium tarayıcısında 40 kutu çizilir ve her kutu doğru oyun işlemine yönlendirilir",async t=>{
+ server=http.createServer((req,res)=>{
+  const pathname=decodeURIComponent(new URL(req.url,"http://127.0.0.1").pathname);
+  const requested=pathname==="/"?"/index.html":pathname;
+  const file=path.resolve(root,"."+requested);
+  if(!file.startsWith(root)){res.writeHead(403).end();return;}
+  fs.readFile(file,(error,data)=>{
+   if(error){res.writeHead(404).end("Not found");return;}
+   res.writeHead(200,{"content-type":mime[path.extname(file)]||"application/octet-stream","cache-control":"no-store"}).end(data);
+  });
+ });
+ await new Promise(resolve=>server.listen(0,"127.0.0.1",resolve));
+ baseUrl="http://127.0.0.1:"+server.address().port;
+ browser=await chromium.launch({headless:true});
+ const context=await browser.newContext();
+ page=await context.newPage();
+ const pageErrors=[];
+ page.on("pageerror",error=>pageErrors.push(error.message));
+ await page.goto(baseUrl,{waitUntil:"domcontentloaded"});
+ await page.waitForFunction(()=>document.querySelectorAll("#board .tile").length===40,{timeout:15000});
+
+ const rendered=await page.evaluate(()=>({
+  count:document.querySelectorAll("#board .tile").length,
+  slots:[...document.querySelectorAll("#board .tile")].map(tile=>Number(tile.dataset.slot)).sort((a,b)=>a-b),
+  city:document.querySelectorAll("#board .tile.city-tile").length,
+  transport:document.querySelectorAll("#board .tile.transport-tile").length,
+  energy:document.querySelectorAll("#board .tile.power-plant-tile,#board .tile.dam-tile").length,
+  fields:document.querySelectorAll("#board .tile.wheat-field-tile").length,
+  chance:document.querySelectorAll("#board .tile.chance-tile").length,
+  jail:document.querySelectorAll("#board .tile.jail-tile,#board .tile.go-jail-tile").length
+ }));
+ assert.equal(rendered.count,40);
+ assert.deepEqual(rendered.slots,Array.from({length:40},(_,i)=>i));
+ assert.equal(rendered.city,22);
+ assert.equal(rendered.transport,4);
+ assert.equal(rendered.energy,2);
+ assert.equal(rendered.fields,2);
+ assert.equal(rendered.chance,2);
+ assert.equal(rendered.jail,2);
+
+ const setup=await page.evaluate(()=>{
+  const calls=[];
+  const spy=name=>(...args)=>{calls.push({name,args});return Promise.resolve(name==="sendPlayerToJail"?true:undefined);};
+  for(const name of ["showTaxExemption","showIncomeTaxModal","payPublicFundTax","checkFieldKingOffer","handleFieldKingLanding","showChanceCard","showPublicFundCard","showDeedCard","checkLogisticsKingOffer","showTransportCard","showEnergyCard","showJailExemption"])window[name]=spy(name);
+  window.__landingCalls=calls;
+  window.__resetLandingCalls=()=>{calls.length=0;};
+  return {hasHandler:typeof window.resolvePublicFundLanding==="function",spaceCount:window.BarutpolyBoard.spaces.length};
+ });
+ assert.equal(setup.hasHandler,true,"Gerçek kutu yönlendirme fonksiyonu tarayıcıdan erişilebilir olmalı");
+ assert.equal(setup.spaceCount,40);
+
+ const expected=(space)=>{
+  const name=space[0];
+  if(name==="Gelir Vergisi")return ["showIncomeTaxModal"];
+  if(name==="Vergi")return ["payPublicFundTax"];
+  if(name==="TARLA")return ["checkFieldKingOffer","handleFieldKingLanding"];
+  if(name==="Şans")return ["showChanceCard"];
+  if(name==="Kamu Fonu")return ["showPublicFundCard"];
+  if(name==="HAPSE GİR")return ["sendPlayerToJail"];
+  if(space[3])return ["showDeedCard"];
+  if(board.transportNames.includes(name))return ["checkLogisticsKingOffer","showTransportCard"];
+  if(["Elektrik Santrali","Su Deposu"].includes(name))return ["showEnergyCard"];
+  return [];
+ };
+ for(let index=0;index<board.spaces.length;index++){
+  await t.test((index+1)+". kutu: "+board.spaces[index][0].replace(/\n/g," "),async()=>{
+   await page.evaluate(async index=>{
+    window.__resetLandingCalls();
+    gameState.playerAlive[0]=true;
+    gameState.pawnProfessions[0]=null;
+    await window.resolvePublicFundLanding(0,index);
+   },index);
+   const calls=await page.evaluate(()=>window.__landingCalls.map(call=>call.name));
+   assert.deepEqual(calls,expected(board.spaces[index]),"Yanlış kutu işlemi: "+board.spaces[index][0]);
+  });
+ }
+
+ await t.test("Tarım Ağası Gelir Vergisi ve Vergi kutularında muafiyet alır",async()=>{
+  await page.evaluate(async()=>{
+   gameState.playerAlive[0]=true;
+   gameState.pawnProfessions[0]="Tarım Ağası";
+   window.__resetLandingCalls();
+   await window.resolvePublicFundLanding(0,2);
+   await window.resolvePublicFundLanding(0,12);
+  });
+  const calls=await page.evaluate(()=>window.__landingCalls.map(call=>call.name));
+  assert.deepEqual(calls,["showTaxExemption","showTaxExemption"]);
+ });
+ await t.test("Tarım Ağası Hapse Gir kutusunda hapse gönderilmez ve muafiyet gösterilir",async()=>{
+  await page.evaluate(async()=>{
+   gameState.playerAlive[0]=true;
+   gameState.pawnProfessions[0]="Tarım Ağası";
+   window.__resetLandingCalls();
+   window.sendPlayerToJail=()=>false;
+   await window.resolvePublicFundLanding(0,30);
+  });
+  const calls=await page.evaluate(()=>window.__landingCalls.map(call=>call.name));
+  assert.deepEqual(calls,["showJailExemption"]);
+ });
+ assert.deepEqual(pageErrors,[],"Tarayıcıda yakalanmamış JavaScript hatası olmamalı");
+});
+
+test.after(async()=>{
+ if(page)await page.close().catch(()=>{});
+ if(browser)await browser.close().catch(()=>{});
+ if(server)await new Promise(resolve=>server.close(resolve));
+});
