@@ -1764,7 +1764,7 @@ $("startOnlineGame").onclick=async()=>{
  try{
   Object.assign(gameState,JSON.parse(JSON.stringify(initialGameSnapshot)));
   gameState.playerAlive=[0,1,2,3].map(i=>onlineState.activeOnlineRoom.players.some((player,index)=>(player.seat??index)===i&&!player.departed));
-  gameState.currentPlayer=0;gameState.gameFinished=false;gameState.moving=false;
+  gameState.currentPlayer=onlineState.activeOnlineRoom.players.findIndex((player,index)=>(player.seat??index)>=0&&!player.departed);gameState.gameFinished=false;gameState.moving=false;
   const result=await BarutpolyMultiplayer.startGame(onlineState.activeOnlineRoom.id,serializeOnlineState());
   onlineState.activeOnlineRoom.status="playing";onlineState.activeOnlineRoom.state=result.state;
   onlineState.isOnlineGame=true;setOnlinePlayers(onlineState.activeOnlineRoom);applyOnlineSnapshot(result.state);showOnlineGame();
