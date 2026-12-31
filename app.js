@@ -1731,7 +1731,7 @@ function renderOnlineRoom(room){
   const state=document.createElement("small");state.textContent=player.departed?"Masadan ayrıldı":(index===0?"Oda sahibi":"Katıldı");
   item.append(label,state);list.appendChild(item);
  });
- const isHost=(room.players||[])[0]?.user_id===BarutpolyMultiplayer.user?.id;
+ const isHost=room.host_id===BarutpolyMultiplayer.user?.id;
  $("startOnlineGame").classList.toggle("hidden",!(isHost&&room.players.filter(player=>!player.departed).length>=2&&room.status==="waiting"));
  $("confirmRoomAction").classList.toggle("hidden",room.status!=="waiting"||!isHost&&onlineState.onlineRoomMode==="create");
  $("roomHint").textContent=room.status==="playing"?"Oyun devam ediyor. Oyun başladıktan sonra yeni oyuncu katılamaz.":("Oyuncular: "+room.players.filter(player=>!player.departed).length+"/4. En az 2 gerçek oyuncu katıldığında oyun başlayabilir.");
@@ -1759,7 +1759,7 @@ async function openRoom(create){
 }
 $("confirmRoomAction").onclick=()=>openRoom(onlineState.onlineRoomMode==="create");
 $("startOnlineGame").onclick=async()=>{
- if(!onlineState.activeOnlineRoom||!Array.isArray(onlineState.activeOnlineRoom.players)||onlineState.activeOnlineRoom.players.length<2){$("roomHint").textContent="Oyun için en az 2 gerçek oyuncunun odaya katılması gerekiyor.";return;}
+ if(!onlineState.activeOnlineRoom||!Array.isArray(onlineState.activeOnlineRoom.players)||onlineState.activeOnlineRoom.players.filter(player=>!player.departed).length<2){$("roomHint").textContent="Oyun için en az 2 gerçek oyuncunun odaya katılması gerekiyor.";return;}
  const button=$("startOnlineGame");button.disabled=true;
  try{
   Object.assign(gameState,JSON.parse(JSON.stringify(initialGameSnapshot)));
