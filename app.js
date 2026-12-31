@@ -1526,7 +1526,7 @@ function houseBuildStatus(i,playerIndex){
  if(level>=5)return {ok:false,reason:level===5?"Bu tapuda otel var; gökdelen için tapu değerinin başlangıç değerinin iki katına ulaşması gerekiyor.":"Bu tapu gökdelene yükseltilmiş.",cost};
  if(isRealEstateKing&&!setComplete){
   if(level>=3)return {ok:false,reason:"Gayrimenkul Kralı olarak set tamamlanana kadar bu tapuya en fazla 3 ev dikebilirsin.",cost};
-  if(gameState.pawnBalances[playerIndex]<(gameState.financeApprenticeActive[playerIndex]?Math.ceil(cost/2):cost))return {ok:false,reason:"Ev dikmek için bakiyen yetersiz.",cost};
+  if(gameState.pawnBalances[playerIndex]<((gameState.financeApprenticeActive[playerIndex]||gameState.pawnProfessions[playerIndex]==="Finans Baronu")?Math.ceil(cost/2):cost))return {ok:false,reason:"Ev dikmek için bakiyen yetersiz.",cost};
   return {ok:true,reason:"Gayrimenkul Kralı avantajı: renk seti tamamlanana kadar bu tapuya en fazla 3 ev dikebilirsin.",cost,hotelReady:false,group:[{n:i}]};
  }
  if(!setComplete)return {ok:false,reason:"Önce aynı renk grubundaki tüm şehirleri almalısın.",cost};
