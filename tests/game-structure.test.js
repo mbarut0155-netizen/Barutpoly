@@ -112,7 +112,7 @@ test("taksit borçları, zar toplamı ve bekleyen ödeme işlemleri gameState i�
 });
 
 test("meslek ve meslek teklifi durumları gameState içindedir",()=>{
- for(const name of ["financeApprenticeActive","pawnProfessions","charityRescueUsed","charityProfessionClaimed","electricBaronClaimed","farmApprenticeBonus","professionOfferShown","realEstateKingClaimed","logisticsKingClaimed","logisticsOfferShown","logisticsOfferRejected","logisticsStarredCard","fieldKingOfferResolved"]) {
+ for(const name of ["financeApprenticeActive","pawnProfessions","charityRescueUsed","charityProfessionClaimed","electricBaronClaimed","farmApprenticeBonus","professionOfferShown","realEstateKingClaimed","logisticsKingClaimed","logisticsOfferShown","logisticsOfferRejected","logisticsStarredCard","fieldKingClaimed","fieldKingOfferShown"]) {
   assert.match(app,new RegExp("gameState\\."+name+"\\b"));
   assert.doesNotMatch(app,new RegExp("^(?:const|let|var)\\s+"+name+"\\b","m"));
  }
@@ -195,6 +195,16 @@ test("şans ve kamu fonu kart desteleri eksiksiz ve benzersiz kimliklidir",()=>{
  assert.deepEqual(cardsModule.publicFundCards.map(c=>c.id),Array.from({length:20},(_,i)=>i+1));
  assert.equal(cardsModule.chanceCards.filter(c=>c.birthday).length,1);
  assert.equal(cardsModule.publicFundCards.filter(c=>c.special==="noSale").length,1);
+});
+
+test("boşalan meslekler reddeden eski sahibine kapanır, diğer uygun oyunculara açılır",()=>{
+ assert.match(app,/professionRules\.canOffer\(gameState,playerIndex,profession\)/);
+ assert.match(app,/professionRules\.reject\(gameState,playerIndex,previous\)/);
+ assert.match(app,/professionRules\.canOffer\(gameState,p,"Lojistik Kralı"\)/);
+ assert.match(app,/gameState\.logisticsOfferRejected\[playerIndex\]=true/);
+ assert.match(app,/gameState\.fieldKingOfferRejected\[playerIndex\]=true/);
+ assert.doesNotMatch(app,/gameState\[offerFlag\]\[playerIndex\]=false/);
+ assert.match(fs.readFileSync(require.resolve("../profession-rules.js"),"utf8"),/professionPermanentlyClosed/);
 });
 
 test("oyundaki tüm mesleklerin piyon simgeleri ve CSS sınıfları tanımlıdır",()=>{
@@ -363,7 +373,7 @@ test("Gayrimenkul Kralı renk setinden tapu verince kalan tapudaki gökdelen 3 e
 
 
 test("piyon çizimi mevcut DOM öğelerini korur ve hareket sırasında yalnızca taşınan piyonu animasyonla taşır",()=>{
- assert.match(app,/function renderPawns\(animate=false\)/);
+ assert.match(app,/function renderPawns\(animate=false,movingPlayerIndex=-1\)/);
  assert.match(app,/marker\.animate\(/);
  assert.doesNotMatch(app,/querySelectorAll\("\.pawn-stack"\)\.forEach\(stack=>stack\.remove\(\)\)/);
  const start=app.indexOf("function renderPawns(animate=false)"),end=app.indexOf("function updatePlayerPanels",start);
@@ -375,7 +385,7 @@ test("zar atma kilidi zar animasyonundan önce devreye girer ve görünür anima
  assert.ok(block.indexOf("gameState.moving=true")<block.indexOf("checkRealEstateKingOffer"));
  assert.match(block,/dice\.classList\.toggle\("dice-rolling",rolling\)/);
  assert.match(block,/dice\.classList\.remove\("dice-rolling"\)/);
- assert.match(block,/setTimeout\(resolve,620\)/);
+ assert.match(block,/setTimeout\(resolve,280\)/);
  assert.match(css,/\.dice-display\.dice-rolling/);
 });
 
@@ -383,7 +393,7 @@ test("dosya ve servis çalışanı sürümleri birbiriyle uyumludur",()=>{
  const version=htmlSource.match(/app\.js\?v=(\d+)/)?.[1];
  assert.ok(version,"index sürüm numarası");
  assert.match(swSource,new RegExp("const CACHE='barutpoly-v"+version+"'"));
- for(const name of ["board.js","economy.js","cards.js","styles.css","professions.js","state.js","turns.js","players.js","multiplayer-config.js","multiplayer.js","app.js"])assert.ok(swSource.includes("./"+name+"?v="+version),name);
+ for(const name of ["board.js","economy.js","cards.js","styles.css","professions.js","profession-rules.js","state.js","turns.js","players.js","multiplayer-config.js","multiplayer.js","app.js"])assert.ok(swSource.includes("./"+name+"?v="+version),name);
 });
 
 
@@ -391,4 +401,23 @@ test("yalnızca kararlaştırılan altı meslek tanımlıdır; eski meslek adlar
  const expected=["Gayrimenkul Kralı","Lojistik Kralı","Finans Baronu","Enerji Baronu","Tarım Ağası","Verilmiş Sadakası Olan"];
  assert.deepEqual(Object.keys(professionModule.icons),expected);
  assert.doesNotMatch(app,/Tarla Kralı|Tarım Kralı|Elektrik Baronu/);
+});
+
+test("Finans Baronu teklifi ilk üç Başlangıç geçişinde sunulur ve geçiş sayımı her iki hareket yolunda kontrol edilir",()=>{
+ const start=app.indexOf("async function checkFinanceBaronOffer(");
+ const end=app.indexOf("async function checkRealEstateKingOffer(",start);
+ const offer=app.slice(start,end);
+ assert.match(offer,/startPassCounts\[playerIndex\]>3/);
+ assert.match(offer,/canOffer\(gameState,playerIndex,"Finans Baronu"\)/);
+ assert.match(app,/checkFinanceBaronOffer\(rollingPlayer\)/);
+ assert.match(app,/checkFinanceBaronOffer\(player\)/);
+});
+
+test("meslek teklif paneli seçilen mesleğin doğru adını ve avantajını gösterir",()=>{
+ const start=app.indexOf("function showProfessionOffer(");
+ const end=app.indexOf("async function checkFinanceBaronOffer(",start);
+ const offer=app.slice(start,end);
+ assert.match(offer,/professionOfferTitle.*profession\.toLocaleUpperCase/);
+ assert.match(offer,/if\(profession==="Finans Baronu"\)/);
+ assert.match(offer,/kira veya vergi öderken, ev yaparken/);
 });

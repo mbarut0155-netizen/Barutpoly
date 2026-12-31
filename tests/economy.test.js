@@ -192,7 +192,7 @@ test("Gayrimenkul Kralı tamamlanmayan üçlü setten her alınan şehir tapusu 
 
 test("Gayrimenkul Kralı tamamlanmayan ikili setten yalnızca seçtiği tek şehir tapusu için 3000 TL alır",()=>{const board=require("../board.js"),spaces=board.spaces,group=Object.values(economy.groupByColor(spaces)).find(items=>items.length===2),ownership={};group.forEach(({n})=>ownership[n]={owner:0,houses:0,mortgaged:false});const result=economy.tradeSetBonus(spaces,ownership,1,[group[0].n],"Gayrimenkul Kralı");assert.equal(result.bonus,3000);assert.equal(result.completed[0].type,"real-estate-king");});
 
-test("Gayrimenkul Kralı seti tamamlayan tapularda 3000 TL tapu bedeline ek olarak normal set bonusunu da öder",()=>{const board=require("../board.js"),spaces=board.spaces,group=Object.values(economy.groupByColor(spaces)).find(items=>items.length===3),ownership={};group.forEach(({n})=>ownership[n]={owner:0,houses:0,mortgaged:false});const result=economy.tradeSetBonus(spaces,ownership,1,group.map(x=>x.n),"Gayrimenkul Kralı");assert.equal(result.bonus,18000);assert.equal(result.completed.length,2);assert.deepEqual(result.completed.map(x=>x.type),["real-estate-king","complete"]);});
+test("Gayrimenkul Kralı seti tamamladığında 3000 TL tapu bedeli eklenmez; yalnızca set bonusu ödenir",()=>{const board=require("../board.js"),spaces=board.spaces,group=Object.values(economy.groupByColor(spaces)).find(items=>items.length===3),ownership={};group.forEach(({n})=>ownership[n]={owner:0,houses:0,mortgaged:false});const result=economy.tradeSetBonus(spaces,ownership,1,group.map(x=>x.n),"Gayrimenkul Kralı");assert.equal(result.bonus,9000);assert.equal(result.completed.length,1);assert.deepEqual(result.completed.map(x=>x.type),["complete"]);});
 
 test("Gayrimenkul Kralı'nın 3000 TL şehir tapusu bedeli enerji ve ulaşım bonuslarını değiştirmez",()=>{const board=require("../board.js"),spaces=board.spaces,energy=spaces.map((s,n)=>({s,n})).filter(x=>["Elektrik Santrali","Su Deposu"].includes(x.s[0])),transport=spaces.map((s,n)=>({s,n})).filter(x=>board.transportNames.includes(x.s[0])),ownership={};[...energy,...transport].forEach(({n})=>ownership[n]={owner:0,mortgaged:false});const e=economy.tradeSetBonus(spaces,ownership,1,energy.map(x=>x.n),"Gayrimenkul Kralı");const t=economy.tradeSetBonus(spaces,ownership,1,transport.slice(0,2).map(x=>x.n),"Gayrimenkul Kralı");assert.equal(e.bonus,7000);assert.equal(e.completed.some(x=>x.type==="real-estate-king"),false);assert.equal(t.bonus,1000);});
 
@@ -203,3 +203,18 @@ test("Gayrimenkul Kralı seçtiği ipotekli şehir tapusu için de 3000 TL ek ta
 
 
 test("Gayrimenkul Kralı ipotekli şehir tapusunu da seçtiğinde 3000 TL tapu bedeli öder; ipotekli tapu seti tamamlamaz",()=>{const board=require("../board.js"),spaces=board.spaces,group=Object.values(economy.groupByColor(spaces)).find(items=>items.length===3),ownership={};group.forEach(({n})=>ownership[n]={owner:0,mortgaged:false});ownership[group[0].n].mortgaged=true;const result=economy.tradeSetBonus(spaces,ownership,1,[group[0].n],"Gayrimenkul Kralı");assert.equal(result.bonus,3000);assert.equal(result.completed.length,1);assert.equal(result.completed[0].type,"real-estate-king");});
+
+test("Finans Baronu tüm zorunlu ödemeleri iki eşit taksite böler; diğer meslekler bölmez",()=>{
+ assert.deepEqual(economy.professionPaymentSplit("Finans Baronu",2000),[1000,1000]);
+ assert.deepEqual(economy.professionPaymentSplit("Finans Baronu",1001),[501,500]);
+ assert.deepEqual(economy.professionPaymentSplit("Finans Baronu",1),[1,0]);
+ assert.equal(economy.professionPaymentSplit("Lojistik Kralı",2000),null);
+ assert.equal(economy.professionPaymentSplit(null,2000),null);
+});
+
+test("Finans Baronu taksiti aynı Başlangıç geçişinde değil sonraki geçişte vadesi gelir",()=>{
+ const debt={dueStartPass:4};
+ assert.equal(economy.isInstallmentDue(debt,3),false);
+ assert.equal(economy.isInstallmentDue(debt,4),true);
+ assert.equal(economy.isInstallmentDue({remaining:[500]},4),true);
+});

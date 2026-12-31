@@ -179,6 +179,105 @@ async function waitForTurn(pages, timeoutMs=35000){
       throw new Error("Yenileme sonrası oyuncu aynı odaya/oyun durumuna dönemedi: "+JSON.stringify({before:reconnectBefore,after:reconnectAfter}));
     }
     console.log("Sayfa yenileme testi başarılı: oyuncu aynı kimlik, koltuk ve oyun durumuyla odaya döndü.");
+
+    // Ödeme anlaşmaları: ortak tapuda ilk tapu sahibi tek karar vericidir.
+    const agreementSpaces=await pages[0].evaluate(()=>({
+      shared:BarutpolyBoard.spaces.findIndex(x=>x[0]==="Adana"),
+      deed:BarutpolyBoard.spaces.findIndex(x=>x[0]==="Sinop"),
+      coDeed:BarutpolyBoard.spaces.findIndex(x=>x[0]==="Gaziantep")
+    }));
+    await pages[0].evaluate(async({shared,deed,coDeed})=>{
+      gameState.currentPlayer=0;gameState.pawnBalances[0]=15000;
+      gameState.propertyOwnership={};
+      gameState.propertyOwnership[shared]={owner:1,coOwner:2,houses:0,mortgaged:false,totalRentEarned:0,valuePenalty:0};
+      gameState.propertyOwnership[deed]={owner:0,houses:0,mortgaged:false,totalRentEarned:0,valuePenalty:0};
+      gameState.propertyOwnership[coDeed]={owner:0,houses:0,mortgaged:false,totalRentEarned:0,valuePenalty:0};
+      gameState.pendingAgreementOffer=null;gameState.pendingDeedPayment=null;gameState.pendingCoOwnership=null;gameState.activeAgreement=null;
+      await BarutpolyMultiplayer.publishState(onlineState.activeOnlineRoom.id,serializeOnlineState());
+    },agreementSpaces);
+    await sleep(1200);
+    await pages[0].evaluate(({shared})=>{void showDeedCard(shared);},agreementSpaces);
+    await pages[0].click("#deedPass");
+    await pages[0].click("#installmentPayment");
+    try{await pages[1].waitForSelector("#installmentApproval:not(.hidden)",{timeout:15000});}
+    catch(error){
+      const diagnostics=await Promise.all(pages.slice(0,3).map(page=>page.evaluate(()=>({
+        seat:onlineState.onlineSeat,currentPlayer:gameState.currentPlayer,online:onlineState.isOnlineGame,
+        roomStatus:onlineState.activeOnlineRoom?.status,version:BarutpolyMultiplayer.version,
+        offer:gameState.pendingAgreementOffer,result:document.querySelector("#rollResult")?.textContent,
+        approvalVisible:!document.querySelector("#installmentApproval")?.classList.contains("hidden"),
+        menuVisible:!document.querySelector("#agreementMenu")?.classList.contains("hidden")
+      }))));
+      throw new Error("Taksit onayı görünmedi. Durum: "+JSON.stringify(diagnostics)+" Tarayıcı hataları: "+pageErrors.join(" | "));
+    }
+    const secondOwnerSawInstallment=await pages[2].locator("#installmentApproval").evaluate(el=>!el.classList.contains("hidden"));
+    if(secondOwnerSawInstallment)throw new Error("Ortak tapunun ikinci sahibi taksit onay ekranını gördü; yalnızca ilk tapu sahibi karar vermeli.");
+    await pages[1].click("#acceptInstallments");
+    await Promise.all(pages.map(page=>page.waitForFunction(()=>gameState.pendingAgreementOffer===null&&gameState.installmentDebts[0]?.length===1,{timeout:20000})));
+    const installmentCheck=await pages[0].evaluate(()=>({balance:gameState.pawnBalances[0],debt:gameState.installmentDebts[0][0]?.remaining,owner1:gameState.pawnBalances[1],owner2:gameState.pawnBalances[2]}));
+    if(JSON.stringify(installmentCheck.debt)!==JSON.stringify([13,13])||installmentCheck.owner1<7||installmentCheck.owner2<7)throw new Error("Ortak tapu taksit tahsilatı/gelir paylaşımı hatalı: "+JSON.stringify(installmentCheck));
+    console.log("Taksit anlaşması başarılı: yalnızca ilk tapu sahibi onayladı; iki ortak kira gelirini paylaştı.");
+
+    // Tapuyla ödeme: ret sonrası diğer anlaşma seçeneklerine dönülür, kabulde tapu ilk sahibe geçer.
+    await pages[0].evaluate(async({shared,deed,coDeed})=>{
+      gameState.currentPlayer=0;gameState.pawnBalances[0]=15000;
+      gameState.propertyOwnership={};
+      gameState.propertyOwnership[shared]={owner:1,coOwner:2,houses:0,mortgaged:false,totalRentEarned:0,valuePenalty:0};
+      gameState.propertyOwnership[deed]={owner:0,houses:0,mortgaged:false,totalRentEarned:0,valuePenalty:0};
+      gameState.propertyOwnership[coDeed]={owner:0,houses:0,mortgaged:false,totalRentEarned:0,valuePenalty:0};
+      gameState.pendingAgreementOffer=null;gameState.pendingDeedPayment=null;gameState.pendingCoOwnership=null;gameState.activeAgreement=null;
+      await BarutpolyMultiplayer.publishState(onlineState.activeOnlineRoom.id,serializeOnlineState());
+    },agreementSpaces);
+    await sleep(1000);
+    await pages[0].evaluate(({shared})=>{void showDeedCard(shared);},agreementSpaces);
+    await pages[0].click("#deedPass");await pages[0].click("#deedPaymentOption");
+    await pages[0].locator('#deedPaymentOwnedList input[value="'+agreementSpaces.deed+'"]').check();
+    await pages[0].click("#sendDeedPayment");
+    await pages[1].waitForSelector("#deedPaymentApproval:not(.hidden)",{timeout:15000});
+    if(await pages[2].locator("#deedPaymentApproval").evaluate(el=>!el.classList.contains("hidden")))throw new Error("Tapuyla ödeme için ikinci ortak da onay ekranı gördü.");
+    await pages[1].click("#rejectDeedPayment");
+    await Promise.all(pages.map(page=>page.waitForFunction(()=>gameState.pendingAgreementOffer===null,{timeout:15000})));await pages[0].waitForSelector("#agreementMenu:not(.hidden)",{timeout:15000});
+    await pages[0].click("#deedPaymentOption");
+    await pages[0].locator('#deedPaymentOwnedList input[value="'+agreementSpaces.deed+'"]').check();
+    await pages[0].click("#sendDeedPayment");
+    await pages[1].waitForSelector("#deedPaymentApproval:not(.hidden)",{timeout:15000});
+    await pages[1].click("#acceptDeedPayment");
+    await Promise.all(pages.map(page=>page.waitForFunction(({deed})=>gameState.pendingAgreementOffer===null&&gameState.propertyOwnership[deed]?.owner===1,{deed:agreementSpaces.deed},{timeout:20000})));
+    console.log("Tapuyla ödeme başarılı: ret sonrası menüye dönüldü, ilk sahibin kabulüyle tapu devredildi.");
+
+    // Ortak et: ilk sahip tek onay verir; ret sonrası tekrar teklif edilebilir.
+    await pages[0].evaluate(async({shared,coDeed})=>{
+      gameState.currentPlayer=0;gameState.pawnBalances[0]=15000;
+      gameState.propertyOwnership={};
+      gameState.propertyOwnership[shared]={owner:1,coOwner:2,houses:0,mortgaged:false,totalRentEarned:0,valuePenalty:0};
+      gameState.propertyOwnership[coDeed]={owner:0,houses:0,mortgaged:false,totalRentEarned:0,valuePenalty:0};
+      gameState.pendingAgreementOffer=null;gameState.pendingDeedPayment=null;gameState.pendingCoOwnership=null;gameState.activeAgreement=null;
+      await BarutpolyMultiplayer.publishState(onlineState.activeOnlineRoom.id,serializeOnlineState());
+    },agreementSpaces);
+    await sleep(1000);
+    await pages[0].evaluate(({shared})=>{void showDeedCard(shared);},agreementSpaces);
+    await pages[0].click("#deedPass");await pages[0].click("#coOwnOption");
+    await pages[0].locator('input[name="coOwnershipDeed"][value="'+agreementSpaces.coDeed+'"]').check();
+    await pages[0].click("#sendCoOwnership");
+    await pages[1].waitForSelector("#coOwnershipApproval:not(.hidden)",{timeout:15000});
+    if(await pages[2].locator("#coOwnershipApproval").evaluate(el=>!el.classList.contains("hidden")))throw new Error("Ortak et işleminde ikinci ortak da onay ekranı gördü.");
+    await pages[1].click("#rejectCoOwnership");
+    await Promise.all(pages.map(page=>page.waitForFunction(()=>gameState.pendingAgreementOffer===null,{timeout:15000})));await pages[0].waitForSelector("#agreementMenu:not(.hidden)",{timeout:15000});
+    await pages[0].click("#coOwnOption");
+    await pages[0].locator('input[name="coOwnershipDeed"][value="'+agreementSpaces.coDeed+'"]').check();
+    await pages[0].click("#sendCoOwnership");
+    await pages[1].waitForSelector("#coOwnershipApproval:not(.hidden)",{timeout:15000});
+    await pages[1].click("#acceptCoOwnership");
+    await Promise.all(pages.map(page=>page.waitForFunction(({coDeed})=>gameState.pendingAgreementOffer===null&&gameState.propertyOwnership[coDeed]?.coOwner===1,{coDeed:agreementSpaces.coDeed},{timeout:20000})));
+    console.log("Ortak et başarılı: ret sonrası menüye dönüldü, ilk sahibin kabulüyle %50 ortaklık kuruldu.");
+
+    // Testleri temizle ve ana çok oyunculu senaryoya dön.
+    await pages[0].evaluate(async()=>{
+      Object.keys(gameState).forEach(key=>{if(Object.prototype.hasOwnProperty.call(initialGameSnapshot,key))gameState[key]=JSON.parse(JSON.stringify(initialGameSnapshot[key]));});
+      gameState.currentPlayer=0;gameState.pendingAgreementOffer=null;gameState.pendingDeedPayment=null;gameState.pendingCoOwnership=null;gameState.activeAgreement=null;
+      await BarutpolyMultiplayer.publishState(onlineState.activeOnlineRoom.id,serializeOnlineState());
+    });
+    await sleep(1200);
     console.log("4 aktif bot ve 1 sınır kontrol botu aynı test senaryosunda çalıştı.");
     console.log("Bot koltukları:",JSON.stringify(await Promise.all(pages.map(p=>p.evaluate(()=>({seat:onlineState.onlineSeat,currentPlayer:gameState.currentPlayer,disabled:document.querySelector("#rollDice")?.disabled}))))));
 
