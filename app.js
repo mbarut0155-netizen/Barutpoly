@@ -1335,7 +1335,7 @@ function tradeValuation(offer){
 }
 function tradeMoney(amount){return Math.max(0,Number(amount)||0).toLocaleString("tr-TR")+" ₺";}
 function tradeValuationMarkup(summary){
- const setText=sets=>sets.length?'<small class="trade-set-bonus">+5.000 ₺ set bonusu: '+sets.map(x=>x.join(" + ")).join(" / ")+'</small>':'';
+ const setText=sets=>sets.length?'<small class="trade-set-bonus">'+sets.map(x=>'+'+tradeMoney(x.bonus)+' set bonusu ('+x.cities.join(" + ")+')').join(" / ")+'</small>':'';
  const payer=summary.proposerCash?'<p class="trade-cash-difference">Teklif eden oyuncu '+tradeMoney(summary.proposerCash)+' ödeyecek.</p>':summary.recipientCash?'<p class="trade-cash-difference">Takası kabul eden oyuncu hemen '+tradeMoney(summary.recipientCash)+' ödeyecek.</p>':'<p class="trade-cash-difference">Nakit farkı yok.</p>';
  return '<div class="trade-valuation"><div><span>İstenen tapuların değeri</span><b>'+tradeMoney(summary.requested.total)+'</b>'+setText(summary.requested.completed)+'</div><div><span>Verilen tapuların değeri</span><b>'+tradeMoney(summary.offered.total)+'</b>'+setText(summary.offered.completed)+'</div>'+payer+'</div>';
 }
