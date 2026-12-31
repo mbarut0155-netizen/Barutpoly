@@ -112,7 +112,7 @@ test("taksit borçları, zar toplamı ve bekleyen ödeme işlemleri gameState i�
 });
 
 test("meslek ve meslek teklifi durumları gameState içindedir",()=>{
- for(const name of ["financeApprenticeActive","pawnProfessions","charityRescueUsed","charityProfessionClaimed","electricBaronClaimed","farmApprenticeBonus","professionOfferShown","realEstateKingClaimed","logisticsKingClaimed","logisticsOfferShown","logisticsOfferRejected","logisticsStarredCard","fieldKingOfferResolved"]) {
+ for(const name of ["financeApprenticeActive","pawnProfessions","charityRescueUsed","charityProfessionClaimed","electricBaronClaimed","farmApprenticeBonus","professionOfferShown","realEstateKingClaimed","logisticsKingClaimed","logisticsOfferShown","logisticsOfferRejected","logisticsStarredCard","fieldKingClaimed","fieldKingOfferShown"]) {
   assert.match(app,new RegExp("gameState\\."+name+"\\b"));
   assert.doesNotMatch(app,new RegExp("^(?:const|let|var)\\s+"+name+"\\b","m"));
  }
@@ -375,7 +375,7 @@ test("zar atma kilidi zar animasyonundan önce devreye girer ve görünür anima
  assert.ok(block.indexOf("gameState.moving=true")<block.indexOf("checkRealEstateKingOffer"));
  assert.match(block,/dice\.classList\.toggle\("dice-rolling",rolling\)/);
  assert.match(block,/dice\.classList\.remove\("dice-rolling"\)/);
- assert.match(block,/setTimeout\(resolve,620\)/);
+ assert.match(block,/setTimeout\(resolve,520\)/);
  assert.match(css,/\.dice-display\.dice-rolling/);
 });
 
