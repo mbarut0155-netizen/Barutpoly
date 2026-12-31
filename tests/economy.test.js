@@ -200,3 +200,6 @@ test("Gayrimenkul Kralı olmayan oyuncuların mevcut eksik set bonusları deği�
 
 
 test("Gayrimenkul Kralı seçtiği ipotekli şehir tapusu için de 3000 TL ek tapu bedeli öder",()=>{const board=require("../board.js"),spaces=board.spaces,group=Object.values(economy.groupByColor(spaces)).find(items=>items.length===3),ownership={};group.forEach(({n})=>ownership[n]={owner:0,houses:0,mortgaged:true});const result=economy.tradeSetBonus(spaces,ownership,1,[group[0].n],"Gayrimenkul Kralı");assert.equal(result.bonus,3000);assert.equal(result.completed[0].type,"real-estate-king");});
+
+
+test("Gayrimenkul Kralı ipotekli şehir tapusunu da seçtiğinde 3000 TL tapu bedeli öder; ipotekli tapu seti tamamlamaz",()=>{const board=require("../board.js"),spaces=board.spaces,group=Object.values(economy.groupByColor(spaces)).find(items=>items.length===3),ownership={};group.forEach(({n})=>ownership[n]={owner:0,mortgaged:false});ownership[group[0].n].mortgaged=true;const result=economy.tradeSetBonus(spaces,ownership,1,[group[0].n],"Gayrimenkul Kralı");assert.equal(result.bonus,3000);assert.equal(result.completed.length,1);assert.equal(result.completed[0].type,"real-estate-king");});
