@@ -196,7 +196,7 @@ test("şans ve kamu fonu kart desteleri eksiksiz ve benzersiz kimliklidir",()=>{
 });
 
 test("oyundaki tüm mesleklerin piyon simgeleri ve CSS sınıfları tanımlıdır",()=>{
- const expected=["Gayrimenkul Kralı","Lojistik Kralı","Finans Baronu","Enerji Baronu","Elektrik Baronu","Tarım Kralı","Verilmiş Sadakası Olan","Tarla Kralı"];
+ const expected=["Gayrimenkul Kralı","Lojistik Kralı","Finans Baronu","Enerji Baronu","Tarım Ağası","Verilmiş Sadakası Olan"];
  assert.deepEqual(Object.keys(professionModule.icons),expected);
  for(const name of expected) {
   const meta=professionModule.icons[name];
@@ -378,7 +378,14 @@ test("zar atma kilidi zar animasyonundan önce devreye girer ve görünür anima
 });
 
 test("v214 dosya ve servis çalışanı sürümleri birbiriyle uyumludur",()=>{
- assert.match(htmlSource,/app\.js\?v=214/);
- assert.match(sw,/const CACHE='barutpoly-v214'/);
- for(const name of ["board.js","economy.js","cards.js","styles.css","professions.js","state.js","turns.js","players.js","multiplayer-config.js","multiplayer.js","app.js"])assert.ok(swSource.includes("./"+name+"?v=214"),name);
+ assert.match(htmlSource,/app\.js\?v=215/);
+ assert.match(swSource,/const CACHE='barutpoly-v215'/);
+ for(const name of ["board.js","economy.js","cards.js","styles.css","professions.js","state.js","turns.js","players.js","multiplayer-config.js","multiplayer.js","app.js"])assert.ok(swSource.includes("./"+name+"?v=215"),name);
+});
+
+
+test("yalnızca kararlaştırılan altı meslek tanımlıdır; eski meslek adları kaldırılmıştır",()=>{
+ const expected=["Gayrimenkul Kralı","Lojistik Kralı","Finans Baronu","Enerji Baronu","Tarım Ağası","Verilmiş Sadakası Olan"];
+ assert.deepEqual(Object.keys(professionModule.icons),expected);
+ assert.doesNotMatch(app,/Tarla Kralı|Tarım Kralı|Elektrik Baronu/);
 });
