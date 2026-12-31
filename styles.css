@@ -1287,3 +1287,26 @@ footer span{color:#f2d68d}
  .game:not(.hidden),.game:not(.hidden) .players,.game:not(.hidden) .board-wrap,
  body:after,.app-shell:after{animation:none!important;filter:none!important}
 }
+
+
+/* Compact GPU-friendly 3D dice: six CSS faces, no canvas or external assets */
+.dice-display{perspective:620px;gap:clamp(18px,4vw,30px);align-items:center;min-height:clamp(48px,10vw,76px);filter:none}
+.die-scene{width:clamp(40px,8vw,62px);height:clamp(40px,8vw,62px);display:inline-grid;place-items:center;perspective:620px}
+.die-cube{--die-size:clamp(40px,8vw,62px);position:relative;width:var(--die-size);height:var(--die-size);transform-style:preserve-3d;transform:rotateX(-18deg) rotateY(-28deg);transition:transform .34s cubic-bezier(.2,.75,.2,1)}
+.die-face{position:absolute;inset:0;display:grid;place-items:center;border:1px solid #fff0c7;border-radius:10px;color:#3a2410;font-family:Georgia,serif;font-size:calc(var(--die-size)*.7);line-height:1;background:linear-gradient(145deg,#fff9e9 0%,#f1dba9 52%,#c99b53 100%);box-shadow:inset 0 2px 3px #fff,inset 0 -4px 7px #9c682a66;backface-visibility:hidden}
+.die-front{transform:translateZ(calc(var(--die-size)/2))}
+.die-back{transform:rotateY(180deg) translateZ(calc(var(--die-size)/2))}
+.die-right{transform:rotateY(90deg) translateZ(calc(var(--die-size)/2))}
+.die-left{transform:rotateY(-90deg) translateZ(calc(var(--die-size)/2))}
+.die-top{transform:rotateX(90deg) translateZ(calc(var(--die-size)/2))}
+.die-bottom{transform:rotateX(-90deg) translateZ(calc(var(--die-size)/2))}
+.die-cube[data-face="1"]{transform:rotateX(-18deg) rotateY(-28deg)}
+.die-cube[data-face="2"]{transform:rotateX(90deg) rotateY(-28deg)}
+.die-cube[data-face="3"]{transform:rotateX(-18deg) rotateY(-118deg)}
+.die-cube[data-face="4"]{transform:rotateX(-18deg) rotateY(62deg)}
+.die-cube[data-face="5"]{transform:rotateX(-108deg) rotateY(-28deg)}
+.die-cube[data-face="6"]{transform:rotateX(-18deg) rotateY(152deg)}
+.dice-display.dice-rolling .die-cube{animation:dieTumble .62s cubic-bezier(.2,.65,.25,1) both;animation-delay:var(--die-delay,0ms)}
+@keyframes dieTumble{0%{transform:translateY(-5px) rotateX(0) rotateY(0) rotateZ(0)}45%{transform:translateY(-10px) rotateX(390deg) rotateY(280deg) rotateZ(35deg)}78%{transform:translateY(2px) rotateX(690deg) rotateY(560deg) rotateZ(-12deg)}100%{transform:translateY(0) rotateX(720deg) rotateY(720deg) rotateZ(0)}}
+@media(max-width:600px){.dice-display{gap:15px;min-height:42px;margin:7px 0 3px}.die-scene{width:38px;height:38px}.die-cube{--die-size:38px}.die-face{border-radius:7px}}
+@media(prefers-reduced-motion:reduce){.die-cube,.dice-display.dice-rolling .die-cube{animation:none!important;transition:none!important}}
