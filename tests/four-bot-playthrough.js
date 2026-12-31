@@ -309,6 +309,9 @@ async function waitForTurn(pages, timeoutMs=35000){
     // The reload correctly restores the previous finished game. Leave it
     // explicitly before navigating to the separate departure test room.
     await pages[0].waitForFunction(()=>!document.querySelector("#game")?.classList.contains("hidden"),{timeout:15000});
+    // Resolve any trade overlay restored with the finished snapshot before leaving.
+    await visiblePromptAction(pages[0]);
+    await pages[0].waitForFunction(()=>!document.querySelector("#tradeModal")||document.querySelector("#tradeModal").classList.contains("hidden"),{timeout:5000});
     await pages[0].click("#exitGame");
     await pages[0].click("#joinRoom");
     await pages[0].locator("#roomPlayerName").fill("Departing Bot");
