@@ -1294,6 +1294,23 @@ document.body.appendChild(tradeModal);
 const tradeWizard={target:null,requested:[],offered:[],step:""};
 const tradeSnapshotState={lastIncomingTradeId:null,lastHandledTradeResultId:null};
 function tradeEscape(value){return String(value??"").replace(/[&<>\"\']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","\'":"&#39;"}[ch]));}
+function assetGroupInfo(index){
+ const space=spaces[index],name=space?.[0]||"Varlık",color=space?.[3];
+ if(color)return {key:"city-"+color,title:CITY_GROUPS[color]?.map(x=>x.s[0]).join(" • ")||"Şehir tapuları",type:"city",color};
+ if(transportNames.includes(name))return {key:"transport",title:"ULAŞIM KARTLARI",type:"transport",color:"#4f91c7"};
+ if(["Elektrik Santrali","Su Deposu"].includes(name))return {key:"energy",title:"ENERJİ TESİSLERİ",type:"energy",color:"#d69a3a"};
+ return {key:"other",title:"DİĞER VARLIKLAR",type:"other",color:"#9b8caa"};
+}
+function groupedAssetMarkup(indices,{owner=null,selected=[],mode="button",status=true}={}){
+ const groups=new Map();
+ indices.forEach(index=>{const info=assetGroupInfo(index);if(!groups.has(info.key))groups.set(info.key,{...info,items:[]});groups.get(info.key).items.push(index);});
+ const sorted=[...groups.values()].sort((a,b)=>({city:0,transport:1,energy:2,other:3}[a.type]-({city:0,transport:1,energy:2,other:3}[b.type])));
+ return sorted.map(group=>'<section class="asset-group asset-group-'+group.type+'" style="--asset-group-color:'+tradeEscape(group.color)+'"><header class="asset-group-head"><span class="asset-group-swatch"></span><b>'+tradeEscape(group.title)+'</b><small>'+group.items.length+' varlık</small></header><div class="asset-group-items">'+group.items.map(i=>{
+  const deed=gameState.propertyOwnership[i],name=tradeEscape(spaces[i][0]),mortgaged=!!deed?.mortgaged,shared=deed?.coOwner!==undefined&&deed?.coOwner!==null,level=Math.max(0,Number(deed?.houses)||0),state=(mortgaged?"İPOTEKTE":"İPOTEKSİZ")+(shared?" • ORTAK":"")+(level?" • "+(level>=6?"GÖKDELEN":level===5?"OTEL":level+" EV"):"");
+  if(mode==="checkbox")return '<label class="trade-asset-row asset-group-row asset-kind-'+group.type+'"><input type="checkbox" value="'+i+'" '+(selected.includes(i)?"checked":"")+'><span><b>'+name+'</b>'+(status?'<small>'+tradeEscape(state)+'</small>':'')+'</span><em>'+tradeEscape(group.type==="city"?"TAPU":group.type==="transport"?"ULAŞIM":"ENERJİ")+'</em></label>';
+  return '<button type="button" class="player-asset-option asset-group-row asset-kind-'+group.type+'" data-asset="'+i+'" aria-pressed="false"><span><b>'+name+'</b>'+(status?'<small>'+tradeEscape(state)+'</small>':'')+'</span><em>'+tradeEscape(group.type==="city"?"TAPU":group.type==="transport"?"ULAŞIM":"ENERJİ")+'</em></button>';
+ }).join("")+'</div></section>').join("");
+}
 function tradeAssetList(owner){return Object.keys(gameState.propertyOwnership).map(Number).filter(i=>{const deed=gameState.propertyOwnership[i];return deed&&deed.owner===owner&&(deed.coOwner===undefined||deed.coOwner===null);}).sort((x,y)=>x-y);}
 function tradeAssetStatus(i){const deed=gameState.propertyOwnership[i];return deed?.mortgaged?"İPOTEKLİ":"İPOTEKSİZ";}
 function tradeValueOfAsset(i){
@@ -1353,7 +1370,7 @@ function renderTradeAssetSelection(){
  const title=isRequested?"ALMAK İSTEDİKLERİN":"VERECEKLERİN";
  const subtitle=isRequested?pawnNames[owner]+" oyuncusunun takasa uygun tapuları":"Kendi takas edeceğin tapuları seç";
  const assets=tradeAssetList(owner),selected=isRequested?tradeWizard.requested:tradeWizard.offered;
- tradeModal.innerHTML='<section class="agreement-menu-card trade-card" role="dialog" aria-modal="true"><div class="trade-kicker">BARUTPOLY • TAKAS</div><h2>'+title+'</h2><p>'+tradeEscape(subtitle)+'</p><div class="trade-asset-list">' +(assets.length?assets.map(i=>'<label class="trade-asset-row"><input type="checkbox" value="'+i+'" '+(selected.includes(i)?"checked":"")+'><span>'+tradeEscape(spaces[i][0])+'</span><small>'+tradeAssetStatus(i)+'</small></label>').join(""):'<p class="player-assets-empty">Bu oyuncunun takasa uygun tapusu yok. Ortak tapular takas edilemez.</p>')+'</div>'+tradeSelectionPreview(isRequested,selected)+'<p class="trade-footnote">İpotekli tapular ipotekleriyle devredilir. Ortak tapular takasa uygun değildir. Şehir tapuları takas edilebilir. Üzerindeki ev, otel veya gökdelen otomatik satılır; satış bedeli eski sahibine ödenir ve tapu boş olarak devredilir. Gayrimenkul Kralı\'nın seti takasla bozulursa geride kalan tapularındaki 3 evi aşan yapılar da otomatik satılır.</p><div class="trade-actions"><button type="button" class="agreement-menu-back" id="tradeBack">GERİ</button><button type="button" class="agreement-menu-option" id="tradeDone" '+(selected.length?"":"disabled")+'>TAMAM</button></div></section>';
+ tradeModal.innerHTML='<section class="agreement-menu-card trade-card" role="dialog" aria-modal="true"><div class="trade-kicker">BARUTPOLY • TAKAS</div><h2>'+title+'</h2><p>'+tradeEscape(subtitle)+'</p><div class="trade-asset-list">' +(assets.length?groupedAssetMarkup(assets,{owner,selected,mode:"checkbox"}):'<p class="player-assets-empty">Bu oyuncunun takasa uygun tapusu yok. Ortak tapular takas edilemez.</p>')+'</div>'+tradeSelectionPreview(isRequested,selected)+'<p class="trade-footnote">İpotekli tapular ipotekleriyle devredilir. Ortak tapular takasa uygun değildir. Şehir tapuları takas edilebilir. Üzerindeki ev, otel veya gökdelen otomatik satılır; satış bedeli eski sahibine ödenir ve tapu boş olarak devredilir. Gayrimenkul Kralı\'nın seti takasla bozulursa geride kalan tapularındaki 3 evi aşan yapılar da otomatik satılır.</p><div class="trade-actions"><button type="button" class="agreement-menu-back" id="tradeBack">GERİ</button><button type="button" class="agreement-menu-option" id="tradeDone" '+(selected.length?"":"disabled")+'>TAMAM</button></div></section>';
  const list=tradeModal.querySelector(".trade-asset-list");
  list.querySelectorAll('input[type="checkbox"]').forEach(input=>input.addEventListener("change",()=>{const values=[...list.querySelectorAll('input:checked')].map(x=>Number(x.value));if(isRequested)tradeWizard.requested=values;else tradeWizard.offered=values;const preview=tradeModal.querySelector(".trade-selection-value");if(preview)preview.outerHTML=tradeSelectionPreview(isRequested,values);$("tradeDone").disabled=values.length===0;}));
  $("tradeBack").onclick=()=>{if(isRequested)showTradePlayerPicker();else{tradeWizard.step="requested";renderTradeAssetSelection();}};
@@ -1482,7 +1499,7 @@ function openPlayerAssets(playerIndex){
  const tradeButton=$("openTradeButton");const canOpenTrade=gameState.playerAlive[playerIndex]&&playerIndex===gameState.currentPlayer&&!gameState.moving&&!gameState.gameFinished&&!gameState.pendingTrade&&(!onlineState.isOnlineGame||onlineState.onlineSeat===playerIndex);tradeButton.classList.toggle("hidden",!canOpenTrade);
  const list=$("playerAssetsList");
  const owned=Object.keys(gameState.propertyOwnership).map(Number).filter(i=>gameState.propertyOwnership[i]&&BarutpolyEconomy.isDeedOwner(gameState.propertyOwnership[i],playerIndex));
- list.innerHTML=owned.length?owned.map(i=>'<button type="button" class="player-asset-option" data-asset="'+i+'" aria-pressed="false"><span>'+spaces[i][0]+'</span><small>'+(gameState.propertyOwnership[i].mortgaged?'İPOTEKTE':'İPOTEKSİZ')+'</small></button>').join(""):'<p class="player-assets-empty">Bu oyuncunun henüz tapusu yok.</p>';
+ list.innerHTML=owned.length?groupedAssetMarkup(owned,{owner:playerIndex,mode:"button"}):'<p class="player-assets-empty">Bu oyuncunun henüz tapusu yok.</p>';
  list.querySelectorAll('button[data-asset]').forEach(option=>{
   option.addEventListener("click",()=>{
    uiState.selectedAssetIndex=Number(option.dataset.asset);
