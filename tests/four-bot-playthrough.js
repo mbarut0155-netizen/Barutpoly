@@ -103,7 +103,7 @@ async function waitForTurn(pages, timeoutMs=35000){
     await pages[0].locator("#roomPlayerName").fill("Test Bot 1");
     await pages[0].click("#confirmRoomAction");
     try{
-      await pages[0].waitForFunction(()=>document.querySelector("#roomCode")?.textContent.trim().match(/^\\d{6}$/),{timeout:20000});
+      await pages[0].waitForFunction(()=>document.querySelector("#roomCode")?.textContent.trim().match(/^\d{6}$/),{timeout:20000});
     }catch(error){
       const hint=await pages[0].locator("#roomHint").textContent().catch(()=>"no room hint");
       throw new Error("Oda oluşturma başarısız: "+hint+" | Tarayıcı hataları: "+pageErrors.join(" | "));
