@@ -106,6 +106,12 @@
   if(api.room){api.room.state=result.state;api.room.status=result.status||api.room.status;api.room.state_version=api.version;}
   return result;
  }
+ async function respondToPaymentAgreement(roomId,offerId,accept){
+  const result=await rpc("respond_barutpoly_agreement",{p_room_id:roomId,p_offer_id:String(offerId),p_accept:!!accept,p_expected_version:api.version});
+  api.version=Number(result.version)||api.version+1;
+  if(api.room){api.room.state=result.state;api.room.status=result.status||api.room.status;api.room.state_version=api.version;}
+  return result;
+ }
  function disconnect(){
   if(api.client&&api.subscription)api.client.removeChannel(api.subscription);
   if(api.pollTimer){root.clearInterval(api.pollTimer);api.pollTimer=null;}
