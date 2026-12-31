@@ -166,8 +166,10 @@ test("index ve servis çalışanı aynı sürümdeki tüm dosyaları yükler",()
  const positions=names.map(name=>html.indexOf(name));
  assert.ok(positions.every(p=>p>=0));
  assert.deepEqual([...positions],[...positions].sort((a,b)=>a-b));
- assert.match(sw,/const CACHE='barutpoly-v220'/);
- for(const name of names) assert.ok(sw.includes("./"+name+"?v=220"),name+" cache sürümü");
+ const version=html.match(/app\\.js\\?v=(\\d+)/)?.[1];
+ assert.ok(version,"index sürüm numarası");
+ assert.match(sw,new RegExp("const CACHE='barutpoly-v"+version+"'"));
+ for(const name of names) assert.ok(sw.includes("./"+name+"?v="+version),name+" cache sürümü");
  assert.match(app,/Ödenecek tutar:/,"Şans ve Kamu Fonu ödemelerinde tutar açıkça gösterilmeli");
  assert.match(app,/Ödenecek toplam tutar:/,"Finans Çırağı taksitli ödeme toplamını göstermeli");
  assert.match(app,/anonymous_provider_disabled/,"Anonim giriş kapalıysa oda hatası anlaşılır gösterilmeli");
