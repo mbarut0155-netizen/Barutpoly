@@ -116,45 +116,40 @@ async function waitForTurn(pages, timeoutMs=35000){
     console.log("4 bağımsız bot aynı çevrim içi odaya katıldı ve oyun başladı.");
 
     let completedTurns=0,tradeVerified=false;
-    for(let turn=0;turn<48;turn++){
+    for(let turn=0;turn<60;turn++){
       const seat=await waitForTurn(pages);
+      if(completedTurns>=12&&!tradeVerified&&seat===0){
+        await pages[0].evaluate(async()=>{
+          const spaces=BarutpolyBoard.spaces;
+          const a=spaces.findIndex(x=>x[0]==="Adana"),b=spaces.findIndex(x=>x[0]==="Sinop");
+          gameState.propertyOwnership[a]={owner:0,houses:1,totalRentEarned:0,valuePenalty:0};
+          gameState.propertyOwnership[b]={owner:1,houses:0,totalRentEarned:0,valuePenalty:0};
+          const snapshot=JSON.parse(JSON.stringify(gameState));snapshot.boardTileOrder=[...boardState.tileOrder];
+          await BarutpolyMultiplayer.publishState(onlineState.activeOnlineRoom.id,snapshot);
+        });
+        await sleep(1200);
+        await pages[0].evaluate(()=>openPlayerAssets(0));
+        await pages[0].click("#openTradeButton");
+        await pages[0].click('[data-trade-player="1"]');
+        const requested=await pages[0].locator('.trade-asset-list input[value]').count();
+        if(requested<1)throw new Error("Bot 1'in takasa uygun tapusu görünmedi.");
+        await pages[0].locator('.trade-asset-list input[value]').first().check();
+        await pages[0].click("#tradeDone");
+        await pages[0].locator('.trade-asset-list input[value]').first().check();
+        await pages[0].click("#tradeDone");
+        await pages[1].waitForSelector("#acceptTrade",{timeout:15000});
+        await pages[1].click("#acceptTrade");
+        await pages[0].waitForFunction(()=>{
+          const a=BarutpolyBoard.spaces.findIndex(x=>x[0]==="Adana"),b=BarutpolyBoard.spaces.findIndex(x=>x[0]==="Sinop");
+          return gameState.propertyOwnership[a]?.owner===1&&gameState.propertyOwnership[a]?.houses===0&&gameState.propertyOwnership[b]?.owner===0;
+        },{timeout:20000});
+        tradeVerified=true;
+        console.log("Botlar arası gerçek takas tamamlandı; tapu devri ve yapı iadesi doğrulandı.");
+        await settleTurn(pages[0]);
+      }
       await pages[seat].click("#rollDice");
       await settleTurn(pages[seat]);
       completedTurns++;
-      if(completedTurns===12&&!tradeVerified){
-        const current=await pages[seat].evaluate(()=>typeof gameState!=="undefined"&&typeof openPlayerAssets==="function");
-        if(current){
-          await pages[seat].evaluate(async()=>{
-            const spaces=BarutpolyBoard.spaces;
-            const a=spaces.findIndex(x=>x[0]==="Adana"),b=spaces.findIndex(x=>x[0]==="Sinop");
-            gameState.propertyOwnership[a]={owner:0,houses:1,totalRentEarned:0,valuePenalty:0};
-            gameState.propertyOwnership[b]={owner:1,houses:0,totalRentEarned:0,valuePenalty:0};
-            const snapshot=JSON.parse(JSON.stringify(gameState));snapshot.boardTileOrder=[...boardState.tileOrder];
-            await BarutpolyMultiplayer.publishState(onlineState.activeOnlineRoom.id,snapshot);
-          });
-          await sleep(1200);
-          if(seat===0){
-            await pages[0].evaluate(()=>openPlayerAssets(0));
-            await pages[0].click("#openTradeButton");
-            await pages[0].click('[data-trade-player="1"]');
-            const requested=await pages[0].locator('.trade-asset-list input[value]').count();
-            if(requested){
-              await pages[0].locator('.trade-asset-list input[value]').first().check();
-              await pages[0].click("#tradeDone");
-              await pages[0].locator('.trade-asset-list input[value]').first().check();
-              await pages[0].click("#tradeDone");
-              await pages[1].waitForSelector("#acceptTrade",{timeout:12000});
-              await pages[1].click("#acceptTrade");
-              await pages[0].waitForFunction(()=>{
-                const a=BarutpolyBoard.spaces.findIndex(x=>x[0]==="Adana"),b=BarutpolyBoard.spaces.findIndex(x=>x[0]==="Sinop");
-                return gameState.propertyOwnership[a]?.owner===1&&gameState.propertyOwnership[a]?.houses===0&&gameState.propertyOwnership[b]?.owner===0;
-              },{timeout:15000});
-              tradeVerified=true;
-              console.log("Botlar arası gerçek takas tamamlandı; tapu devri ve yapı iadesi doğrulandı.");
-            }
-          }
-        }
-      }
       if(pageErrors.length)throw new Error("Tarayıcı hatası: "+pageErrors.join(" | "));
       await sleep(450);
     }
