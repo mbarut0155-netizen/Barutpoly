@@ -933,9 +933,11 @@ async function showChanceCard(playerIndex){
        if(deed.owner===opponent)points+=(deed.houses||0);
       });
       const amount=points*50;
+      const split=BarutpolyEconomy.professionPaymentSplit(gameState.pawnProfessions[opponent],amount);
+      const immediate=split?split[0]:amount;
       const collected=await collectMandatoryAmount(opponent,amount,[playerIndex],null,"Enerji Baronunun Çırağı");
-      if(collected)paidTotal+=amount;
-      paymentResults.push(pawnNames[opponent]+": "+opponentPaid.toLocaleString("tr-TR")+" ₺ ödedi");
+      if(collected)paidTotal+=immediate;
+      paymentResults.push(pawnNames[opponent]+": "+(collected?immediate.toLocaleString("tr-TR")+" ₺ ödedi"+(split&&split[1]?" ("+split[1].toLocaleString("tr-TR")+" ₺ sonraki Başlangıçta)":""):"ödeyemedi"));
      }
      gameState.chanceDeck.push(card);returnedToDeck=true;
      updatePlayerPanels();
