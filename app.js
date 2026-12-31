@@ -1734,7 +1734,7 @@ function renderOnlineRoom(room){
  const isHost=(room.players||[])[0]?.user_id===BarutpolyMultiplayer.user?.id;
  $("startOnlineGame").classList.toggle("hidden",!(isHost&&room.players.length>=2&&room.status==="waiting"));
  $("confirmRoomAction").classList.toggle("hidden",room.status!=="waiting"||!isHost&&onlineState.onlineRoomMode==="create");
- $("roomHint").textContent=room.status==="playing"?"Oyun devam ediyor. Bağlantı kesilirse aynı cihazdan bu kodla yeniden katılabilirsin.":("Oyuncular: "+room.players.length+"/4. Oyun için en az 2 oyuncu gerekli.");
+ $("roomHint").textContent=room.status==="playing"?"Oyun devam ediyor. Bağlantı kesilirse oda koduyla yeniden bağlanabilirsin.":("Oyuncular: "+room.players.length+"/4. En az 2 gerçek oyuncu katıldığında oyun başlayabilir.");
 }
 async function openRoom(create){
  const name=$("roomPlayerName").value.trim();
@@ -1746,7 +1746,7 @@ async function openRoom(create){
   localStorage.setItem("barutpolyOnlineRoom",room.code);localStorage.setItem("barutpolyOnlineName",name);
   renderOnlineRoom(room);
   $("roomCode").textContent=room.code;
-  $("roomHint").textContent=create?"Oda oluşturuldu. Kodu arkadaşlarınla paylaş; en az bir oyuncu katılınca oyunu başlat.":"Odaya başarıyla katıldın. Oda sahibinin oyunu başlatmasını bekle.";
+  $("roomHint").textContent=create?"Oda oluşturuldu. Kodu arkadaşlarınla paylaş; en az bir gerçek oyuncu katılınca oyunu başlat.":"Odaya başarıyla katıldın. Oda sahibinin oyunu başlatmasını bekle.";
   if(room.status==="playing"&&room.state){onlineState.isOnlineGame=true;applyOnlineSnapshot(room.state);showOnlineGame();}
  }catch(error){
    const hint=$("roomHint"),message=String(error.message||"");
@@ -1759,7 +1759,7 @@ async function openRoom(create){
 }
 $("confirmRoomAction").onclick=()=>openRoom(onlineState.onlineRoomMode==="create");
 $("startOnlineGame").onclick=async()=>{
- if(!onlineState.activeOnlineRoom||onlineState.activeOnlineRoom.players.length<2)return;
+ if(!onlineState.activeOnlineRoom||!Array.isArray(onlineState.activeOnlineRoom.players)||onlineState.activeOnlineRoom.players.length<2){$("roomHint").textContent="Oyun için en az 2 gerçek oyuncunun odaya katılması gerekiyor.";return;}
  const button=$("startOnlineGame");button.disabled=true;
  try{
   Object.assign(gameState,JSON.parse(JSON.stringify(initialGameSnapshot)));
