@@ -87,7 +87,7 @@ async function waitForTurn(pages, timeoutMs=35000){
       const ready=await pages[seat].evaluate(()=>{
         const button=document.querySelector("#rollDice");
         const modal=[...document.querySelectorAll(".deed-overlay,.chance-card-overlay,.profession-offer-overlay,.farm-destination-overlay,.income-tax-modal")].some(el=>!el.classList.contains("hidden")&&getComputedStyle(el).display!=="none");
-        return !!button&&!button.disabled&&!modal&&!(typeof gameState!=="undefined"&&gameState.moving);
+        return !!button&&!button.disabled&&!modal&&onlineState.onlineSeat===gameState.currentPlayer&&!(typeof gameState!=="undefined"&&gameState.moving);
       }).catch(()=>false);
       if(ready)return seat;
     }
@@ -188,7 +188,7 @@ async function waitForTurn(pages, timeoutMs=35000){
       const clicked=await pages[seat].evaluate(()=>{
         const button=document.querySelector("#rollDice");
         const modal=[...document.querySelectorAll(".deed-overlay,.chance-card-overlay,.profession-offer-overlay,.farm-destination-overlay,.income-tax-modal")].some(el=>!el.classList.contains("hidden")&&getComputedStyle(el).display!=="none");
-        if(!button||button.disabled||modal||(typeof gameState!=="undefined"&&gameState.moving))return false;
+        if(!button||button.disabled||modal||onlineState.onlineSeat!==gameState.currentPlayer||(typeof gameState!=="undefined"&&gameState.moving))return false;
         button.click();
         return true;
       });
