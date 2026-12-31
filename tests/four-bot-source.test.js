@@ -24,3 +24,18 @@ test("dört bot yalnızca test otomasyonunda bulunur; üretim sayfasına eklenme
 test("son oyuncu kaldığında oyun biter ve aktif sıra -1 olur",()=>{
  assert.match(app,/const winner=gameState\.playerAlive\.findIndex\(Boolean\);\s*gameState\.gameFinished=true;\s*gameState\.currentPlayer=-1;/);
 });
+
+
+test("beşinci bağımsız tarayıcı istemcisi oda kapasitesi ve yeniden katılım sınırlarını test eder",()=>{
+ const harness=fs.readFileSync(require.resolve("./four-bot-playthrough.js"),"utf8");
+ assert.match(harness,/fifthContext=await browser\.newContext\(\)/);
+ assert.match(harness,/Oda dolu\|En fazla 4 oyuncu/);
+ assert.match(harness,/oyun başlamış\|Oda bulunamadı/);
+ assert.match(harness,/Bu oyundan ayrıldığın için tekrar katılamazsın/);
+ assert.match(harness,/BEŞ İSTEMCİLİ KAPSAMLI ÇEVRİM İÇİ TESTİ BAŞARILI/);
+});
+
+
+test("takas değerlemesi her tapunun alıcısının mesleğini ekonomi bonus fonksiyonuna iletir",()=>{
+ assert.match(app,/function tradeSetBonus\(receiver,incoming\)\{return BarutpolyEconomy\.tradeSetBonus\(spaces,gameState\.propertyOwnership,receiver,incoming,gameState\.pawnProfessions\[receiver\]\);\}/);
+});
