@@ -34,3 +34,8 @@ test("beşinci bağımsız tarayıcı istemcisi oda kapasitesi ve yeniden katıl
  assert.match(harness,/Bu oyundan ayrıldığın için tekrar katılamazsın/);
  assert.match(harness,/BEŞ İSTEMCİLİ KAPSAMLI ÇEVRİM İÇİ TESTİ BAŞARILI/);
 });
+
+
+test("takas değerlemesi her tapunun alıcısının mesleğini ekonomi bonus fonksiyonuna iletir",()=>{
+ assert.match(app,/function tradeSetBonus\(receiver,incoming\)\{return BarutpolyEconomy\.tradeSetBonus\(spaces,gameState\.propertyOwnership,receiver,incoming,gameState\.pawnProfessions\[receiver\]\);\}/);
+});
