@@ -570,14 +570,16 @@ function creditInstallment(debt,amount){
 async function collectMandatoryAmount(player,amount,recipients=null,spaceIndex=null,label="Zorunlu ödeme",options={}){
  const list=Array.isArray(recipients)?recipients:(recipients===null||recipients===undefined?[]:[recipients]);
  if(amount<=0)return true;
- const split=!options.skipProfessionSplit&&!gameState.financeApprenticeActive[player]?BarutpolyEconomy.professionPaymentSplit(gameState.pawnProfessions[player],amount):null;
+ const apprenticeSplit=!options.skipProfessionSplit&&gameState.financeApprenticeActive[player];
+ const split=options.skipProfessionSplit?null:apprenticeSplit?BarutpolyEconomy.splitPayment(amount):BarutpolyEconomy.professionPaymentSplit(gameState.pawnProfessions[player],amount);
+ if(apprenticeSplit)gameState.financeApprenticeActive[player]=false;
  if(split){
   const [first,second]=split;
   const paidFirst=await collectMandatoryAmount(player,first,recipients,spaceIndex,label+" ilk yarısı",{skipProfessionSplit:true});
   if(!paidFirst)return false;
-  if(second>0)gameState.installmentDebts[player].push({recipient:list.length===1?list[0]:null,recipients:list.length>1?list:undefined,spaceIndex,propertyName:label+" (Finans Baronu)",dueStartPass:gameState.startPassCounts[player]+1,remaining:[second]});
+  if(second>0)gameState.installmentDebts[player].push({recipient:list.length===1?list[0]:null,recipients:list.length>1?list:undefined,spaceIndex,propertyName:label+(apprenticeSplit?" (Finans Çırağı)":" (Finans Baronu)"),dueStartPass:gameState.startPassCounts[player]+1,remaining:[second]});
   updatePlayerPanels();
-  $("rollResult").textContent="Finans Baronu avantajı: "+first.toLocaleString("tr-TR")+" ₺ şimdi, "+second.toLocaleString("tr-TR")+" ₺ sonraki Başlangıç geçişinde ödenecek.";
+  $("rollResult").textContent=(apprenticeSplit?"Finans Çırağı":"Finans Baronu")+" avantajı: "+first.toLocaleString("tr-TR")+" ₺ şimdi, "+second.toLocaleString("tr-TR")+" ₺ sonraki Başlangıç geçişinde ödenecek.";
   return true;
  }
  const paid=Math.min(Math.max(0,gameState.pawnBalances[player]),amount);
