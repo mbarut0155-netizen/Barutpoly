@@ -1299,6 +1299,7 @@ function updatePlayerPanels(){
      job.textContent=profession;
    }else if(job){job.remove();}
  });
+ if(typeof refreshBoardGroupBadges==="function")refreshBoardGroupBadges();
 }
 // Meslek edinme kuralı eklendiğinde bu fonksiyon çağrılır.
 
@@ -1371,7 +1372,7 @@ function tradeSelectionPreview(isRequested,selected){
   const summary=tradeValuation({from:gameState.currentPlayer,to:tradeWizard.target,requested:tradeWizard.requested,offered:selected});
   return tradeValuationMarkup(summary)+(summary.proposerCash>gameState.pawnBalances[gameState.currentPlayer]?'<p class="trade-cash-warning">Nakit farkı '+tradeMoney(summary.proposerCash)+'; bakiyen bu teklifi göndermeye yetmiyor.</p>':'');
  }
- const receiver=isRequested?tradeWizard.target:gameState.currentPlayer;
+ const receiver=isRequested?gameState.currentPlayer:tradeWizard.target;
  const summary=tradeSideValue(receiver,selected);
  const details=summary.completed.length?'<small class="trade-set-bonus">'+summary.completed.map(x=>'+'+tradeMoney(x.bonus)+' '+tradeEscape(x.label||"set bonusu")+' · '+x.cities.map(tradeEscape).join(" + ")).join(' / ')+'</small>':'<small class="trade-set-bonus">Bu seçimle henüz set bonusu oluşmuyor.</small>';
  return '<div class="trade-selection-value"><span>'+(isRequested?'İstenen tapuların değeri':'Verdiğin tapuların değeri')+'</span><b>'+tradeMoney(summary.total)+'</b>'+details+'</div>';
