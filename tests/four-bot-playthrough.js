@@ -157,7 +157,8 @@ async function waitForTurn(pages, timeoutMs=35000){
         console.log("Botlar arası gerçek takas tamamlandı; tapu devri ve yapı iadesi doğrulandı.");
         await settleTurn(pages[0]);
       }
-      await settleTurn(pages[seat]);\n      await pages[seat].click("#rollDice");
+      await settleTurn(pages[seat]);
+      await pages[seat].click("#rollDice");
       await settleTurn(pages[seat]);
       completedTurns++;
       if(pageErrors.length)throw new Error("Tarayıcı hatası: "+pageErrors.join(" | "));
