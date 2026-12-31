@@ -7,6 +7,7 @@ const source=fs.readFileSync(require.resolve("../multiplayer.js"),"utf8");
 
 function createHarness(){
  const calls=[];
+ const timers=[];
  const room={
   id:"room-1",code:"123456",version:0,status:"waiting",
   players:[{user_id:"host-1",name:"Barut",seat:0}]
@@ -29,10 +30,12 @@ function createHarness(){
  };
  const root={
   BARUTPOLY_SUPABASE_CONFIG:{url:"https://example.supabase.co",anonKey:"sb_publishable_test"},
-  supabase:{createClient:()=>client}
+  supabase:{createClient:()=>client},
+  setInterval:(fn,ms)=>{timers.push({fn,ms,cleared:false});return timers.length;},
+  clearInterval:id=>{if(timers[id-1])timers[id-1].cleared=true;}
  };
  vm.runInNewContext(source,{window:root,globalThis:root});
- return {api:root.BarutpolyMultiplayer,calls};
+ return {api:root.BarutpolyMultiplayer,calls,timers};
 }
 
 test("oda oluşturma anonim oturum açar ve oda RPC'sini çağırır",async()=>{
@@ -59,4 +62,14 @@ test("oyun durumu sürüm numarasıyla yayımlanır",async()=>{
  const publish=calls.find(call=>call.name==="publish_barutpoly_state");
  assert.equal(publish.args.p_expected_version,0);
  assert.equal(api.version,1);
+});
+
+test("oda üyeliği ve oyun durumu için Realtime gecikmesine karşı 2 saniyelik yenileme kurulur",async()=>{
+ const {api,timers}=createHarness();
+ await api.createRoom("Barut");
+ assert.equal(timers.length,1);
+ assert.equal(timers[0].ms,2000);
+ assert.equal(timers[0].cleared,false);
+ api.disconnect();
+ assert.equal(timers[0].cleared,true);
 });
