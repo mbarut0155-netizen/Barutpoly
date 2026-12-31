@@ -4,7 +4,8 @@
   "version": "1.0.0",
   "scripts": {
     "test": "node --test tests/*.test.js",
-    "test:bots": "node tests/four-bot-playthrough.js"
+    "test:bots": "node tests/four-bot-playthrough.js",
+    "test:browser": "node --test tests/board-browser.test.js"
   },
   "devDependencies": {
     "playwright": "^1.58.0"
