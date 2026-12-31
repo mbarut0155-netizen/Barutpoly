@@ -100,6 +100,7 @@ async function waitForTurn(pages, timeoutMs=35000){
 (async()=>{
   let browser;
   const contexts=[],pages=[],pageErrors=[];
+  let fifthPage=null;
   try{
     await new Promise(resolve=>server.listen(4173,"127.0.0.1",resolve));
     browser=await chromium.launch({headless:true,args:["--no-sandbox"]});
@@ -131,9 +132,23 @@ async function waitForTurn(pages, timeoutMs=35000){
       await pages[seat].waitForFunction(()=>document.querySelector("#roomPlayers")?.querySelectorAll(".room-player").length>=2,{timeout:20000});
     }
     await pages[0].waitForFunction(()=>document.querySelector("#roomPlayers")?.querySelectorAll(".room-player").length===4,{timeout:30000});
+    // Fifth independent client must be rejected while the room is waiting and after it starts.
+    const fifthContext=await browser.newContext();contexts.push(fifthContext);
+    fifthPage=await fifthContext.newPage();fifthPage.setDefaultTimeout(10000);
+    fifthPage.on("pageerror",error=>pageErrors.push("Bot 5: "+error.message));
+    await fifthPage.goto("http://127.0.0.1:4173",{waitUntil:"domcontentloaded"});
+    await fifthPage.click("#joinRoom");
+    await fifthPage.locator("#roomPlayerName").fill("Test Bot 5");
+    await fifthPage.locator("#joinRoomCode").fill(code.trim());
+    await fifthPage.click("#confirmRoomAction");
+    await fifthPage.waitForFunction(()=>/Oda dolu|En fazla 4 oyuncu/i.test(document.querySelector("#roomHint")?.textContent||""),{timeout:15000});
+    console.log("Beşinci bağımsız botun bekleme odasına girişi doğru şekilde reddedildi.");
     await pages[0].click("#startOnlineGame");
     for(const page of pages)await page.waitForFunction(()=>!document.querySelector("#game")?.classList.contains("hidden"),{timeout:25000});
-    console.log("4 bağımsız bot aynı çevrim içi odaya katıldı ve oyun başladı.");
+    await fifthPage.click("#confirmRoomAction").catch(()=>{});
+    await fifthPage.waitForFunction(()=>/oyun başlamış|Oda bulunamadı/i.test(document.querySelector("#roomHint")?.textContent||""),{timeout:15000});
+    console.log("Beşinci botun başlamış oyuna sonradan katılması da reddedildi.");
+    console.log("4 aktif bot ve 1 sınır kontrol botu aynı test senaryosunda çalıştı.");
     console.log("Bot koltukları:",JSON.stringify(await Promise.all(pages.map(p=>p.evaluate(()=>({seat:onlineState.onlineSeat,currentPlayer:gameState.currentPlayer,disabled:document.querySelector("#rollDice")?.disabled}))))));
 
     let completedTurns=0,tradeVerified=false;
@@ -253,14 +268,34 @@ async function waitForTurn(pages, timeoutMs=35000){
     const final=finalStates[0];
     if(final.alive.filter(Boolean).length!==1||final.currentPlayer!==-1)throw new Error("İflas sonrası tek kazanan kalmadı: "+JSON.stringify(final));
     console.log("İflas senaryosu tamamlandı: "+JSON.stringify(final));
-    console.log("DÖRT BOT TESTİ BAŞARILI.");
+    // A departed user must not be able to rejoin the same waiting room.
+    await fifthPage.click("#createRoom");
+    await fifthPage.locator("#roomPlayerName").fill("Departure Host");
+    await fifthPage.click("#confirmRoomAction");
+    await fifthPage.waitForFunction(()=>document.querySelector("#roomCode")?.textContent.trim().match(/^\\d{6}$/),{timeout:15000});
+    const departureCode=await fifthPage.locator("#roomCode").textContent();
+    await pages[0].reload({waitUntil:"domcontentloaded"});
+    await pages[0].click("#joinRoom");
+    await pages[0].locator("#roomPlayerName").fill("Departing Bot");
+    await pages[0].locator("#joinRoomCode").fill(departureCode.trim());
+    await pages[0].click("#confirmRoomAction");
+    await pages[0].waitForFunction(()=>document.querySelector("#roomPlayers")?.querySelectorAll(".room-player").length>=2,{timeout:15000});
+    await pages[0].evaluate(async()=>{const id=onlineState.activeOnlineRoom?.id;if(!id)throw new Error("Ayrılma testi oda kimliği yok");await BarutpolyMultiplayer.leaveRoom(id);});
+    await pages[0].reload({waitUntil:"domcontentloaded"});
+    await pages[0].click("#joinRoom");
+    await pages[0].locator("#roomPlayerName").fill("Departing Bot");
+    await pages[0].locator("#joinRoomCode").fill(departureCode.trim());
+    await pages[0].click("#confirmRoomAction");
+    await pages[0].waitForFunction(()=>/Bu oyundan ayrıldığın için tekrar katılamazsın/i.test(document.querySelector("#roomHint")?.textContent||""),{timeout:15000});
+    console.log("Odadan ayrılan oyuncunun aynı bekleme odasına yeniden katılması engellendi.");
+    console.log("BEŞ İSTEMCİLİ KAPSAMLI ÇEVRİM İÇİ TESTİ BAŞARILI.");
   }catch(error){
     console.error("DÖRT BOT TESTİ BAŞARISIZ:",error.stack||error);
     if(pages.length)for(let i=0;i<pages.length;i++)await pages[i].screenshot({path:"bot-failure-"+(i+1)+".png",fullPage:true}).catch(()=>{});
     process.exitCode=1;
   }finally{
     // Her test oturumunu, arayüz görünürlüğünden bağımsız olarak odadan çıkar.
-    for(const page of pages){
+    for(const page of [...pages,...(fifthPage?[fifthPage]:[])]){
       await page.evaluate(async()=>{
         const roomId=onlineState?.activeOnlineRoom?.id;
         if(roomId)await BarutpolyMultiplayer.leaveRoom(roomId).catch(()=>{});
