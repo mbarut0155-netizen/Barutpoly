@@ -1219,3 +1219,71 @@ footer span{color:#f2d68d}
 .chance-card-panel p{color:#f2ead8}
 .player-asset-card.deed-card{border-radius:14px}
 .player-asset-card .deed-photo{border-radius:10px 10px 3px 3px}
+
+
+/* Lightweight cinematic transitions and roadside life */
+.room-panel{position:relative;isolation:isolate;overflow:hidden}
+.room-panel:not(.hidden){
+ animation:roomPortalIn .72s cubic-bezier(.18,.78,.2,1) both;
+}
+.room-panel:after{
+ content:"";position:absolute;inset:7px;border:1px solid #e8cc8955;
+ border-radius:14px;pointer-events:none;opacity:0;
+}
+.room-panel:not(.hidden):after{animation:portalFrameIn .9s ease-out .08s both}
+.room-panel>*{position:relative;z-index:1}
+@keyframes roomPortalIn{
+ 0%{opacity:0;transform:perspective(700px) rotateX(7deg) translateY(22px) scale(.965);filter:brightness(.72)}
+ 65%{opacity:1;transform:perspective(700px) rotateX(-1deg) translateY(-2px) scale(1.008);filter:brightness(1.08)}
+ 100%{opacity:1;transform:none;filter:none}
+}
+@keyframes portalFrameIn{
+ 0%{opacity:0;inset:22px}
+ 65%{opacity:.9;inset:7px}
+ 100%{opacity:.45;inset:7px}
+}
+.game:not(.hidden){
+ animation:gameTableArrival .72s cubic-bezier(.2,.75,.25,1) both;
+}
+.game:not(.hidden) .players{animation:softRise .48s ease-out .12s both}
+.game:not(.hidden) .board-wrap{animation:boardSettle .58s cubic-bezier(.2,.8,.25,1) .16s both}
+@keyframes gameTableArrival{
+ 0%{opacity:0;transform:translateY(18px) scale(.985);filter:brightness(.78)}
+ 75%{opacity:1;transform:translateY(-2px) scale(1.002);filter:brightness(1.04)}
+ 100%{opacity:1;transform:none;filter:none}
+}
+@keyframes softRise{from{opacity:.55;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes boardSettle{from{opacity:.7;transform:translateY(10px) scale(.99)}to{opacity:1;transform:none}}
+
+/* Two tiny CSS-drawn traffic accents; desktop margins only, no JS or image assets */
+@media(min-width:1100px){
+ body:after{
+  content:"🚙";position:fixed;z-index:2;pointer-events:none;
+  left:8px;top:18vh;font-size:17px;line-height:1;
+  filter:drop-shadow(0 2px 3px #07170f99);
+  animation:roadsideDrive 19s linear infinite;
+ }
+ .app-shell:after{
+  content:"🚗";position:fixed;z-index:2;pointer-events:none;
+  right:8px;top:68vh;font-size:16px;line-height:1;
+  filter:drop-shadow(0 2px 3px #07170f99);
+  animation:roadsideDriveReverse 23s linear infinite;
+ }
+}
+@keyframes roadsideDrive{
+ 0%{transform:translate3d(0,-8vh,0) rotate(0);opacity:0}
+ 8%{opacity:.9}
+ 92%{opacity:.9}
+ 100%{transform:translate3d(0,78vh,0) rotate(2deg);opacity:0}
+}
+@keyframes roadsideDriveReverse{
+ 0%{transform:translate3d(0,78vh,0) rotate(180deg);opacity:0}
+ 8%{opacity:.9}
+ 92%{opacity:.9}
+ 100%{transform:translate3d(0,-8vh,0) rotate(182deg);opacity:0}
+}
+@media(prefers-reduced-motion:reduce){
+ .room-panel:not(.hidden),.room-panel:not(.hidden):after,
+ .game:not(.hidden),.game:not(.hidden) .players,.game:not(.hidden) .board-wrap,
+ body:after,.app-shell:after{animation:none!important;filter:none!important}
+}
