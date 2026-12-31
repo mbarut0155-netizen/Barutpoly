@@ -402,3 +402,13 @@ test("yalnızca kararlaştırılan altı meslek tanımlıdır; eski meslek adlar
  assert.deepEqual(Object.keys(professionModule.icons),expected);
  assert.doesNotMatch(app,/Tarla Kralı|Tarım Kralı|Elektrik Baronu/);
 });
+
+test("Finans Baronu teklifi ilk üç Başlangıç geçişinde sunulur ve geçiş sayımı her iki hareket yolunda kontrol edilir",()=>{
+ const start=app.indexOf("async function checkFinanceBaronOffer(");
+ const end=app.indexOf("async function checkRealEstateKingOffer(",start);
+ const offer=app.slice(start,end);
+ assert.match(offer,/startPassCounts\[playerIndex\]>3/);
+ assert.match(offer,/canOffer\(gameState,playerIndex,"Finans Baronu"\)/);
+ assert.match(app,/checkFinanceBaronOffer\(rollingPlayer\)/);
+ assert.match(app,/checkFinanceBaronOffer\(player\)/);
+});
