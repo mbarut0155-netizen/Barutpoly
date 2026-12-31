@@ -1,7 +1,7 @@
 /* Barutpoly multiplayer transport. Requires Supabase JS v2 and multiplayer-config.js. */
 (function(root){
  "use strict";
- const api={client:null,user:null,room:null,subscription:null,version:0,onRoomChange:null};
+ const api={client:null,user:null,room:null,subscription:null,pollTimer:null,version:0,onRoomChange:null};
  function config(){return root.BARUTPOLY_SUPABASE_CONFIG||{};}
  function ready(){
   const c=config();
@@ -38,8 +38,15 @@
  }
  function acceptRow(row){
   if(!row)return;
-  api.room={...api.room,id:row.id,code:row.room_code,host_id:row.host_id,players:row.players,state:row.state,status:row.status};
-  api.version=Number(row.state_version)||0;
+  const sameRoom=api.room&&api.room.id===row.id;
+  const incomingVersion=Number(row.state_version)||0;
+  const currentVersion=Number(api.version)||0;
+  const incomingTime=Date.parse(row.updated_at||"")||0;
+  const currentTime=Date.parse(api.room?.updated_at||"")||0;
+  if(sameRoom&&incomingTime&&currentTime&&incomingTime<currentTime&&incomingVersion<=currentVersion)return;
+  const staleState=sameRoom&&incomingVersion<currentVersion;
+  api.room={...api.room,id:row.id,code:row.room_code,host_id:row.host_id,players:row.players,state:staleState?api.room.state:row.state,status:row.status,updated_at:row.updated_at||api.room?.updated_at};
+  api.version=Math.max(currentVersion,incomingVersion);
   if(typeof api.onRoomChange==="function")api.onRoomChange(api.room);
  }
  async function refreshRoom(roomId){
@@ -54,6 +61,10 @@
   api.subscription=client.channel("barutpoly-room-"+roomId)
    .on("postgres_changes",{event:"UPDATE",schema:"public",table:"game_rooms",filter:"id=eq."+roomId},payload=>acceptRow(payload.new))
    .subscribe(status=>{if(status==="SUBSCRIBED")refreshRoom(roomId).catch(()=>{});});
+  // Realtime teslimatı gecikirse oda üyeleri ve sıra durumu ekranda takılı kalmasın.
+  api.pollTimer=root.setInterval(()=>{
+   if(api.room&&api.room.id===roomId)refreshRoom(roomId).catch(()=>{});
+  },2000);
  }
  async function startGame(roomId,state){
   const result=await rpc("start_barutpoly_game",{p_room_id:roomId,p_initial_state:state});
@@ -78,6 +89,7 @@
  }
  function disconnect(){
   if(api.client&&api.subscription)api.client.removeChannel(api.subscription);
+  if(api.pollTimer){root.clearInterval(api.pollTimer);api.pollTimer=null;}
   api.subscription=null;api.room=null;api.version=0;
  }
  Object.assign(api,{ready,signIn,createRoom,joinRoom,refreshRoom,startGame,publishState,leaveRoom,respondToTrade,disconnect});

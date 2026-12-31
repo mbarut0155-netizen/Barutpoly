@@ -221,7 +221,7 @@ const jailSpaceIndex=BarutpolyBoard.jailSpaceIndex;
 
 const jailExemptionModal=document.createElement("div");
 jailExemptionModal.className="chance-card-overlay hidden";
-jailExemptionModal.innerHTML='<section class="chance-card-panel" role="dialog" aria-modal="true"><div class="chance-card-art field-king-art"><span>🌾</span></div><div class="chance-card-kicker">BARUTPOLY • TARLA KRALI</div><h2>HAPİSHANE MUAFİYETİ</h2><p>Tarım Ağası olduğunuz için hapishaneden muafsınız. Hapse gönderilmeyeceksiniz.</p><button type="button" id="closeJailExemption">KAPAT</button></section>';
+jailExemptionModal.innerHTML='<section class="chance-card-panel" role="dialog" aria-modal="true"><div class="chance-card-art field-king-art"><span>🌾</span></div><div class="chance-card-kicker">BARUTPOLY • TARIM AĞASI</div><h2>HAPİSHANE MUAFİYETİ</h2><p>Tarım Ağası olduğunuz için hapishaneden muafsınız. Hapse gönderilmeyeceksiniz.</p><button type="button" id="closeJailExemption">KAPAT</button></section>';
 document.body.appendChild(jailExemptionModal);
 function showJailExemption(){jailExemptionModal.classList.remove("hidden");return new Promise(resolve=>{$("closeJailExemption").onclick=()=>{jailExemptionModal.classList.add("hidden");resolve();};});}
 
@@ -726,7 +726,7 @@ function showFarmApprenticeDestination(playerIndex){
 }
 const taxExemptionModal=document.createElement("div");
 taxExemptionModal.className="chance-card-overlay hidden";
-taxExemptionModal.innerHTML='<section class="chance-card-panel" role="dialog" aria-modal="true"><div class="chance-card-art field-king-art"><span>🌾</span></div><div class="chance-card-kicker">BARUTPOLY • TARLA KRALI</div><h2>VERGİ MUAFİYETİ</h2><p>Tarım Ağası olduğunuz için devlet vergilerinden muafsınız. Bu vergiyi ödemeniz gerekmiyor.</p><button type="button" id="closeTaxExemption">KAPAT</button></section>';
+taxExemptionModal.innerHTML='<section class="chance-card-panel" role="dialog" aria-modal="true"><div class="chance-card-art field-king-art"><span>🌾</span></div><div class="chance-card-kicker">BARUTPOLY • TARIM AĞASI</div><h2>VERGİ MUAFİYETİ</h2><p>Tarım Ağası olduğunuz için devlet vergilerinden muafsınız. Bu vergiyi ödemeniz gerekmiyor.</p><button type="button" id="closeTaxExemption">KAPAT</button></section>';
 document.body.appendChild(taxExemptionModal);
 function showTaxExemption(){taxExemptionModal.classList.remove("hidden");return new Promise(resolve=>{$("closeTaxExemption").onclick=()=>{taxExemptionModal.classList.add("hidden");resolve();};});}
 const fieldTeleportModal=document.createElement("div");
@@ -830,11 +830,11 @@ async function showChanceCard(playerIndex){
 
  let description="";
  if(card.special==="farmApprentice"){
-  $("chanceCardTitle").textContent="TARLA KRALININ ÇIRAĞI";
+  $("chanceCardTitle").textContent="TARIM AĞASININ ÇIRAĞI";
   $("chanceCardDescription").textContent="Tarım Ağası'nın Çırağı seçildiniz! İsterseniz herhangi bir TARLA kutusuna ışınlanabilirsiniz. Bir sonraki Başlangıç geçişinizde 2.000 ₺ yerine 3.000 ₺ kazanacaksınız. Işınlanmak zorunlu değildir.";
   $("chanceCardArt").classList.add("farm-apprentice-card-art");
   $("chanceCardArt").setAttribute("aria-label","Tarım Ağasının çırağı, altın buğday tarlası ve çiftlik görseli");
-  $("chanceCardArt").innerHTML='<svg viewBox="0 0 640 330" role="img" aria-hidden="true"><defs><linearGradient id="farmSky" x2="0" y2="1"><stop stop-color="#34452b"/><stop offset="1" stop-color="#121b18"/></linearGradient><linearGradient id="farmGold" x2="0" y2="1"><stop stop-color="#fff0a6"/><stop offset="1" stop-color="#b18a32"/></linearGradient></defs><rect width="640" height="330" fill="url(#farmSky)"/><circle cx="510" cy="65" r="48" fill="#f6d994" opacity=".2"/><path d="M0 210 120 170 220 205 340 145 460 205 560 155 640 190V330H0Z" fill="#253d27"/><path d="M0 250Q160 190 320 250T640 230V330H0Z" fill="#425b2d"/><g stroke="url(#farmGold)" stroke-width="9" stroke-linecap="round" fill="none"><path d="M80 315Q130 245 115 175M140 315Q185 250 175 165M205 315Q245 240 230 170M280 315Q320 245 305 160M355 315Q390 240 380 165M430 315Q465 245 450 170M505 315Q540 240 525 165"/></g><g fill="#f6dda0"><path d="M110 180l-35-20 30 45zM115 170l35-25-25 48zM170 170l-35-20 30 45zM175 160l35-25-25 48zM230 175l-35-20 30 45zM305 165l-35-20 30 45zM380 170l-35-20 30 45zM450 175l-35-20 30 45zM525 170l-35-20 30 45z"/></g><path d="M70 292H570" stroke="url(#farmGold)" stroke-width="5"/><text x="320" y="34" fill="#f6dda0" font-size="18" font-family="Georgia,serif" text-anchor="middle" letter-spacing="4">TARLA KRALININ ÇIRAĞI</text></svg>';
+  $("chanceCardArt").innerHTML='<svg viewBox="0 0 640 330" role="img" aria-hidden="true"><defs><linearGradient id="farmSky" x2="0" y2="1"><stop stop-color="#34452b"/><stop offset="1" stop-color="#121b18"/></linearGradient><linearGradient id="farmGold" x2="0" y2="1"><stop stop-color="#fff0a6"/><stop offset="1" stop-color="#b18a32"/></linearGradient></defs><rect width="640" height="330" fill="url(#farmSky)"/><circle cx="510" cy="65" r="48" fill="#f6d994" opacity=".2"/><path d="M0 210 120 170 220 205 340 145 460 205 560 155 640 190V330H0Z" fill="#253d27"/><path d="M0 250Q160 190 320 250T640 230V330H0Z" fill="#425b2d"/><g stroke="url(#farmGold)" stroke-width="9" stroke-linecap="round" fill="none"><path d="M80 315Q130 245 115 175M140 315Q185 250 175 165M205 315Q245 240 230 170M280 315Q320 245 305 160M355 315Q390 240 380 165M430 315Q465 245 450 170M505 315Q540 240 525 165"/></g><g fill="#f6dda0"><path d="M110 180l-35-20 30 45zM115 170l35-25-25 48zM170 170l-35-20 30 45zM175 160l35-25-25 48zM230 175l-35-20 30 45zM305 165l-35-20 30 45zM380 170l-35-20 30 45zM450 175l-35-20 30 45zM525 170l-35-20 30 45z"/></g><path d="M70 292H570" stroke="url(#farmGold)" stroke-width="5"/><text x="320" y="34" fill="#f6dda0" font-size="18" font-family="Georgia,serif" text-anchor="middle" letter-spacing="4">TARIM AĞASININ ÇIRAĞI</text></svg>';
   $("chanceCardChoices").innerHTML="";
   $("closeChanceCard").textContent="KAPAT";
   chanceCardModal.classList.remove("hidden");
@@ -1196,9 +1196,10 @@ function bankruptCurrentPlayer(force=false,targetPlayer=gameState.currentPlayer)
  updatePlayerPanels();
  const remaining=BarutpolyTurns.remainingPlayers(gameState.playerAlive);
  if(remaining<=1){
+  const winner=gameState.playerAlive.findIndex(Boolean);
   gameState.gameFinished=true;
-  gameState.currentPlayer=gameState.playerAlive.findIndex(Boolean);
-  $("rollResult").textContent=remaining===1?pawnNames[gameState.currentPlayer]+" oyunu kazandı! İflas eden oyuncular izleme modunda.":"Tüm oyuncular iflas etti. Oyun sona erdi.";
+  gameState.currentPlayer=-1;
+  $("rollResult").textContent=remaining===1?pawnNames[winner]+" oyunu kazandı! İflas eden oyuncular izleme modunda.":"Tüm oyuncular iflas etti. Oyun sona erdi.";
  }else{
   gameState.currentPlayer=nextActivePlayer(eliminated);
   $("rollResult").textContent=pawnNames[eliminated]+" iflas etti. Mal varlığı bankaya döndü; izleme modunda. Sıradaki: "+pawnNames[gameState.currentPlayer];
@@ -1620,7 +1621,7 @@ function showLogisticsOffer(p){$("logisticsOfferPlayer").textContent=pawnNames[p
 async function checkLogisticsKingOffer(p){if(gameState.logisticsKingClaimed||p<0||!gameState.playerAlive[p]||gameState.logisticsOfferShown[p])return;if(gameState.pawnProfessions.some((held,index)=>index!==p&&held==="Lojistik Kralı"))return;gameState.logisticsOfferShown[p]=true;const accepted=await showLogisticsOffer(p);if(accepted&&setPlayerProfession(p,"Lojistik Kralı")){gameState.logisticsKingClaimed=true;refreshTransportStars();$("rollResult").textContent=pawnNames[p]+" artık Lojistik Kralı oldu.";}else{gameState.logisticsOfferRejected[p]=true;if(gameState.logisticsOfferRejected.every(Boolean)){gameState.logisticsKingClaimed=true;$("rollResult").textContent="Bütün oyuncular reddetti. Lojistik Kralı mesleği oyundan kaldırıldı.";}}}
 const fieldKingOfferModal=document.createElement("div");
 fieldKingOfferModal.className="profession-offer-overlay hidden";
-fieldKingOfferModal.innerHTML='<section class="profession-offer-card field-king-offer-card" role="dialog" aria-modal="true"><div class="profession-offer-art field-king-art"><svg viewBox="0 0 520 270" aria-hidden="true"><defs><linearGradient id="fieldKingSky" x2="0" y2="1"><stop stop-color="#52602e"/><stop offset="1" stop-color="#142019"/></linearGradient><linearGradient id="fieldKingGold" x2="0" y2="1"><stop stop-color="#fff0a7"/><stop offset="1" stop-color="#b27a28"/></linearGradient></defs><rect width="520" height="270" fill="url(#fieldKingSky)"/><circle cx="425" cy="54" r="36" fill="#f5d991" opacity=".3"/><path d="M0 200 95 150 180 190 280 125 390 190 470 145 520 180V270H0Z" fill="#263d25"/><g stroke="url(#fieldKingGold)" stroke-width="8" stroke-linecap="round" fill="none"><path d="M85 260Q120 180 105 110M155 260Q185 180 175 100M235 260Q265 180 250 105M315 260Q345 180 335 100M395 260Q425 180 410 110"/></g><g fill="#f4dc96"><path d="M105 120l-30-22 28 42 27-44zM175 110l-30-22 28 42 27-44zM250 115l-30-22 28 42 27-44zM335 110l-30-22 28 42 27-44zM410 120l-30-22 28 42 27-44z"/></g><path d="M190 68l18-32 26 22 26-30 26 30 26-22 18 32z" fill="url(#fieldKingGold)" stroke="#fff0b1" stroke-width="3"/><text x="260" y="252" fill="#fff0b1" font-size="17" text-anchor="middle" letter-spacing="4">TARLA KRALI</text></svg></div><div class="profession-offer-content"><div class="profession-offer-kicker">ÖZEL MESLEK TEKLİFİ</div><h2>TARLA KRALI</h2><p class="profession-offer-player" id="fieldKingOfferPlayer"></p><div class="profession-offer-divider"></div><h3>MESLEK AVANTAJLARI</h3><p class="profession-offer-description">İki TARLA kutusu arasında ışınlanabilirsin. Devlet vergilerinin hiçbirini ödemezsin. Diğer oyuncuların ödediği vergiler tarlalarda birikir; herhangi bir tarlaya geldiğinde biriken toplam parayı alırsın. Para iki tarlada aynı görünür ve bir kez alındığında ikisinin bakiyesi de sıfırlanır.</p><p class="profession-offer-note">Kabul edersen mevcut mesleğinin yerini Tarım Ağası alır.</p><div class="profession-offer-actions"><button type="button" class="profession-accept" id="acceptFieldKing">KABUL ET</button><button type="button" class="profession-reject" id="rejectFieldKing">REDDET</button></div></div></section>';
+fieldKingOfferModal.innerHTML='<section class="profession-offer-card field-king-offer-card" role="dialog" aria-modal="true"><div class="profession-offer-art field-king-art"><svg viewBox="0 0 520 270" aria-hidden="true"><defs><linearGradient id="fieldKingSky" x2="0" y2="1"><stop stop-color="#52602e"/><stop offset="1" stop-color="#142019"/></linearGradient><linearGradient id="fieldKingGold" x2="0" y2="1"><stop stop-color="#fff0a7"/><stop offset="1" stop-color="#b27a28"/></linearGradient></defs><rect width="520" height="270" fill="url(#fieldKingSky)"/><circle cx="425" cy="54" r="36" fill="#f5d991" opacity=".3"/><path d="M0 200 95 150 180 190 280 125 390 190 470 145 520 180V270H0Z" fill="#263d25"/><g stroke="url(#fieldKingGold)" stroke-width="8" stroke-linecap="round" fill="none"><path d="M85 260Q120 180 105 110M155 260Q185 180 175 100M235 260Q265 180 250 105M315 260Q345 180 335 100M395 260Q425 180 410 110"/></g><g fill="#f4dc96"><path d="M105 120l-30-22 28 42 27-44zM175 110l-30-22 28 42 27-44zM250 115l-30-22 28 42 27-44zM335 110l-30-22 28 42 27-44zM410 120l-30-22 28 42 27-44z"/></g><path d="M190 68l18-32 26 22 26-30 26 30 26-22 18 32z" fill="url(#fieldKingGold)" stroke="#fff0b1" stroke-width="3"/><text x="260" y="252" fill="#fff0b1" font-size="17" text-anchor="middle" letter-spacing="4">TARIM AĞASI</text></svg></div><div class="profession-offer-content"><div class="profession-offer-kicker">ÖZEL MESLEK TEKLİFİ</div><h2>TARIM AĞASI</h2><p class="profession-offer-player" id="fieldKingOfferPlayer"></p><div class="profession-offer-divider"></div><h3>MESLEK AVANTAJLARI</h3><p class="profession-offer-description">İki TARLA kutusu arasında ışınlanabilirsin. Devlet vergilerinin hiçbirini ödemezsin. Diğer oyuncuların ödediği vergiler tarlalarda birikir; herhangi bir tarlaya geldiğinde biriken toplam parayı alırsın. Para iki tarlada aynı görünür ve bir kez alındığında ikisinin bakiyesi de sıfırlanır.</p><p class="profession-offer-note">Kabul edersen mevcut mesleğinin yerini Tarım Ağası alır.</p><div class="profession-offer-actions"><button type="button" class="profession-accept" id="acceptFieldKing">KABUL ET</button><button type="button" class="profession-reject" id="rejectFieldKing">REDDET</button></div></div></section>';
 document.body.appendChild(fieldKingOfferModal);
 function showFieldKingOffer(playerIndex){
  $("fieldKingOfferPlayer").textContent=pawnNames[playerIndex]+" için meslek teklifi";fieldKingOfferModal.classList.remove("hidden");
@@ -1915,7 +1916,16 @@ $("rollDice").onclick=async()=>{
 const localRollHandler=$("rollDice").onclick;
 $("rollDice").onclick=async()=>{
  if(onlineState.isOnlineGame&&onlineState.onlineSeat!==gameState.currentPlayer)return;
- await localRollHandler();
+ try{
+  await localRollHandler();
+ }catch(error){
+  // Bekleyen bir kart/ödeme penceresi hata verirse tur kilidi açık kalmasın.
+  gameState.moving=false;
+  syncTurnUI();
+  $("rollResult").textContent="Hamle tamamlanamadı; zar tekrar denenebilir. Hata: "+(error.message||"Bilinmeyen hata.");
+  console.error("Barutpoly tur hatası:",error);
+  return;
+ }
  if(onlineState.isOnlineGame&&onlineState.activeOnlineRoom){
   try{await BarutpolyMultiplayer.publishState(onlineState.activeOnlineRoom.id,serializeOnlineState());onlineState.lastSyncedOnlineState=serializeOnlineState();}
   catch(error){if(onlineState.lastSyncedOnlineState)applyOnlineSnapshot(onlineState.lastSyncedOnlineState);$("rollResult").textContent="Senkronizasyon başarısız: "+(error.message||"Son oyun durumu geri yüklendi.");}
