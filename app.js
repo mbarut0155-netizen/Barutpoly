@@ -1953,7 +1953,7 @@ $("rollDice").onclick=async()=>{
    if(next===0)passedStart=true;
    gameState.pawnPositions[rollingPlayer]=next;
    gameState.propertyOwnership && Object.keys(gameState.propertyOwnership).forEach(key=>{if(boardState.tileOrder[next]===Number(key)&&gameState.propertyOwnership[key]?.owner===rollingPlayer)countDeedLap(Number(key),rollingPlayer);});
-   renderPawns(true);
+   renderPawns(true,rollingPlayer);
    await new Promise(resolve=>setTimeout(resolve,145));
  }
  if(passedStart){
