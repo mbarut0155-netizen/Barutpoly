@@ -1322,7 +1322,7 @@ function tradeValueOfAsset(i){
  const value=spaces[i]?.[3]?BarutpolyEconomy.currentDeedValue(base,deed):base;
  return deed.mortgaged?BarutpolyEconomy.mortgage(value):value;
 }
-function tradeSetBonus(receiver,incoming){return BarutpolyEconomy.tradeSetBonus(spaces,gameState.propertyOwnership,receiver,incoming);}
+function tradeSetBonus(receiver,incoming){return BarutpolyEconomy.tradeSetBonus(spaces,gameState.propertyOwnership,receiver,incoming,gameState.pawnProfessions[receiver]);}
 function tradeSideValue(receiver,incoming){
  const assets=(incoming||[]).reduce((sum,index)=>sum+tradeValueOfAsset(index),0);
  const set=tradeSetBonus(receiver,incoming);
