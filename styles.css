@@ -1306,7 +1306,7 @@ footer span{color:#f2d68d}
 .die-cube[data-face="4"]{transform:rotateX(-18deg) rotateY(62deg)}
 .die-cube[data-face="5"]{transform:rotateX(-108deg) rotateY(-28deg)}
 .die-cube[data-face="6"]{transform:rotateX(-18deg) rotateY(152deg)}
-.dice-display.dice-rolling .die-cube{animation:dieTumble .62s cubic-bezier(.2,.65,.25,1) both;animation-delay:var(--die-delay,0ms)}
+.dice-display.dice-rolling .die-cube{animation:dieTumble .52s cubic-bezier(.2,.65,.25,1) none;animation-delay:var(--die-delay,0ms)}
 @keyframes dieTumble{0%{transform:translateY(-5px) rotateX(0) rotateY(0) rotateZ(0)}45%{transform:translateY(-10px) rotateX(390deg) rotateY(280deg) rotateZ(35deg)}78%{transform:translateY(2px) rotateX(690deg) rotateY(560deg) rotateZ(-12deg)}100%{transform:translateY(0) rotateX(720deg) rotateY(720deg) rotateZ(0)}}
 @media(max-width:600px){.dice-display{gap:15px;min-height:42px;margin:7px 0 3px}.die-scene{width:38px;height:38px}.die-cube{--die-size:38px}.die-face{border-radius:7px}}
 @media(prefers-reduced-motion:reduce){.die-cube,.dice-display.dice-rolling .die-cube{animation:none!important;transition:none!important}}
