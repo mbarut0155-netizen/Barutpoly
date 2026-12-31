@@ -575,7 +575,7 @@ async function collectMandatoryAmount(player,amount,recipients=null,spaceIndex=n
   const [first,second]=split;
   const paidFirst=await collectMandatoryAmount(player,first,recipients,spaceIndex,label+" ilk yarısı",{skipProfessionSplit:true});
   if(!paidFirst)return false;
-  if(second>0)gameState.installmentDebts[player].push({recipient:list.length===1?list[0]:null,recipients:list.length>1?list:undefined,spaceIndex,propertyName:label+" (Finans Baronu)",remaining:[second]});
+  if(second>0)gameState.installmentDebts[player].push({recipient:list.length===1?list[0]:null,recipients:list.length>1?list:undefined,spaceIndex,propertyName:label+" (Finans Baronu)",dueStartPass:gameState.startPassCounts[player]+1,remaining:[second]});
   updatePlayerPanels();
   $("rollResult").textContent="Finans Baronu avantajı: "+first.toLocaleString("tr-TR")+" ₺ şimdi, "+second.toLocaleString("tr-TR")+" ₺ sonraki Başlangıç geçişinde ödenecek.";
   return true;
@@ -659,6 +659,7 @@ async function processInstallments(playerIndex){
  const debts=gameState.installmentDebts[playerIndex]||[];
  for(let d=0;d<debts.length&&gameState.playerAlive[playerIndex];){
   const debt=debts[d],amount=debt.remaining[0]||0;
+  if(debt.dueStartPass&&debt.dueStartPass>gameState.startPassCounts[playerIndex]){d++;continue;}
   if(gameState.financeApprenticeActive[playerIndex]&&amount>0){
    if(!applyFinanceApprenticePayment(playerIndex,amount,Array.isArray(debt.recipients)?debt.recipients:(debt.recipient===null||debt.recipient===undefined?null:debt.recipient),debt.spaceIndex)){
     const [first,second]=BarutpolyEconomy.splitPayment(amount);gameState.financeApprenticeActive[playerIndex]=false;
@@ -1155,7 +1156,7 @@ async function payPublicFundTax(player,amount,label,forceFieldBank=false){
   const collected=await collectMandatoryAmount(player,first,null,null,(label||"Kamu Fonu ödemesi")+" ilk yarısı",{skipProfessionSplit:true});
   if(!collected)return false;
   if(first>0)addFieldTax(first);
-  if(second>0)gameState.installmentDebts[player].push({recipient:null,spaceIndex:null,fieldBank:true,propertyName:label||"Kamu Fonu ödemesi",remaining:[second]});
+  if(second>0)gameState.installmentDebts[player].push({recipient:null,spaceIndex:null,fieldBank:true,propertyName:label||"Kamu Fonu ödemesi",dueStartPass:gameState.startPassCounts[player]+1,remaining:[second]});
   updatePlayerPanels();
   $("rollResult").textContent="Finans Baronu avantajı: "+first.toLocaleString("tr-TR")+" ₺ şimdi, "+second.toLocaleString("tr-TR")+" ₺ sonraki Başlangıç geçişinde ödenecek.";
   return true;
