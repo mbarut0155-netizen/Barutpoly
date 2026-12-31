@@ -213,7 +213,15 @@ async function waitForTurn(pages, timeoutMs=35000){
       const paid=await pages[insolvencySeat].evaluate(async()=>await window.__insolvencyTest);
       const insolvencyState=await pages[insolvencySeat].evaluate(()=>({seat:onlineState.onlineSeat,alive:gameState.playerAlive[onlineState.onlineSeat],currentPlayer:gameState.currentPlayer,finished:gameState.gameFinished}));
       if(paid!==false||insolvencyState.alive)throw new Error("Varlığı yetersiz oyuncunun otomatik iflası çalışmadı: "+JSON.stringify(insolvencyState));
-      await pages[insolvencySeat].evaluate(async()=>{await BarutpolyMultiplayer.publishState(onlineState.activeOnlineRoom.id,serializeOnlineState());});
+      const insolvencyPublish=await pages[insolvencySeat].evaluate(async()=>{
+        try{
+          const result=await BarutpolyMultiplayer.publishState(onlineState.activeOnlineRoom.id,serializeOnlineState());
+          return {ok:true,version:result.version};
+        }catch(error){
+          return {ok:false,name:error?.name,message:error?.message,code:error?.code,details:error?.details,hint:error?.hint,seat:onlineState.onlineSeat,currentPlayer:gameState.currentPlayer,version:BarutpolyMultiplayer.version};
+        }
+      });
+      if(!insolvencyPublish.ok)throw new Error("Otomatik iflas sunucuya aktarılamadı: "+JSON.stringify(insolvencyPublish));
       console.log("Zorunlu ödeme karşılanamayınca otomatik iflas ve sıra devri doğrulandı.");
     }
 
