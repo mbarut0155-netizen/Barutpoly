@@ -32,7 +32,7 @@ test("sayfa yenilenince kayıtlı Supabase oturumuyla aynı oda geri yüklenir",
  const room=await h.root.BarutpolyMultiplayer.restoreRoom("123456");
  assert.equal(room.id,h.room.id);
  assert.equal(h.root.BarutpolyMultiplayer.user.id,"player-2");
- assert.deepEqual(h.calls.rpc,[{name:"resume_barutpoly_room",args:{p_code:"123456"}}]);
+ assert.equal(JSON.stringify(h.calls.rpc),JSON.stringify([{name:"resume_barutpoly_room",args:{p_code:"123456"}}]));
  assert.deepEqual(h.calls.channels,["barutpoly-room-room-123"]);
  assert.equal(h.calls.signIns,0);
 });
