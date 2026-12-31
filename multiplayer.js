@@ -29,7 +29,7 @@
  async function createRoom(name){
   await signIn();
   const room=await rpc("create_barutpoly_room",{p_name:name});
-  api.room=room;api.room.host_id=room.players?.[0]?.user_id;api.version=room.version||0;attach(room.id);return room;
+  api.room=room;api.room.host_id=room.host_id||room.players?.[0]?.user_id;api.version=room.version||0;attach(room.id);return room;
  }
  async function joinRoom(code,name){
   await signIn();
@@ -76,7 +76,6 @@
   if(api.room){api.room.state=result.state;api.room.status=result.status||api.room.status;}
   return result;
  }
- async function resumeRoom(code,name){return await joinRoom(code,name);}
  function disconnect(){
   if(api.client&&api.subscription)api.client.removeChannel(api.subscription);
   api.subscription=null;api.room=null;api.version=0;
