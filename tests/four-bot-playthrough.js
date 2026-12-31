@@ -31,6 +31,11 @@ async function visiblePromptAction(page){
       const modal=document.querySelector(selector);
       if(visible(modal)){const buy=modal.querySelector(".deed-buy");if(buy&&!buy.disabled)return click(buy);const pass=modal.querySelector(".deed-pass");if(pass&&!pass.disabled)return click(pass);}
     }
+    const taxModal=document.querySelector(".income-tax-modal");
+    if(visible(taxModal)){
+      const pay=taxModal.querySelector(".income-tax-pay");
+      if(pay&&!pay.disabled)return click(pay);
+    }
     const tradeAccept=document.querySelector("#acceptTrade");
     if(visible(document.querySelector("#tradeModal"))&&tradeAccept&&!tradeAccept.disabled)return click(tradeAccept);
     const tradeReject=document.querySelector("#rejectTrade");
@@ -65,13 +70,13 @@ async function settleTurn(page, timeoutMs=30000){
     if(action)await sleep(180);
     const state=await page.evaluate(()=>{
       const button=document.querySelector("#rollDice");
-      const modal=[...document.querySelectorAll(".deed-overlay,.chance-card-overlay,.profession-offer-overlay,.farm-destination-overlay")].some(el=>!el.classList.contains("hidden")&&getComputedStyle(el).display!=="none");
+      const modal=[...document.querySelectorAll(".deed-overlay,.chance-card-overlay,.profession-offer-overlay,.farm-destination-overlay,.income-tax-modal")].some(el=>!el.classList.contains("hidden")&&getComputedStyle(el).display!=="none");
       return {enabled:!!button&&!button.disabled,moving:typeof gameState!=="undefined"&&gameState.moving,modal,turn:document.querySelector("#turnName")?.textContent,result:document.querySelector("#rollResult")?.textContent};
     });
     if(!state.moving&&!state.modal)return state;
     await sleep(180);
   }
-  const diagnostic=await page.evaluate(()=>({seat:onlineState.onlineSeat,currentPlayer:gameState.currentPlayer,turn:document.querySelector("#turnName")?.textContent,rollDisabled:document.querySelector("#rollDice")?.disabled,moving:gameState.moving,result:document.querySelector("#rollResult")?.textContent,visible:[...document.querySelectorAll(".deed-overlay,.chance-card-overlay,.profession-offer-overlay,.farm-destination-overlay")].filter(el=>!el.classList.contains("hidden")).map(el=>({id:el.id||el.className,text:el.innerText,buttons:[...el.querySelectorAll("button")].map(b=>({id:b.id,text:b.textContent,disabled:b.disabled,display:getComputedStyle(b).display,visibility:getComputedStyle(b).visibility}))}))}));
+  const diagnostic=await page.evaluate(()=>({seat:onlineState.onlineSeat,currentPlayer:gameState.currentPlayer,turn:document.querySelector("#turnName")?.textContent,rollDisabled:document.querySelector("#rollDice")?.disabled,moving:gameState.moving,result:document.querySelector("#rollResult")?.textContent,visible:[...document.querySelectorAll(".deed-overlay,.chance-card-overlay,.profession-offer-overlay,.farm-destination-overlay,.income-tax-modal")].filter(el=>!el.classList.contains("hidden")).map(el=>({id:el.id||el.className,text:el.innerText,buttons:[...el.querySelectorAll("button")].map(b=>({id:b.id,text:b.textContent,disabled:b.disabled,display:getComputedStyle(b).display,visibility:getComputedStyle(b).visibility}))}))}));
   throw new Error("Bot turu tamamlayamadı: "+JSON.stringify(diagnostic));
 }
 async function waitForTurn(pages, timeoutMs=35000){
@@ -81,14 +86,14 @@ async function waitForTurn(pages, timeoutMs=35000){
       await visiblePromptAction(pages[seat]).catch(()=>null);
       const ready=await pages[seat].evaluate(()=>{
         const button=document.querySelector("#rollDice");
-        const modal=[...document.querySelectorAll(".deed-overlay,.chance-card-overlay,.profession-offer-overlay,.farm-destination-overlay")].some(el=>!el.classList.contains("hidden")&&getComputedStyle(el).display!=="none");
+        const modal=[...document.querySelectorAll(".deed-overlay,.chance-card-overlay,.profession-offer-overlay,.farm-destination-overlay,.income-tax-modal")].some(el=>!el.classList.contains("hidden")&&getComputedStyle(el).display!=="none");
         return !!button&&!button.disabled&&!modal&&!(typeof gameState!=="undefined"&&gameState.moving);
       }).catch(()=>false);
       if(ready)return seat;
     }
     await sleep(250);
   }
-  const state=await Promise.all(pages.map(p=>p.evaluate(()=>({seat:onlineState.onlineSeat,currentPlayer:gameState.currentPlayer,turn:document.querySelector("#turnName")?.textContent,disabled:document.querySelector("#rollDice")?.disabled,moving:gameState.moving,modal:[...document.querySelectorAll(".deed-overlay,.chance-card-overlay,.profession-offer-overlay,.farm-destination-overlay")].filter(el=>!el.classList.contains("hidden")).map(el=>el.id||el.className),result:document.querySelector("#rollResult")?.textContent}))));
+  const state=await Promise.all(pages.map(p=>p.evaluate(()=>({seat:onlineState.onlineSeat,currentPlayer:gameState.currentPlayer,turn:document.querySelector("#turnName")?.textContent,disabled:document.querySelector("#rollDice")?.disabled,moving:gameState.moving,modal:[...document.querySelectorAll(".deed-overlay,.chance-card-overlay,.profession-offer-overlay,.farm-destination-overlay,.income-tax-modal")].filter(el=>!el.classList.contains("hidden")).map(el=>el.id||el.className),result:document.querySelector("#rollResult")?.textContent}))));
   throw new Error("Hiçbir botun sırası etkinleşmedi: "+JSON.stringify(state));
 }
 
@@ -156,7 +161,7 @@ async function waitForTurn(pages, timeoutMs=35000){
         await pages[0].locator('.trade-asset-list input[value="'+tradeIndices.a+'"]').check();
         await pages[0].click("#tradeDone");
         await pages[1].waitForSelector("#acceptTrade",{timeout:15000});
-        await pages[1].click("#acceptTrade");
+        await settleTurn(pages[1]);
         await pages[0].waitForFunction(()=>{
           const a=BarutpolyBoard.spaces.findIndex(x=>x[0]==="Adana"),b=BarutpolyBoard.spaces.findIndex(x=>x[0]==="Sinop");
           return gameState.propertyOwnership[a]?.owner===1&&gameState.propertyOwnership[a]?.houses===0&&gameState.propertyOwnership[b]?.owner===0;
@@ -182,7 +187,7 @@ async function waitForTurn(pages, timeoutMs=35000){
       }
       const clicked=await pages[seat].evaluate(()=>{
         const button=document.querySelector("#rollDice");
-        const modal=[...document.querySelectorAll(".deed-overlay,.chance-card-overlay,.profession-offer-overlay,.farm-destination-overlay")].some(el=>!el.classList.contains("hidden")&&getComputedStyle(el).display!=="none");
+        const modal=[...document.querySelectorAll(".deed-overlay,.chance-card-overlay,.profession-offer-overlay,.farm-destination-overlay,.income-tax-modal")].some(el=>!el.classList.contains("hidden")&&getComputedStyle(el).display!=="none");
         if(!button||button.disabled||modal||(typeof gameState!=="undefined"&&gameState.moving))return false;
         button.click();
         return true;
