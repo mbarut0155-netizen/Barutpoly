@@ -128,11 +128,13 @@ test("gerçek Chromium tarayıcısında 40 kutu çizilir ve her kutu doğru oyun
  await t.
 test("şehir trafiği asfalt şeritlerine bağlıdır; yol verme ve tek kaza doğru kavşakta gerçekleşir",()=>{
  const svg=fs.readFileSync(path.join(root,"city-map.svg"),"utf8");
- const normal=svg.match(/<g id="normalTraffic"[\\s\\S]*?<\\/g>/)?.[0]||"";
+ const normalStart=svg.indexOf('<g id="normalTraffic"');
+ const normal=svg.slice(normalStart,svg.indexOf("</g>",normalStart));
  assert.ok(normal,"normal trafik grubu bulunmalı");
  assert.equal((normal.match(/<animateMotion/g)||[]).length,6);
  assert.equal((normal.match(/path="M-100 730 L1540 730"/g)||[]).length,6,"normal araçların tamamı asfaltın yatay orta çizgisinde ilerlemeli");
- const yielding=svg.match(/<g id="trafficYielding"[\\s\\S]*?<\\/g>/)?.[0]||"";
+ const yieldingStart=svg.indexOf('<g id="trafficYielding"');
+ const yielding=svg.slice(yieldingStart,svg.indexOf("</g>",yieldingStart));
  assert.match(yielding,/keyPoints="0;0;\\.224;\\.224;1"/,"yol veren araç kavşaktan önce durmalı");
  assert.match(yielding,/path="M300 100 L300 360"/,"diğer araç gerçek dikey yoldan geçmeli");
  assert.match(svg,/path="M230 480 L830 480"/,"ilk kaza aracı yatay yoldan kavşağa gelmeli");
