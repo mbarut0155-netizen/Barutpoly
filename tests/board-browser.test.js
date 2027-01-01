@@ -111,16 +111,18 @@ test("gerçek Chromium tarayıcısında 40 kutu çizilir ve her kutu doğru oyun
  });
  await t.test("3D görünümlü oyuncu piyonları ve beş hareketli şehir aracı yüklenir",async()=>{
   await page.evaluate(()=>{window.renderPawns();window.updatePlayerPanels();});
-  await page.waitForFunction(()=>document.querySelectorAll("#cityBackdrop svg animateMotion").length===5,{timeout:12000});
+  await page.waitForFunction(()=>document.querySelectorAll("#cityBackdrop svg animateMotion").length>=10,{timeout:12000});
   const visuals=await page.evaluate(()=>({
    boardPawns:document.querySelectorAll("#board .board-pawn.pawn-3d .pawn-3d-model").length,
    panelPawns:document.querySelectorAll(".player .pawn.pawn-3d .pawn-3d-model").length,
    movingCars:document.querySelectorAll("#cityBackdrop svg animateMotion").length,
-   pawnIds:[...document.querySelectorAll(".pawn-3d-model defs [id]")].map(node=>node.id)
+   pawnIds:[...document.querySelectorAll(".pawn-3d-model defs [id]")].map(node=>node.id),
+   eventIds:["cityTraffic","crashCarA","crashCarB","collisionEffects","driversArguing","policeResponse","towResponse","trafficYielding"].filter(id=>document.querySelector("#cityBackdrop #"+id))
   }));
   assert.equal(visuals.boardPawns,4,"Tahtada dört oyuncu piyonu çizilmeli");
   assert.equal(visuals.panelPawns,4,"Oyuncu panellerinde dört piyon çizilmeli");
-  assert.equal(visuals.movingCars,5,"Şehir haritasında beş animasyon yolu bulunmalı");
+  assert.ok(visuals.movingCars>=10,"Şehir haritasında yoğun trafik animasyonları bulunmalı");
+  assert.deepEqual(visuals.eventIds,["cityTraffic","crashCarA","crashCarB","collisionEffects","driversArguing","policeResponse","towResponse","trafficYielding"],"Şehir olay senaryosunun tüm öğeleri yüklenmeli");
   assert.equal(new Set(visuals.pawnIds).size,visuals.pawnIds.length,"Piyon SVG kimlikleri benzersiz olmalı");
  });
  await t.test("altı meslek için birbirinden farklı özel 3D piyonlar çizilir",async()=>{

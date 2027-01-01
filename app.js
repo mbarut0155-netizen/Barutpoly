@@ -83,7 +83,7 @@ buildBoard();
 fetch('./city-scene.webp.b64?v=227').then(response=>response.ok?response.text():Promise.reject()).then(encoded=>{document.documentElement.style.setProperty('--barutpoly-city-scene','url("data:image/webp;base64,'+encoded.trim()+'")');}).catch(()=>{});
 function loadAnimatedCityBackdrop(){
  if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
- fetch("./city-map.svg?v=232").then(response=>response.ok?response.text():Promise.reject()).then(markup=>{
+ fetch("./city-map.svg?v=235").then(response=>response.ok?response.text():Promise.reject()).then(markup=>{
   if(document.getElementById("cityBackdrop"))return;
   const layer=document.createElement("div");layer.id="cityBackdrop";layer.setAttribute("aria-hidden","true");layer.innerHTML=markup;
   const svg=layer.querySelector("svg");if(svg){svg.setAttribute("focusable","false");svg.setAttribute("aria-hidden","true");}

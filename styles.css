@@ -1326,14 +1326,14 @@ body:after{content:"🚙";position:fixed;z-index:0;pointer-events:none;left:-12v
 
 
 /* ANIMATED MINI CITY MAP BACKDROP — inline SVG enables reliable motion paths */
-body{background-color:#0b1721;background-image:linear-gradient(180deg,rgba(4,10,17,.42),rgba(5,10,17,.48)),url("./city-map.svg?v=232");background-size:cover,cover;background-position:center,center;background-repeat:no-repeat;background-attachment:fixed,fixed}
+body{background-color:#0b1721;background-image:linear-gradient(180deg,rgba(4,10,17,.42),rgba(5,10,17,.48)),url("./city-map.svg?v=235");background-size:cover,cover;background-position:center,center;background-repeat:no-repeat;background-attachment:fixed,fixed}
 .city-motion-loaded{background-image:radial-gradient(ellipse at 50% 45%,#172b39,#08131d 78%)!important;background-attachment:fixed!important}\n#cityBackdrop{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;opacity:.9}
 #cityBackdrop svg{display:block;width:100%;height:100%;object-fit:cover}
 body:before{content:"";position:fixed;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,#06101a55,#06101a66),radial-gradient(ellipse at center,transparent 25%,rgba(3,8,14,.48) 100%)}
 .app-shell{position:relative;z-index:2}
 body:after,.app-shell:after{content:none!important;display:none!important;animation:none!important}
 @media(max-width:600px){#cityBackdrop svg{width:100%;height:100%}}
-@media(prefers-reduced-motion:reduce){#cityBackdrop{display:none}body{background-image:linear-gradient(180deg,rgba(4,10,17,.52),rgba(5,10,17,.58)),url("./city-map.svg?v=232")}}
+@media(prefers-reduced-motion:reduce){#cityBackdrop{display:none}body{background-image:linear-gradient(180deg,rgba(4,10,17,.52),rgba(5,10,17,.58)),url("./city-map.svg?v=235")}}
 /* Sculpted, metallic pawn miniatures — vector geometry keeps the phone build light */
 .pawn.pawn-3d,.board-pawn.pawn-3d{display:block!important;position:relative!important;overflow:visible!important;background:none!important;background-image:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0!important}
 .pawn.pawn-3d{width:29px!important;height:38px!important;flex:none!important}
