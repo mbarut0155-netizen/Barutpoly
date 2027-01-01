@@ -309,7 +309,6 @@ function updateFieldBanks(){
  });
 }
 function addFieldTax(amount){const value=Math.max(0,Number(amount)||0);if(value){gameState.fieldTaxPool+=value;updateFieldBanks();}}
-updateFieldBanks();
 function collectFieldBank(playerIndex){
  if(gameState.pawnProfessions[playerIndex]!=="Tarım Ağası"||gameState.fieldTaxPool<=0)return 0;
  const amount=gameState.fieldTaxPool;gameState.fieldTaxPool=0;addPlayerIncome(playerIndex,amount);updateFieldBanks();updatePlayerPanels();
@@ -733,6 +732,7 @@ const professionIcons=BarutpolyProfessions.icons;
 
 
 const fieldSpaceIndices=BarutpolyBoard.fieldSpaceIndices;
+updateFieldBanks();
 const transportNames=BarutpolyBoard.transportNames;
 function transportOwnedCount(p){return BarutpolyEconomy.countOwned(gameState.propertyOwnership,p,spaces,(index,space)=>transportNames.includes(space?.[0]),true);}
 function selectLogisticsStar(i){const p=gameState.pawnProfessions.findIndex(x=>x==="Lojistik Kralı");if(p<0||gameState.currentPlayer!==p||transportOwnedCount(p)!==4||gameState.propertyOwnership[i]?.owner!==p){$("rollResult").textContent="Yıldız seçmek için dört ulaşım kartının tamamına sahip olmalısın.";return false;}gameState.logisticsStarredCard=i;refreshTransportStars();syncOnlineMutation();$("rollResult").textContent=spaces[i][0]+" yıldızlı kartın oldu.";return true;}
@@ -1211,7 +1211,7 @@ async function showIncomeTaxModal(player,earned,taxAmount){
  const overlay=document.createElement("div");overlay.className="modal income-tax-modal";
  overlay.innerHTML='<div class="income-tax-panel"><div class="income-tax-emblem">🏛️</div><div class="income-tax-kicker">T.C. • GELİR İDARESİ</div><h2>GELİR VERGİSİ</h2><p>Şu ana kadar oyun boyunca kazandığınız toplam para:</p><strong class="income-earned">'+earned.toLocaleString("tr-TR")+' ₺</strong><div class="income-tax-equation"><span>Ödenecek vergi (%10)</span><b>'+taxAmount.toLocaleString("tr-TR")+' ₺</b></div><p class="income-tax-note">Kazancınızın yüzde 10\'unu Vergi olarak ödüyorsunuz.</p><button type="button" class="income-tax-pay">VERGİYİ ÖDE</button></div>';
  document.body.appendChild(overlay);const button=overlay.querySelector(".income-tax-pay");
- if(gameState.financeApprenticeActive[player]&&taxAmount>0)overlay.querySelector(".income-tax-note").textContent="Finans Çırağı sayesinde vergi iki taksitte ödenecek; taksitler Tarla kasasına aktarılmaz.";
+ if(gameState.financeApprenticeActive[player]&&taxAmount>0)overlay.querySelector(".income-tax-note").textContent="Finans Çırağı sayesinde vergi iki taksitte ödenecek; taksitler Ortak havuza aktarılmaz.";
  return await new Promise(resolve=>{button.addEventListener("click",async()=>{
   button.disabled=true;button.textContent="İŞLEM YAPILIYOR...";let success=true;
   if(taxAmount>0)success=await payPublicFundTax(player,taxAmount,"Gelir vergisi");
