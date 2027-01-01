@@ -153,7 +153,7 @@ test("board, economy, cards ve state modülleri doğru sırayla birlikte başlat
  assert.equal(vm.runInContext("BarutpolyBoard.spaces.length",context),40);
  assert.ok(vm.runInContext("BarutpolyEconomy.rentTable('Adana')[0]",context)>0);
  assert.ok(vm.runInContext("BarutpolyCards.chanceCards.length",context)>0);
- assert.equal(vm.runInContext("gameState.pawnBalances.join(',')",context),"15000,15000,15000,15000");
+ assert.equal(vm.runInContext("gameState.pawnBalances.join(',')",context),"25000,25000,25000,25000");
  assert.equal(vm.runInContext("gameState.pawnPositions.length",context),4);
  assert.equal(vm.runInContext("boardState.tileOrder.length",context),40);
  assert.equal(vm.runInContext("uiState.selectedAssetIndex",context),null);
