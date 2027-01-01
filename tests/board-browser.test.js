@@ -135,7 +135,7 @@ test("şehir trafiği asfalt şeritlerine bağlıdır; yol verme ve tek kaza do�
  assert.equal((normal.match(/path="M-100 730 L1540 730"/g)||[]).length,6,"normal araçların tamamı asfaltın yatay orta çizgisinde ilerlemeli");
  const yieldingStart=svg.indexOf('<g id="trafficYielding"');
  const yielding=svg.slice(yieldingStart,svg.indexOf("</g>",yieldingStart));
- assert.match(yielding,/keyPoints="0;0;\\.2143;\\.2143;1"/,"yol veren araç kavşaktan önce durmalı");
+ assert.ok(yielding.includes('keyPoints="0;0;.2143;.2143;1"'),"yol veren araç kavşaktan önce durmalı");
  assert.match(yielding,/path="M300 100 L300 360"/,"diğer araç gerçek dikey yoldan geçmeli");
  assert.match(svg,/path="M230 480 L830 480"/,"ilk kaza aracı yatay yoldan kavşağa gelmeli");
  assert.match(svg,/path="M830 230 L830 480"/,"ikinci kaza aracı dikey yoldan kavşağa gelmeli");
