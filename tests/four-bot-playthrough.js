@@ -74,8 +74,10 @@ async function settleTurn(page, timeoutMs=30000){
     // close the active choice panel.
     const professionChoice=page.locator(".chance-card-overlay:not(.hidden) #chanceCardChoices button:not(:disabled)").first();
     if(await professionChoice.count()){
-      await professionChoice.click({force:true,timeout:1200}).catch(()=>{});
-      await sleep(180);
+      // The card panel now rotates during entry; dispatch the visible choice
+      // directly so the animation's moving hit target cannot stall bot tests.
+      await professionChoice.evaluate(button=>button.click()).catch(()=>{});
+      await sleep(220);
     }
     const state=await page.evaluate(()=>{
       const button=document.querySelector("#rollDice");
