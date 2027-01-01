@@ -123,6 +123,32 @@ test("gerçek Chromium tarayıcısında 40 kutu çizilir ve her kutu doğru oyun
   assert.equal(visuals.movingCars,5,"Şehir haritasında beş animasyon yolu bulunmalı");
   assert.equal(new Set(visuals.pawnIds).size,visuals.pawnIds.length,"Piyon SVG kimlikleri benzersiz olmalı");
  });
+ await t.test("oyun girişi ve kart panelleri sinematik animasyon alır",async()=>{
+  const names=await page.evaluate(()=>{
+   const game=document.querySelector("#game");game.classList.add("is-entering");
+   const hero=document.querySelector(".hero");
+   const tile=document.querySelector("#board .tile");
+   const chance=document.querySelector("#chanceCardModal");chance.classList.remove("hidden");
+   const chancePanel=chance.querySelector(".chance-card-panel");
+   const chanceArt=chance.querySelector(".chance-card-art");
+   const deed=document.querySelector(".deed-overlay");deed?.classList.remove("hidden");
+   const deedCard=deed?.querySelector(".deed-card");
+   const result={
+    hero:getComputedStyle(hero).animationName,
+    tile:getComputedStyle(tile).animationName,
+    chance:getComputedStyle(chancePanel).animationName,
+    chanceArt:getComputedStyle(chanceArt).animationName,
+    deed:deedCard?getComputedStyle(deedCard).animationName:""
+   };
+   chance.classList.add("hidden");deed?.classList.add("hidden");game.classList.remove("is-entering");
+   return result;
+  });
+  assert.equal(names.hero,"bp-hero-arrive","Lobi açılış animasyonu tanımlı olmalı");
+  assert.equal(names.tile,"bp-tile-rise","Oyun tahtası kutuları girişte canlanmalı");
+  assert.equal(names.chance,"bp-card-flip-in","Şans kartı paneli 3D dönerek açılmalı");
+  assert.equal(names.chanceArt,"bp-card-art-flip","Kart görseli ayrıca dönerek görünmeli");
+  assert.equal(names.deed,"bp-card-flip-in","Tapu kartı paneli 3D dönerek açılmalı");
+ });
  assert.deepEqual(pageErrors,[],"Tarayıcıda yakalanmamış JavaScript hatası olmamalı");
 });
 
