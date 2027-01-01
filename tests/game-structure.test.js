@@ -372,21 +372,23 @@ test("Gayrimenkul Kralı renk setinden tapu verince kalan tapudaki gökdelen 3 e
 });
 
 
-test("piyon çizimi mevcut DOM öğelerini korur ve hareket sırasında yalnızca taşınan piyonu animasyonla taşır",()=>{
- assert.match(app,/function renderPawns\(animate=false,movingPlayerIndex=-1\)/);
- assert.match(app,/marker\.animate\(/);
+test("piyon çizimi mevcut DOM öğelerini korur ve pahalı hareket animasyonu kullanmaz",()=>{
+ assert.match(app,/function renderPawns\(\)/);
+ assert.doesNotMatch(app,/marker\.animate\(/);
+ assert.doesNotMatch(app,/renderPawns\(true/);
+ assert.doesNotMatch(app,/setTimeout\(resolve,145\)/);
+ assert.doesNotMatch(app,/setTimeout\(resolve,280\)/);
  assert.doesNotMatch(app,/querySelectorAll\("\.pawn-stack"\)\.forEach\(stack=>stack\.remove\(\)\)/);
- const start=app.indexOf("function renderPawns(animate=false)"),end=app.indexOf("function updatePlayerPanels",start);
+ const start=app.indexOf("function renderPawns()"),end=app.indexOf("function updatePlayerPanels",start);
  assert.doesNotMatch(app.slice(start,end),/updateFieldBanks\(\)/);
 });
 
-test("zar atma kilidi çalışır ve zar hareketleri animasyonsuzdur",()=>{
+test("zar atma kilidi korunur ve animasyon süreleri kaldırılmıştır",()=>{
  const start=app.indexOf('$("rollDice").onclick=async()=>{'),end=app.indexOf('const localRollHandler',start),block=app.slice(start,end);
  assert.ok(block.indexOf("gameState.moving=true")<block.indexOf("checkRealEstateKingOffer"));
- assert.match(block,/dice\.classList\.toggle\("dice-rolling",rolling\)/);
- assert.match(block,/dice\.classList\.remove\("dice-rolling"\)/);
- assert.match(block,/setTimeout\(resolve,280\)/);
- assert.match(css,/\.dice-display\.dice-rolling/);
+ assert.doesNotMatch(block,/setTimeout\(resolve,280\)/);
+ assert.match(css,/animation:none!important/);
+ assert.match(css,/transition:none!important/);
 });
 
 test("dosya ve servis çalışanı sürümleri birbiriyle uyumludur",()=>{
