@@ -115,6 +115,7 @@ function updateCardGroupMeta(modal,spaceIndex){
  content.querySelector(".deed-group-meta")?.remove();title.insertAdjacentHTML("afterend",groupProgressMarkup(spaceIndex));
 }
 function refreshBoardGroupBadges(){
+ return;
  document.querySelectorAll(".tile[data-slot]").forEach(tile=>{
   const index=boardState.tileOrder[Number(tile.dataset.slot)],s=spaces[index],name=s?.[0]||"",meta=groupProgressMarkup(index);
   tile.querySelector(".tile-group-progress")?.remove();if(!meta)return;
@@ -305,7 +306,7 @@ function updateFieldBanks(){
  fieldSpaceIndices.forEach(i=>{
   const tile=document.querySelector('.tile[data-slot="'+boardState.tileOrder.indexOf(i)+'"]');if(!tile)return;
   let bank=tile.querySelector(".field-bank");if(!bank){bank=document.createElement("span");bank.className="field-bank";tile.appendChild(bank);}
-  bank.textContent="KASA: "+gameState.fieldTaxPool.toLocaleString("tr-TR")+" ₺";
+  bank.textContent=gameState.fieldTaxPool.toLocaleString("tr-TR")+" ₺";
  });
 }
 function addFieldTax(amount){const value=Math.max(0,Number(amount)||0);if(value){gameState.fieldTaxPool+=value;updateFieldBanks();}}
@@ -761,6 +762,28 @@ chanceCardModal.innerHTML=`
   <button type="button" id="closeChanceCard">KAPAT</button>
  </section>`;
 document.body.appendChild(chanceCardModal);
+
+const sharedCardOverlay=document.createElement("div");
+sharedCardOverlay.className="chance-card-overlay hidden shared-card-viewer";
+sharedCardOverlay.innerHTML='<section class="chance-card-panel" role="dialog" aria-modal="true"><div class="chance-card-art" data-shared-art></div><div class="chance-card-kicker" data-shared-kicker></div><h2 data-shared-title></h2><p data-shared-description></p><button type="button" data-shared-close>KAPAT</button></section>';
+document.body.appendChild(sharedCardOverlay);
+sharedCardOverlay.querySelector("[data-shared-close]").addEventListener("click",()=>sharedCardOverlay.classList.add("hidden"));
+function renderSharedCardNotice(notice){
+ if(!notice||!onlineState.isOnlineGame||notice.player===onlineState.onlineSeat){sharedCardOverlay.classList.add("hidden");return;}
+ sharedCardOverlay.querySelector("[data-shared-kicker]").textContent=notice.kicker||"BARUTPOLY • KART";
+ sharedCardOverlay.querySelector("[data-shared-title]").textContent=notice.title||"";
+ sharedCardOverlay.querySelector("[data-shared-description]").textContent=notice.description||"";
+ sharedCardOverlay.querySelector("[data-shared-art]").innerHTML=notice.art||"";
+ sharedCardOverlay.classList.remove("hidden");
+}
+const sharedCardObserver=new MutationObserver(()=>{
+ if(!onlineState.isOnlineGame||chanceCardModal.classList.contains("hidden"))return;
+ const notice={player:onlineState.onlineSeat,kicker:chanceCardModal.querySelector(".chance-card-kicker")?.textContent||"",title:$("chanceCardTitle").textContent,description:$("chanceCardDescription").textContent,art:$("chanceCardArt").innerHTML};
+ gameState.sharedCardNotice=notice;
+ syncOnlineMutation();
+});
+sharedCardObserver.observe(chanceCardModal,{attributes:true,childList:true,subtree:true,characterData:true,attributeFilter:["class"]});
+
 const farmApprenticeDestinationModal=document.createElement("div");
 farmApprenticeDestinationModal.className="farm-destination-overlay hidden";
 farmApprenticeDestinationModal.innerHTML='<section class="farm-destination-panel" role="dialog" aria-modal="true" aria-labelledby="farmDestinationTitle"><h2 id="farmDestinationTitle">TARLA SEÇ</h2><p>Haritadan gitmek istediğin tarla kutusunu seç. Işınlanmak istemiyorsan iptal edebilirsin.</p><div id="farmDestinationChoices" class="farm-destination-choices"></div><button type="button" id="cancelFarmTeleport" class="farm-destination-cancel">IŞINLANMAKTAN VAZGEÇ / İPTAL</button></section>';
@@ -1876,6 +1899,7 @@ function applyOnlineSnapshot(snapshot){
  if(Array.isArray(snapshot.boardTileOrder)&&snapshot.boardTileOrder.length===spaces.length){boardState.tileOrder=snapshot.boardTileOrder;buildBoard();}
  updateFieldBanks();renderPawns();updatePlayerPanels();refreshBoardDevelopment();refreshTransportStars();syncTurnUI();
  if(snapshot.lastResult!==undefined)$("rollResult").textContent=snapshot.lastResult;
+  renderSharedCardNotice(gameState.sharedCardNotice);
  onlineState.lastSyncedOnlineState=serializeOnlineState();
  handleTradeSnapshot();handleAgreementSnapshot();
 }
