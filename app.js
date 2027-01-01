@@ -1332,7 +1332,7 @@ function updatePlayerPanels(){
    const info=profession?professionIcons[profession]:null;
    if(marker){
      marker.style.visibility=gameState.playerAlive[i]?"visible":"hidden";
-     marker.className="pawn "+pawnColors[i]+(info?" profession-pawn "+info.className:"");
+     marker.className="pawn "+pawnColors[i]+(info?" profession-pawn "+info.className:"");marker.classList.add("pawn-3d");
      marker.innerHTML=pawnVisualMarkup(i,info?info.icon:"");
      marker.title=profession||"Mesleksiz oyuncu";
      marker.setAttribute("aria-label",profession||"Mesleksiz oyuncu");
