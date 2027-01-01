@@ -109,6 +109,20 @@ test("gerçek Chromium tarayıcısında 40 kutu çizilir ve her kutu doğru oyun
   const calls=await page.evaluate(()=>window.__landingCalls.map(call=>call.name));
   assert.deepEqual(calls,["showJailExemption"]);
  });
+ await t.test("3D görünümlü oyuncu piyonları ve beş hareketli şehir aracı yüklenir",async()=>{
+  await page.evaluate(()=>{window.renderPawns();window.updatePlayerPanels();});
+  await page.waitForFunction(()=>document.querySelectorAll("#cityBackdrop svg animateMotion").length===5,{timeout:12000});
+  const visuals=await page.evaluate(()=>({
+   boardPawns:document.querySelectorAll("#board .board-pawn.pawn-3d .pawn-3d-model").length,
+   panelPawns:document.querySelectorAll(".player .pawn.pawn-3d .pawn-3d-model").length,
+   movingCars:document.querySelectorAll("#cityBackdrop svg animateMotion").length,
+   pawnIds:[...document.querySelectorAll(".pawn-3d-model defs [id]")].map(node=>node.id)
+  }));
+  assert.equal(visuals.boardPawns,4,"Tahtada dört oyuncu piyonu çizilmeli");
+  assert.equal(visuals.panelPawns,4,"Oyuncu panellerinde dört piyon çizilmeli");
+  assert.equal(visuals.movingCars,5,"Şehir haritasında beş animasyon yolu bulunmalı");
+  assert.equal(new Set(visuals.pawnIds).size,visuals.pawnIds.length,"Piyon SVG kimlikleri benzersiz olmalı");
+ });
  assert.deepEqual(pageErrors,[],"Tarayıcıda yakalanmamış JavaScript hatası olmamalı");
 });
 
