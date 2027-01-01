@@ -1984,12 +1984,15 @@ function setOnlinePlayers(room){
 }
 function showOnlineGame(){
  $("lobby").classList.add("hidden");$("roomPanel").classList.add("hidden");
- const game=$("game");game.classList.remove("hidden");game.classList.remove("is-entering");
- document.querySelectorAll("#board .tile").forEach((tile,index)=>tile.style.setProperty("--tile-order",index));
- document.querySelectorAll(".players>.player").forEach((player,index)=>player.style.setProperty("--player-order",index));
- void game.offsetWidth;game.classList.add("is-entering");
- window.clearTimeout(game.__entryAnimationTimer);
- game.__entryAnimationTimer=window.setTimeout(()=>game.classList.remove("is-entering"),1700);
+ const game=$("game"),entering=game.classList.contains("hidden");game.classList.remove("hidden");
+ if(entering){
+  game.classList.remove("is-entering");
+  document.querySelectorAll("#board .tile").forEach((tile,index)=>tile.style.setProperty("--tile-order",index));
+  document.querySelectorAll(".players>.player").forEach((player,index)=>player.style.setProperty("--player-order",index));
+  void game.offsetWidth;game.classList.add("is-entering");
+  window.clearTimeout(game.__entryAnimationTimer);
+  game.__entryAnimationTimer=window.setTimeout(()=>game.classList.remove("is-entering"),1700);
+ }
  const note=document.querySelector(".prototype-note");if(note)note.textContent="Çevrim içi oyun: Her oyuncu kendi telefonundan yalnızca kendi sırası geldiğinde hamle yapabilir.";
  renderPawns();updatePlayerPanels();syncTurnUI();
 }
