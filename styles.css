@@ -1325,15 +1325,9 @@ body:after{content:"🚙";position:fixed;z-index:0;pointer-events:none;left:-12v
 .board-pawn{will-change:transform;backface-visibility:hidden;transform:translate3d(0,0,0)}
 
 
-/* ANIMATED MINI CITY MAP BACKDROP — inline SVG enables reliable motion paths */
-body{background-color:#0b1721;background-image:linear-gradient(180deg,rgba(4,10,17,.42),rgba(5,10,17,.48)),url("./city-map.svg?v=236");background-size:cover,cover;background-position:center,center;background-repeat:no-repeat;background-attachment:fixed,fixed}
-.city-motion-loaded{background-image:radial-gradient(ellipse at 50% 45%,#172b39,#08131d 78%)!important;background-attachment:fixed!important}\n#cityBackdrop{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;opacity:.9}
-#cityBackdrop svg{display:block;width:100%;height:100%;object-fit:cover}
-body:before{content:"";position:fixed;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,#06101a55,#06101a66),radial-gradient(ellipse at center,transparent 25%,rgba(3,8,14,.48) 100%)}
-.app-shell{position:relative;z-index:2}
-body:after,.app-shell:after{content:none!important;display:none!important;animation:none!important}
-@media(max-width:600px){#cityBackdrop svg{width:100%;height:100%}}
-@media(prefers-reduced-motion:reduce){#cityBackdrop{display:none}body{background-image:linear-gradient(180deg,rgba(4,10,17,.52),rgba(5,10,17,.58)),url("./city-map.svg?v=236")}}
+/* Statik ve hafif arka plan: hareketli şehir SVG'si kaldırıldı. */
+body{background:#0b1721;background-image:radial-gradient(ellipse at 50% 35%,#1a3040,#08131d 78%);background-attachment:scroll}
+.app-shell{position:relative;z-index:1}
 /* Sculpted, metallic pawn miniatures — vector geometry keeps the phone build light */
 .pawn.pawn-3d,.board-pawn.pawn-3d{display:block!important;position:relative!important;overflow:visible!important;background:none!important;background-image:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0!important}
 .pawn.pawn-3d{width:29px!important;height:38px!important;flex:none!important}
@@ -1393,3 +1387,17 @@ body:after,.app-shell:after{content:none!important;display:none!important;animat
 .pawn-3d-model[class*="profession-model-"]{transform:perspective(120px) rotateX(-5deg);transform-origin:50% 85%;filter:drop-shadow(0 2px 2px #000b) drop-shadow(0 0 1px #fff5)}
 .pawn.pawn-3d .pawn-3d-model[class*="profession-model-"]{transition:transform .22s ease,filter .22s ease}
 @media(hover:hover){.pawn.pawn-3d:hover .pawn-3d-model[class*="profession-model-"]{transform:perspective(120px) rotateX(-2deg) translateY(-2px) scale(1.08);filter:drop-shadow(0 4px 3px #000c) brightness(1.08)}}
+
+
+/* Mobile performance pass: no remote board photos, motion effects or expensive shadows. */
+html,body{background-attachment:scroll!important}
+*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+.tile,.tile.property,.tile.special,.tile.corner,.board-wrap,.board,.board-center,.player,.player.active,.dice-display,.classic-die,.board-pawn,.pawn-3d-model{box-shadow:none!important;filter:none!important}
+.tile{background-image:none!important}
+.tile.city-tile,.tile.transport-tile,.tile.wheat-field-tile,.tile.power-plant-tile,.tile.dam-tile,.tile.tax-office-tile,.tile.public-fund-tile{background-image:linear-gradient(145deg,#34313a,#171922)!important;background-color:#24232a!important}
+.tile.property{background-color:#252631!important}
+.tile.wheat-field-tile{border:1px solid #b38a45!important}
+.board-wrap{background:#17151a!important;border:1px solid #92713d!important}
+.board{background:#0d0e13!important}
+.board-center{background:#172331!important}
+.dice-display{filter:none!important}

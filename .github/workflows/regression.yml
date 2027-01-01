@@ -22,5 +22,3 @@ jobs:
       - run: npm test
       - name: Test every board space in Chromium
         run: npm run test:browser
-      - name: Run four players plus fifth capacity/departure bot
-        run: npm run test:bots

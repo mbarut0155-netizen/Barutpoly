@@ -39,7 +39,8 @@ test("gerçek Chromium tarayıcısında 40 kutu çizilir ve her kutu doğru oyun
   energy:document.querySelectorAll("#board .tile.power-plant-tile,#board .tile.dam-tile").length,
   fields:document.querySelectorAll("#board .tile.wheat-field-tile").length,
   chance:document.querySelectorAll("#board .tile.chance-tile").length,
-  jail:document.querySelectorAll("#board .tile.jail-tile,#board .tile.go-jail-tile").length
+  jail:document.querySelectorAll("#board .tile.jail-tile,#board .tile.go-jail-tile").length,
+  balances:[...gameState.pawnBalances]
  }));
  assert.equal(rendered.count,40);
  assert.deepEqual(rendered.slots,Array.from({length:40},(_,i)=>i));
@@ -49,11 +50,12 @@ test("gerçek Chromium tarayıcısında 40 kutu çizilir ve her kutu doğru oyun
  assert.equal(rendered.fields,2);
  assert.equal(rendered.chance,2);
  assert.equal(rendered.jail,2);
+ assert.deepEqual(rendered.balances,[25000,25000,25000,25000]);
 
  const setup=await page.evaluate(()=>{
   const calls=[];
   const spy=name=>(...args)=>{calls.push({name,args});return Promise.resolve(name==="sendPlayerToJail"?true:undefined);};
-  for(const name of ["showTaxExemption","showIncomeTaxModal","payPublicFundTax","checkFieldKingOffer","handleFieldKingLanding","showChanceCard","showPublicFundCard","showDeedCard","checkLogisticsKingOffer","showTransportCard","showEnergyCard","showJailExemption","sendPlayerToJail"])window[name]=spy(name);
+  for(const name of ["showTaxExemption","showIncomeTaxModal","payPublicFundTax","showTaxPaymentCard","checkFieldKingOffer","handleFieldKingLanding","showChanceCard","showPublicFundCard","showDeedCard","checkLogisticsKingOffer","showTransportCard","showEnergyCard","showJailExemption","sendPlayerToJail"])window[name]=spy(name);
   window.__landingCalls=calls;
   window.__resetLandingCalls=()=>{calls.length=0;};
   return {hasHandler:typeof window.resolvePublicFundLanding==="function",spaceCount:window.BarutpolyBoard.spaces.length};
@@ -64,7 +66,7 @@ test("gerçek Chromium tarayıcısında 40 kutu çizilir ve her kutu doğru oyun
  const expected=(space)=>{
   const name=space[0];
   if(name==="Gelir Vergisi")return ["showIncomeTaxModal"];
-  if(name==="Vergi")return ["payPublicFundTax"];
+  if(name==="Vergi")return ["showTaxPaymentCard"];
   if(name==="TARLA")return ["checkFieldKingOffer","handleFieldKingLanding"];
   if(name==="Şans")return ["showChanceCard"];
   if(name==="Kamu Fonu")return ["showPublicFundCard"];
@@ -109,89 +111,37 @@ test("gerçek Chromium tarayıcısında 40 kutu çizilir ve her kutu doğru oyun
   const calls=await page.evaluate(()=>window.__landingCalls.map(call=>call.name));
   assert.deepEqual(calls,["showJailExemption"]);
  });
- await t.test("3D görünümlü oyuncu piyonları ve beş hareketli şehir aracı yüklenir",async()=>{
-  await page.evaluate(()=>{window.renderPawns();window.updatePlayerPanels();});
-  await page.waitForFunction(()=>document.querySelectorAll("#cityBackdrop svg animateMotion").length>=10,{timeout:12000});
-  const visuals=await page.evaluate(()=>({
-   boardPawns:document.querySelectorAll("#board .board-pawn.pawn-3d .pawn-3d-model").length,
-   panelPawns:document.querySelectorAll(".player .pawn.pawn-3d .pawn-3d-model").length,
-   movingCars:document.querySelectorAll("#cityBackdrop svg animateMotion").length,
-   pawnIds:[...document.querySelectorAll(".pawn-3d-model defs [id]")].map(node=>node.id),
-   eventIds:["cityTraffic","crashCarA","crashCarB","collisionEffects","driversArguing","policeResponse","towResponse","trafficYielding"].filter(id=>document.querySelector("#cityBackdrop #"+id))
-  }));
-  assert.equal(visuals.boardPawns,4,"Tahtada dört oyuncu piyonu çizilmeli");
-  assert.equal(visuals.panelPawns,4,"Oyuncu panellerinde dört piyon çizilmeli");
-  assert.ok(visuals.movingCars>=10,"Şehir haritasında yoğun trafik animasyonları bulunmalı");
-  assert.deepEqual(visuals.eventIds,["cityTraffic","crashCarA","crashCarB","collisionEffects","driversArguing","policeResponse","towResponse","trafficYielding"],"Şehir olay senaryosunun tüm öğeleri yüklenmeli");
-  assert.equal(new Set(visuals.pawnIds).size,visuals.pawnIds.length,"Piyon SVG kimlikleri benzersiz olmalı");
- });
- await t.
-test("şehir trafiği asfalt şeritlerine bağlıdır; yol verme ve tek kaza doğru kavşakta gerçekleşir",()=>{
- const svg=fs.readFileSync(path.join(root,"city-map.svg"),"utf8");
- const normalStart=svg.indexOf('<g id="normalTraffic"');
- const normal=svg.slice(normalStart,svg.indexOf("</g>",normalStart));
- assert.ok(normal,"normal trafik grubu bulunmalı");
- assert.equal((normal.match(/<animateMotion/g)||[]).length,6);
- assert.equal((normal.match(/path="M-100 730 L1540 730"/g)||[]).length,6,"normal araçların tamamı asfaltın yatay orta çizgisinde ilerlemeli");
- const yieldingStart=svg.indexOf('<g id="trafficYielding"');
- const yielding=svg.slice(yieldingStart,svg.indexOf("</g>",yieldingStart));
- assert.ok(yielding.includes('keyPoints="0;0;.2143;.2143;1"'),"yol veren araç kavşaktan önce durmalı");
- assert.match(yielding,/path="M300 100 L300 360"/,"diğer araç gerçek dikey yoldan geçmeli");
- assert.match(svg,/path="M230 480 L830 480"/,"ilk kaza aracı yatay yoldan kavşağa gelmeli");
- assert.match(svg,/path="M830 230 L830 480"/,"ikinci kaza aracı dikey yoldan kavşağa gelmeli");
- assert.match(svg,/cx="830" cy="480"/,"çarpışma efekti iki yolun gerçek kesişiminde olmalı");
- assert.equal((svg.match(/id="crashCar[A-Z]"/g)||[]).length,2,"tek kazaya yalnızca iki araç karışmalı");
- assert.equal((svg.match(/id="collisionEffects"/g)||[]).length,1,"tek çarpışma olayı olmalı");
-});
-
-test("altı meslek için birbirinden farklı özel 3D piyonlar çizilir",async()=>{
-  const result=await page.evaluate(()=>{
-   const professions=["Gayrimenkul Kralı","Lojistik Kralı","Finans Baronu","Enerji Baronu","Tarım Ağası","Verilmiş Sadakası Olan"];
-   const classes=["realestate","logistics","finance","energy","farmer","charity"];
-   const original=[...gameState.pawnProfessions];
-   const seen=[];
-   professions.forEach((profession,index)=>{
-    gameState.pawnProfessions=[profession,profession,profession,profession];
-    renderPawns();updatePlayerPanels();
-    const panel=document.querySelector(".player .pawn-3d-model");
-    const board=document.querySelector("#board .board-pawn .pawn-3d-model");
-    seen.push({profession,expected:classes[index],panel:panel?.getAttribute("class")||"",board:board?.getAttribute("class")||"",badge:document.querySelector(".player .pawn-job-badge")!==null});
-   });
-   gameState.pawnProfessions=original;renderPawns();updatePlayerPanels();
-   return seen;
+ await t.test("Finans Baronu teklifi oyuncuya yalnızca bir kez gösterilir",async()=>{
+  const result=await page.evaluate(async()=>{
+   let count=0;window.showProfessionOffer=async()=>{count++;return false;};
+   gameState.financeOfferShown=[false,false,false,false];gameState.startPassCounts[0]=1;
+   gameState.playerAlive=[true,true,true,true];gameState.pawnProfessions=[null,null,null,null];
+   gameState.professionRejected["Finans Baronu"]=[false,false,false,false];gameState.professionPermanentlyClosed["Finans Baronu"]=false;
+   await window.checkFinanceBaronOffer(0);await window.checkFinanceBaronOffer(0);
+   return {count,shown:gameState.financeOfferShown[0]};
   });
-  assert.equal(result.length,6);
-  result.forEach(item=>{
-   assert.ok(item.panel.includes("profession-model-"+item.expected),item.profession+" için oyuncu paneli özel modeli göstermeli");
-   assert.ok(item.board.includes("profession-model-"+item.expected),item.profession+" için tahta özel modeli göstermeli");
-   assert.equal(item.badge,false,item.profession+" eski emoji rozeti kullanmamalı");
-  });
+  assert.equal(result.count,1);assert.equal(result.shown,true);
  });
- await t.test("oyun girişi ve kart panelleri sinematik animasyon alır",async()=>{
+ await t.test("şehir animasyonu kaldırılmıştır ve tarla kasası tüm oyunculara görünür",async()=>{
+  const result=await page.evaluate(()=>({city:document.getElementById("cityBackdrop"),fields:[...document.querySelectorAll("#board .wheat-field-tile .field-bank")].map(x=>x.textContent),background:getComputedStyle(document.body).backgroundImage,pawns:document.querySelectorAll("#board .board-pawn.pawn-3d .pawn-3d-model").length}));
+  assert.equal(result.city,null,"şehir animasyonu yüklenmemeli");
+  assert.ok(!result.background.includes("city-map.svg"),"şehir SVG arka planı yüklenmemeli");
+  assert.equal(result.fields.length,2,"iki tarla kutusunda da kasa görünmeli");
+  assert.ok(result.fields.every(x=>x.includes("0 ₺")),"boş kasalar da sıfır göstermeli");
+  assert.equal(result.pawns,4,"dört piyon görünmeli");
+ });
+ await t.test("oyun girişi ve kart panelleri gereksiz animasyon kullanmaz",async()=>{
   const names=await page.evaluate(()=>{
    const game=document.querySelector("#game");game.classList.add("is-entering");
-   const hero=document.querySelector(".hero");
-   const tile=document.querySelector("#board .tile");
+   const hero=document.querySelector(".hero"),tile=document.querySelector("#board .tile");
    const chance=document.querySelector("#chanceCardModal");chance.classList.remove("hidden");
-   const chancePanel=chance.querySelector(".chance-card-panel");
-   const chanceArt=chance.querySelector(".chance-card-art");
+   const chancePanel=chance.querySelector(".chance-card-panel"),chanceArt=chance.querySelector(".chance-card-art");
    const deed=document.querySelector(".deed-overlay");deed?.classList.remove("hidden");
    const deedCard=deed?.querySelector(".deed-card");
-   const result={
-    hero:getComputedStyle(hero).animationName,
-    tile:getComputedStyle(tile).animationName,
-    chance:getComputedStyle(chancePanel).animationName,
-    chanceArt:getComputedStyle(chanceArt).animationName,
-    deed:deedCard?getComputedStyle(deedCard).animationName:""
-   };
-   chance.classList.add("hidden");deed?.classList.add("hidden");game.classList.remove("is-entering");
-   return result;
+   const result={hero:getComputedStyle(hero).animationName,tile:getComputedStyle(tile).animationName,chance:getComputedStyle(chancePanel).animationName,chanceArt:getComputedStyle(chanceArt).animationName,deed:deedCard?getComputedStyle(deedCard).animationName:""};
+   chance.classList.add("hidden");deed?.classList.add("hidden");game.classList.remove("is-entering");return result;
   });
-  assert.equal(names.hero,"bp-hero-arrive","Lobi açılış animasyonu tanımlı olmalı");
-  assert.equal(names.tile,"bp-tile-rise","Oyun tahtası kutuları girişte canlanmalı");
-  assert.equal(names.chance,"bp-card-flip-in","Şans kartı paneli 3D dönerek açılmalı");
-  assert.equal(names.chanceArt,"bp-card-art-flip","Kart görseli ayrıca dönerek görünmeli");
-  assert.equal(names.deed,"bp-card-flip-in","Tapu kartı paneli 3D dönerek açılmalı");
+  for(const name of Object.keys(names))assert.equal(names[name],"none",name+" animasyonsuz olmalı");
  });
  assert.deepEqual(pageErrors,[],"Tarayıcıda yakalanmamış JavaScript hatası olmamalı");
 });

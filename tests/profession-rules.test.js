@@ -60,3 +60,14 @@ test("altı mesleğin her biri aynı reddetme ve kapanma sistemini kullanır",()
   assert.equal(rules.canOffer(state,1,name),true,name);
  }
 });
+
+test("her meslek teklifi aynı oyuncuya oyun boyunca yalnızca bir kez gösterilir",()=>{
+ const state=makeState();
+ for(const name of rules.names){
+  assert.equal(rules.hasBeenOffered(state,0,name),false,name);
+  assert.equal(rules.markOffered(state,0,name),true,name);
+  assert.equal(rules.hasBeenOffered(state,0,name),true,name);
+  assert.equal(rules.markOffered(state,0,name),false,name);
+  assert.equal(rules.hasBeenOffered(state,1,name),false,name+" diğer oyuncuya açık kalmalı");
+ }
+});

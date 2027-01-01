@@ -62,9 +62,11 @@
   if(sameRoom&&incomingTime&&currentTime&&incomingTime<currentTime&&incomingVersion<=currentVersion)return;
   const stateChanged=!sameRoom||!api.room.state||incomingVersion>currentVersion||row.status!==api.room.status;
   const nextState=stateChanged?row.state:api.room.state;
+  const playersChanged=!sameRoom||JSON.stringify(row.players)!==JSON.stringify(api.room.players);
+  const roomChanged=stateChanged||playersChanged||row.status!==api.room.status;
   api.room={...api.room,id:row.id,code:row.room_code,host_id:row.host_id,players:row.players,state:nextState,status:row.status,updated_at:row.updated_at||api.room?.updated_at,state_version:Math.max(currentVersion,incomingVersion)};
   api.version=Math.max(currentVersion,incomingVersion);
-  if(typeof api.onRoomChange==="function")api.onRoomChange(api.room,{stateChanged});
+  if(roomChanged&&typeof api.onRoomChange==="function")api.onRoomChange(api.room,{stateChanged});
  }
  async function refreshRoom(roomId){
   const result=await ready().from("game_rooms").select("*").eq("id",roomId).single();
@@ -80,8 +82,8 @@
    .subscribe(status=>{if(status==="SUBSCRIBED")refreshRoom(roomId).catch(()=>{});});
   // Realtime teslimatı gecikirse oda üyeleri ve sıra durumu ekranda takılı kalmasın.
   api.pollTimer=root.setInterval(()=>{
-   if(api.room&&api.room.id===roomId)refreshRoom(roomId).catch(()=>{});
-  },2000);
+   if(api.room&&api.room.id===roomId&&(!root.document||root.document.visibilityState!=="hidden"))refreshRoom(roomId).catch(()=>{});
+  },6000);
  }
  async function startGame(roomId,state){
   const result=await rpc("start_barutpoly_game",{p_room_id:roomId,p_initial_state:state});

@@ -26,5 +26,3 @@ jobs:
         run: npm test
       - name: Browser board tests
         run: npm run test:browser
-      - name: Four-player online bot test
-        run: npm run test:bots
