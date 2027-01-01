@@ -767,11 +767,10 @@ const sharedCardOverlay=document.createElement("div");
 sharedCardOverlay.className="chance-card-overlay hidden shared-card-viewer";
 sharedCardOverlay.innerHTML='<section class="chance-card-panel" role="dialog" aria-modal="true"><div class="chance-card-art" data-shared-art></div><div class="chance-card-kicker" data-shared-kicker></div><h2 data-shared-title></h2><p data-shared-description></p><button type="button" data-shared-close>KAPAT</button></section>';
 document.body.appendChild(sharedCardOverlay);
-let dismissedSharedCardKey=null;
-sharedCardOverlay.querySelector("[data-shared-close]").addEventListener("click",()=>{dismissedSharedCardKey=sharedCardOverlay.dataset.cardKey||null;sharedCardOverlay.classList.add("hidden");});
+sharedCardOverlay.querySelector("[data-shared-close]").addEventListener("click",()=>{sharedCardOverlay.dataset.dismissedCardKey=sharedCardOverlay.dataset.cardKey||"";sharedCardOverlay.classList.add("hidden");});
 function renderSharedCardNotice(notice){
  if(!notice||!onlineState.isOnlineGame||notice.player===onlineState.onlineSeat){sharedCardOverlay.classList.add("hidden");return;}
- const key=notice.key||String(notice.player)+":"+String(notice.title||"");if(dismissedSharedCardKey===key)return;sharedCardOverlay.dataset.cardKey=key;
+ const key=notice.key||String(notice.player)+":"+String(notice.title||"");if(sharedCardOverlay.dataset.dismissedCardKey===key)return;sharedCardOverlay.dataset.cardKey=key;
  sharedCardOverlay.querySelector("[data-shared-kicker]").textContent=notice.kicker||"BARUTPOLY • KART";
  sharedCardOverlay.querySelector("[data-shared-title]").textContent=notice.title||"";
  sharedCardOverlay.querySelector("[data-shared-description]").textContent=notice.description||"";
