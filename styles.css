@@ -1401,3 +1401,21 @@ html,body{background-attachment:scroll!important}
 .board{background:#0d0e13!important}
 .board-center{background:#172331!important}
 .dice-display{filter:none!important}
+
+
+/* Board readability and field artwork restore after the lightweight fallback. */
+.tile.wheat-field-tile{
+ background-image:linear-gradient(180deg,#0000 48%,#0007 100%),url("https://westhanover.com/ImageRepository/Document?documentID=671")!important;
+ background-size:cover!important;background-position:center!important;
+}
+.tile.public-fund-tile{
+ background-image:linear-gradient(180deg,#0000 18%,#000b 100%),var(--fund-photo)!important;
+ background-size:cover!important;background-position:center!important;
+}
+.tile.city-tile .tile-name{
+ font-size:clamp(7px,1.05vw,11px)!important;line-height:1.02!important;
+ overflow-wrap:anywhere;word-break:normal;max-width:100%;padding:1px!important;
+}
+@media(max-width:700px){.tile.city-tile .tile-name{font-size:clamp(6px,1.8vw,9px)!important;letter-spacing:-.2px}}
+.tile-group-progress{display:none!important}
+.field-bank{font-size:clamp(6px,1vw,9px)!important;line-height:1.05!important;font-weight:950!important;white-space:nowrap!important;color:#fff1bc!important;text-shadow:0 1px 3px #000!important;background:#080b10c9!important;border-radius:4px;padding:1px 3px!important}
