@@ -120,7 +120,8 @@ test("gerçek Chromium tarayıcısında 40 kutu çizilir ve her kutu doğru oyun
   }));
   assert.equal(visuals.boardPawns,4,"Tahtada dört oyuncu piyonu çizilmeli");
   assert.equal(visuals.panelPawns,4,"Oyuncu panellerinde dört piyon çizilmeli");
-  assert.equal(visuals.movingCars,5,"Şehir haritasında beş animasyon yolu bulunmalı");
+  assert.ok(visuals.movingCars>=10,"Şehir haritasında yoğun trafik animasyonları bulunmalı");
+  for(const id of ["cityTraffic","crashCarA","crashCarB","collisionEffects","driversArguing","policeResponse","towResponse"])assert.ok(document.querySelector("#cityBackdrop #"+id),`Şehir olay senaryosu eksik: ${id}`);
   assert.equal(new Set(visuals.pawnIds).size,visuals.pawnIds.length,"Piyon SVG kimlikleri benzersiz olmalı");
  });
  await t.test("altı meslek için birbirinden farklı özel 3D piyonlar çizilir",async()=>{
