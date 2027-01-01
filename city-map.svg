@@ -112,12 +112,20 @@
   <use href="#luxurySedan"><animateMotion dur="48s" begin="-29s" repeatCount="indefinite" rotate="auto" path="M-90 480 H1530"/></use>
   <use href="#sportSedan"><animateMotion dur="44s" begin="-11s" repeatCount="indefinite" rotate="auto" path="M1090 -90 V1050"/></use>
  </g>
+
+ <!-- A courteous junction: one driver slows and lets cross traffic pass before continuing -->
+ <g id="trafficYielding" filter="drop-shadow(0 3px 3px #000b)">
+  <use href="#luxurySedan"><animateMotion dur="50s" begin="-3s" repeatCount="indefinite" rotate="auto" path="M-100 230 L1440 230"/></use>
+  <use href="#sportSedan"><animateMotion dur="50s" begin="-3s" repeatCount="indefinite" rotate="auto" keyTimes="0;.20;.44;.56;1" keyPoints="0;.30;.30;.30;1" path="M300 -100 L300 1060"/></use>
+  <path d="M270 185h60" stroke="#f5e4b1" stroke-width="4" stroke-dasharray="5 5" opacity=".6"/>
+ </g>
+
  <!-- Two cars approach the same junction, brake hard, wait for the incident to clear, then rejoin traffic -->
  <g id="crashCarA" filter="drop-shadow(0 4px 4px #000b)"><animate attributeName="opacity" dur="64s" repeatCount="indefinite" values="1;1;1;0;0;1" keyTimes="0;.66;.72;.80;.96;1"/>
-  <use href="#redCoupe"><animateMotion dur="64s" repeatCount="indefinite" rotate="0" calcMode="linear" keyTimes="0;.27;.32;.66;.82;1" keyPoints="0;.48;.48;.48;.82;1" path="M-100 480 L1440 480"/></use>
+  <use href="#redCoupe"><animateMotion dur="64s" repeatCount="indefinite" rotate="0" calcMode="linear" keyTimes="0;.27;.32;.66;.82;1" keyPoints="0;.5325;.5325;.5325;.82;1" path="M-100 480 L1440 480"/></use>
  </g>
  <g id="crashCarB" filter="drop-shadow(0 4px 4px #000b)"><animate attributeName="opacity" dur="64s" repeatCount="indefinite" values="1;1;1;0;0;1" keyTimes="0;.66;.72;.80;.96;1"/>
-  <use href="#supercar"><animateMotion dur="64s" repeatCount="indefinite" rotate="90" calcMode="linear" keyTimes="0;.27;.32;.66;.82;1" keyPoints="0;.48;.48;.48;.82;1" path="M720 -100 L720 1060"/></use>
+  <use href="#supercar"><animateMotion dur="64s" repeatCount="indefinite" rotate="90" calcMode="linear" keyTimes="0;.27;.32;.66;.82;1" keyPoints="0;.5;.5;.5;.82;1" path="M720 -100 L720 1060"/></use>
  </g>
  <g id="collisionEffects" opacity="0">
   <animate attributeName="opacity" dur="64s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;.27;.30;.35;.39;1"/>
