@@ -1387,3 +1387,17 @@ body{background:#0b1721;background-image:radial-gradient(ellipse at 50% 35%,#1a3
 .pawn-3d-model[class*="profession-model-"]{transform:perspective(120px) rotateX(-5deg);transform-origin:50% 85%;filter:drop-shadow(0 2px 2px #000b) drop-shadow(0 0 1px #fff5)}
 .pawn.pawn-3d .pawn-3d-model[class*="profession-model-"]{transition:transform .22s ease,filter .22s ease}
 @media(hover:hover){.pawn.pawn-3d:hover .pawn-3d-model[class*="profession-model-"]{transform:perspective(120px) rotateX(-2deg) translateY(-2px) scale(1.08);filter:drop-shadow(0 4px 3px #000c) brightness(1.08)}}
+
+
+/* Mobile performance pass: no remote board photos, motion effects or expensive shadows. */
+html,body{background-attachment:scroll!important}
+*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+.tile,.tile.property,.tile.special,.tile.corner,.board-wrap,.board,.board-center,.player,.player.active,.dice-display,.classic-die,.board-pawn,.pawn-3d-model{box-shadow:none!important;filter:none!important}
+.tile{background-image:none!important}
+.tile.city-tile,.tile.transport-tile,.tile.wheat-field-tile,.tile.power-plant-tile,.tile.dam-tile,.tile.tax-office-tile,.tile.public-fund-tile{background-image:linear-gradient(145deg,#34313a,#171922)!important;background-color:#24232a!important}
+.tile.property{background-color:#252631!important}
+.tile.wheat-field-tile{border:1px solid #b38a45!important}
+.board-wrap{background:#17151a!important;border:1px solid #92713d!important}
+.board{background:#0d0e13!important}
+.board-center{background:#172331!important}
+.dice-display{filter:none!important}
