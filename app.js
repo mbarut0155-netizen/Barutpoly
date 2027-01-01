@@ -1876,7 +1876,7 @@ function applyOnlineSnapshot(snapshot){
  if(gameState.pendingDeedPayment&&localDeedOffer&&gameState.pendingDeedPayment.payer===localDeedOffer.payer&&gameState.pendingDeedPayment.spaceIndex===localDeedOffer.spaceIndex)gameState.pendingDeedPayment.modal=localDeedOffer.modal;
  if(gameState.pendingCoOwnership&&localCoOffer&&gameState.pendingCoOwnership.payer===localCoOffer.payer&&gameState.pendingCoOwnership.selected===localCoOffer.selected)gameState.pendingCoOwnership.modal=localCoOffer.modal;
  if(Array.isArray(snapshot.boardTileOrder)&&snapshot.boardTileOrder.length===spaces.length){boardState.tileOrder=snapshot.boardTileOrder;buildBoard();}
- renderPawns();updatePlayerPanels();refreshBoardDevelopment();refreshTransportStars();syncTurnUI();
+ updateFieldBanks();renderPawns();updatePlayerPanels();refreshBoardDevelopment();refreshTransportStars();syncTurnUI();
  if(snapshot.lastResult!==undefined)$("rollResult").textContent=snapshot.lastResult;
  onlineState.lastSyncedOnlineState=serializeOnlineState();
  handleTradeSnapshot();handleAgreementSnapshot();
