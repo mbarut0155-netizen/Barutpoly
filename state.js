@@ -40,6 +40,7 @@ const gameState={
  fieldKingClaimed:false,
  fieldKingOfferShown:[false,false,false,false],
  fieldKingOfferRejected:[false,false,false,false],
+ sharedCardNotice:null,
  chanceDeck:[],
  publicFundDeck:[],
  publicFundNoSale:[false,false,false,false],
