@@ -1851,7 +1851,7 @@ async function checkRealEstateKingOffer(playerIndex){
   if(own&&BarutpolyEconomy.isDeedOwner(own,playerIndex)&&space&&space[3])groups.add(space[3]);
  });
  const hasTransport=Object.keys(gameState.propertyOwnership).some(key=>gameState.propertyOwnership[key]&&BarutpolyEconomy.isDeedOwner(gameState.propertyOwnership[key],playerIndex)&&transportNames.includes(spaces[Number(key)]?.[0]));
- if(groups.size<5||!hasTransport||gameState.startPassCounts[playerIndex]<3)return;
+ if(groups.size<5||!hasTransport||gameState.startPassCounts[playerIndex]<2)return;
  gameState.professionOfferShown[playerIndex]=true;professionRules.markOffered(gameState,playerIndex,"Gayrimenkul Kralı");
  const accepted=await showProfessionOffer(playerIndex);
  if(accepted&&setPlayerProfession(playerIndex,"Gayrimenkul Kralı")){
