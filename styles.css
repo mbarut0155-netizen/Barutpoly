@@ -1325,30 +1325,24 @@ body:after{content:"🚙";position:fixed;z-index:0;pointer-events:none;left:-12v
 .board-pawn{will-change:transform;backface-visibility:hidden;transform:translate3d(0,0,0)}
 
 
-/* ANIMATED MINI CITY MAP BACKDROP */
-body{
- background-color:#0b1721;
- background-image:
-  linear-gradient(180deg,rgba(4,10,17,.42),rgba(5,10,17,.48)),
-  url("./city-map.svg?v=231");
- background-size:cover,cover;
- background-position:center,center;
- background-repeat:no-repeat;
- background-attachment:fixed,fixed;
-}
-body:before{
- content:"";
- position:fixed;
- inset:0;
- z-index:0;
- pointer-events:none;
- background:radial-gradient(ellipse at center,transparent 30%,rgba(3,8,14,.38) 100%);
-}
+/* ANIMATED MINI CITY MAP BACKDROP — inline SVG enables reliable motion paths */
+body{background-color:#0b1721;background-image:linear-gradient(180deg,rgba(4,10,17,.42),rgba(5,10,17,.48)),url("./city-map.svg?v=232");background-size:cover,cover;background-position:center,center;background-repeat:no-repeat;background-attachment:fixed,fixed}
+.city-motion-loaded{background-image:radial-gradient(ellipse at 50% 45%,#172b39,#08131d 78%)!important;background-attachment:fixed!important}\n#cityBackdrop{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;opacity:.9}
+#cityBackdrop svg{display:block;width:100%;height:100%;object-fit:cover}
+body:before{content:"";position:fixed;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,#06101a55,#06101a66),radial-gradient(ellipse at center,transparent 25%,rgba(3,8,14,.48) 100%)}
 .app-shell{position:relative;z-index:2}
 body:after,.app-shell:after{content:none!important;display:none!important;animation:none!important}
-@media(max-width:600px){
- body{background-position:center center;background-attachment:scroll,scroll}
-}
-@media(prefers-reduced-motion:reduce){
- body{background-image:linear-gradient(180deg,rgba(4,10,17,.52),rgba(5,10,17,.58)),url("./city-map.svg?v=231")}
-}
+@media(max-width:600px){#cityBackdrop svg{width:100%;height:100%}}
+@media(prefers-reduced-motion:reduce){#cityBackdrop{display:none}body{background-image:linear-gradient(180deg,rgba(4,10,17,.52),rgba(5,10,17,.58)),url("./city-map.svg?v=232")}}
+/* Sculpted, metallic pawn miniatures — vector geometry keeps the phone build light */
+.pawn.pawn-3d,.board-pawn.pawn-3d{display:block!important;position:relative!important;overflow:visible!important;background:none!important;background-image:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0!important}
+.pawn.pawn-3d{width:29px!important;height:38px!important;flex:none!important}
+.board-pawn.pawn-3d{width:12px!important;height:16px!important;min-width:12px!important;min-height:16px!important}
+.pawn-3d-model{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 2px 2px #000b)}
+.pawn.pawn-3d:before,.board-pawn.pawn-3d:before{display:none!important;content:none!important}
+.pawn-job-badge{position:absolute;right:-3px;bottom:-1px;display:grid;place-items:center;width:12px;height:12px;border-radius:50%;border:1px solid #ffe6a2;background:linear-gradient(145deg,#fff0c3,#8b5c22);font-size:7px;line-height:1;box-shadow:0 1px 3px #000b}
+.board-pawn.pawn-3d .pawn-job-badge{width:7px;height:7px;right:-2px;bottom:-1px;font-size:5px;border-width:.5px}
+.pawn.pawn-3d.profession-pawn,.board-pawn.pawn-3d.profession-pawn{background:none!important;border:0!important;box-shadow:none!important}
+.pawn-stack{grid-template-columns:repeat(2,12px)!important;grid-auto-rows:16px!important;gap:1px!important}
+@media(max-width:600px){.pawn.pawn-3d{width:27px!important;height:35px!important}.board-pawn.pawn-3d{width:11px!important;height:15px!important;min-width:11px!important;min-height:15px!important}.pawn-stack{grid-template-columns:repeat(2,11px)!important;grid-auto-rows:15px!important;gap:1px!important}}
+

@@ -69,6 +69,14 @@ async function settleTurn(page, timeoutMs=30000){
   while(Date.now()-start<timeoutMs){
     const action=await visiblePromptAction(page).catch(()=>null);
     if(action)await sleep(180);
+    // DOM click fallback: profession cards can arrive while the online state is
+    // still settling; use Playwright's real click if the in-page helper did not
+    // close the active choice panel.
+    const professionChoice=page.locator(".chance-card-overlay:not(.hidden) #chanceCardChoices button:not(:disabled)").first();
+    if(await professionChoice.count()){
+      await professionChoice.click({force:true,timeout:1200}).catch(()=>{});
+      await sleep(180);
+    }
     const state=await page.evaluate(()=>{
       const button=document.querySelector("#rollDice");
       const modal=[...document.querySelectorAll(".deed-overlay,.chance-card-overlay,.profession-offer-overlay,.farm-destination-overlay,.income-tax-modal")].some(el=>!el.classList.contains("hidden")&&getComputedStyle(el).display!=="none");

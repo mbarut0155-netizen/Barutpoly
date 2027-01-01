@@ -81,6 +81,22 @@ function buildBoard(){
 
 buildBoard();
 fetch('./city-scene.webp.b64?v=227').then(response=>response.ok?response.text():Promise.reject()).then(encoded=>{document.documentElement.style.setProperty('--barutpoly-city-scene','url("data:image/webp;base64,'+encoded.trim()+'")');}).catch(()=>{});
+function loadAnimatedCityBackdrop(){
+ if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+ fetch("./city-map.svg?v=232").then(response=>response.ok?response.text():Promise.reject()).then(markup=>{
+  if(document.getElementById("cityBackdrop"))return;
+  const layer=document.createElement("div");layer.id="cityBackdrop";layer.setAttribute("aria-hidden","true");layer.innerHTML=markup;
+  const svg=layer.querySelector("svg");if(svg){svg.setAttribute("focusable","false");svg.setAttribute("aria-hidden","true");}
+  document.body.prepend(layer);document.body.classList.add("city-motion-loaded");
+ }).catch(()=>{});
+}
+loadAnimatedCityBackdrop();
+
+function pawnVisualMarkup(playerIndex,professionIcon,instance){
+ const palette={blue:["#bceaff","#278fe8","#07509d"],red:["#ffd1cb","#ed4653","#861421"],green:["#d4ffe0","#42c875","#126032"],gold:["#fff1b1","#efb832","#8b5a08"]};
+ const c=palette[pawnColors[playerIndex]]||palette.blue,id="pawn-metal-"+playerIndex+"-"+instance;
+ return '<svg class="pawn-3d-model" viewBox="0 0 48 64" aria-hidden="true"><defs><linearGradient id="'+id+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+c[0]+'"/><stop offset=".38" stop-color="'+c[1]+'"/><stop offset="1" stop-color="'+c[2]+'"/></linearGradient><linearGradient id="'+id+'-gold" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff0b7"/><stop offset=".48" stop-color="#d5a34d"/><stop offset="1" stop-color="#704516"/></linearGradient><radialGradient id="'+id+'-shine" cx=".28" cy=".18" r=".8"><stop stop-color="#fff" stop-opacity=".8"/><stop offset=".42" stop-color="#fff" stop-opacity=".12"/><stop offset="1" stop-color="#000" stop-opacity=".28"/></radialGradient><filter id="'+id+'-shadow" x="-40%" y="-30%" width="180%" height="190%"><feGaussianBlur stdDeviation="2.2"/></filter></defs><ellipse cx="24" cy="59" rx="17" ry="3.5" fill="#000" opacity=".45" filter="url(#'+id+'-shadow)"/><path d="M8 49 Q8 46 13 45 L35 45 Q40 46 40 49 L38 55 Q24 62 10 55Z" fill="url(#'+id+'-gold)" stroke="#fff0b6" stroke-width=".8"/><ellipse cx="24" cy="48" rx="16" ry="4.2" fill="url(#'+id+')" stroke="#f5dfad" stroke-width=".8"/><path d="M18 46 C18 41 21 38 21 33 L21 25 C16 23 13 19 13 14 C13 7 18 3 24 3 C30 3 35 7 35 14 C35 19 32 23 27 25 L27 33 C27 38 30 41 30 46Z" fill="url(#'+id+')" stroke="#f4f0e8" stroke-width="1"/><path d="M18 46 C19 41 22 38 22 32 L22 25 C18 23 15 19 15 14 C15 9 18 5 22 4 C17 10 18 17 21 20 C23 23 24 24 24 29 L24 42 L23 47Z" fill="url(#'+id+'-shine)"/><path d="M21 25 Q24 27 27 25" fill="none" stroke="#ffe9ae" stroke-width="1.2" opacity=".9"/><path d="M9 50 Q24 55 39 50" fill="none" stroke="#fff0bd" stroke-width="1.1" opacity=".75"/></svg>'+(professionIcon?'<span class="pawn-job-badge" aria-hidden="true">'+professionIcon+'</span>':'');
+}
 
 // Şehir tapuları için kart modeli. Mali değerler daha sonra girilecek.
 function groupProgressMarkup(spaceIndex,playerIndex=gameState.currentPlayer){
@@ -1291,7 +1307,7 @@ function renderPawns(animate=false,movingPlayerIndex=-1){
    marker.className="board-pawn "+pawnColors[playerIndex]+(info?" profession-pawn "+info.className:"");
    marker.setAttribute("aria-label",pawnNames[playerIndex]+(profession?" - "+profession:""));
    marker.title=pawnNames[playerIndex]+(profession?" • "+profession:"");
-   marker.textContent=info?info.icon:"";
+   marker.classList.add("pawn-3d");marker.innerHTML=pawnVisualMarkup(playerIndex,info?info.icon:"","board");
    if(marker.parentElement!==stack){
     stack.appendChild(marker);
     if(animate&&playerIndex===movingPlayerIndex&&oldRect&&typeof marker.animate==="function"){
@@ -1316,8 +1332,8 @@ function updatePlayerPanels(){
    const info=profession?professionIcons[profession]:null;
    if(marker){
      marker.style.visibility=gameState.playerAlive[i]?"visible":"hidden";
-     marker.className="pawn "+pawnColors[i]+(info?" profession-pawn "+info.className:"");
-     marker.textContent=info?info.icon:"";
+     marker.className="pawn "+pawnColors[i]+(info?" profession-pawn "+info.className:"");marker.classList.add("pawn-3d");
+     marker.innerHTML=pawnVisualMarkup(i,info?info.icon:"","panel");
      marker.title=profession||"Mesleksiz oyuncu";
      marker.setAttribute("aria-label",profession||"Mesleksiz oyuncu");
    }
