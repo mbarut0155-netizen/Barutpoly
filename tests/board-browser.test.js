@@ -111,7 +111,7 @@ test("gerçek Chromium tarayıcısında 40 kutu çizilir ve her kutu doğru oyun
  });
  await t.test("3D görünümlü oyuncu piyonları ve beş hareketli şehir aracı yüklenir",async()=>{
   await page.evaluate(()=>{window.renderPawns();window.updatePlayerPanels();});
-  await page.waitForFunction(()=>document.querySelectorAll("#cityBackdrop svg animateMotion").length===5,{timeout:12000});
+  await page.waitForFunction(()=>document.querySelectorAll("#cityBackdrop svg animateMotion").length>=10,{timeout:12000});
   const visuals=await page.evaluate(()=>({
    boardPawns:document.querySelectorAll("#board .board-pawn.pawn-3d .pawn-3d-model").length,
    panelPawns:document.querySelectorAll(".player .pawn.pawn-3d .pawn-3d-model").length,
