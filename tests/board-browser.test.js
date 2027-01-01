@@ -123,9 +123,9 @@ test("gerçek Chromium tarayıcısında 40 kutu çizilir ve her kutu doğru oyun
   assert.equal(result.count,1);assert.equal(result.shown,true);
  });
  await t.test("şehir animasyonu kaldırılmıştır ve tarla kasası tüm oyunculara görünür",async()=>{
-  const result=await page.evaluate(()=>({city:document.getElementById("cityBackdrop"),fields:[...document.querySelectorAll("#board .wheat-field-tile .field-bank")].map(x=>x.textContent),pawns:document.querySelectorAll("#board .board-pawn.pawn-3d .pawn-3d-model").length}));
+  const result=await page.evaluate(()=>({city:document.getElementById("cityBackdrop"),fields:[...document.querySelectorAll("#board .wheat-field-tile .field-bank")].map(x=>x.textContent),background:getComputedStyle(document.body).backgroundImage,pawns:document.querySelectorAll("#board .board-pawn.pawn-3d .pawn-3d-model").length}));
   assert.equal(result.city,null,"şehir animasyonu yüklenmemeli");
-  assert.ok(!getComputedStyle(document.body).backgroundImage.includes("city-map.svg"),"şehir SVG arka planı yüklenmemeli");
+  assert.ok(!result.background.includes("city-map.svg"),"şehir SVG arka planı yüklenmemeli");
   assert.equal(result.fields.length,2,"iki tarla kutusunda da kasa görünmeli");
   assert.ok(result.fields.every(x=>x.includes("0 ₺")),"boş kasalar da sıfır göstermeli");
   assert.equal(result.pawns,4,"dört piyon görünmeli");
