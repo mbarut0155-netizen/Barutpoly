@@ -39,7 +39,8 @@ test("gerçek Chromium tarayıcısında 40 kutu çizilir ve her kutu doğru oyun
   energy:document.querySelectorAll("#board .tile.power-plant-tile,#board .tile.dam-tile").length,
   fields:document.querySelectorAll("#board .tile.wheat-field-tile").length,
   chance:document.querySelectorAll("#board .tile.chance-tile").length,
-  jail:document.querySelectorAll("#board .tile.jail-tile,#board .tile.go-jail-tile").length
+  jail:document.querySelectorAll("#board .tile.jail-tile,#board .tile.go-jail-tile").length,
+  balances:[...gameState.pawnBalances]
  }));
  assert.equal(rendered.count,40);
  assert.deepEqual(rendered.slots,Array.from({length:40},(_,i)=>i));
@@ -49,11 +50,12 @@ test("gerçek Chromium tarayıcısında 40 kutu çizilir ve her kutu doğru oyun
  assert.equal(rendered.fields,2);
  assert.equal(rendered.chance,2);
  assert.equal(rendered.jail,2);
+ assert.deepEqual(rendered.balances,[25000,25000,25000,25000]);
 
  const setup=await page.evaluate(()=>{
   const calls=[];
   const spy=name=>(...args)=>{calls.push({name,args});return Promise.resolve(name==="sendPlayerToJail"?true:undefined);};
-  for(const name of ["showTaxExemption","showIncomeTaxModal","payPublicFundTax","checkFieldKingOffer","handleFieldKingLanding","showChanceCard","showPublicFundCard","showDeedCard","checkLogisticsKingOffer","showTransportCard","showEnergyCard","showJailExemption","sendPlayerToJail"])window[name]=spy(name);
+  for(const name of ["showTaxExemption","showIncomeTaxModal","payPublicFundTax","showTaxPaymentCard","checkFieldKingOffer","handleFieldKingLanding","showChanceCard","showPublicFundCard","showDeedCard","checkLogisticsKingOffer","showTransportCard","showEnergyCard","showJailExemption","sendPlayerToJail"])window[name]=spy(name);
   window.__landingCalls=calls;
   window.__resetLandingCalls=()=>{calls.length=0;};
   return {hasHandler:typeof window.resolvePublicFundLanding==="function",spaceCount:window.BarutpolyBoard.spaces.length};
@@ -64,7 +66,7 @@ test("gerçek Chromium tarayıcısında 40 kutu çizilir ve her kutu doğru oyun
  const expected=(space)=>{
   const name=space[0];
   if(name==="Gelir Vergisi")return ["showIncomeTaxModal"];
-  if(name==="Vergi")return ["payPublicFundTax"];
+  if(name==="Vergi")return ["showTaxPaymentCard"];
   if(name==="TARLA")return ["checkFieldKingOffer","handleFieldKingLanding"];
   if(name==="Şans")return ["showChanceCard"];
   if(name==="Kamu Fonu")return ["showPublicFundCard"];
@@ -109,9 +111,21 @@ test("gerçek Chromium tarayıcısında 40 kutu çizilir ve her kutu doğru oyun
   const calls=await page.evaluate(()=>window.__landingCalls.map(call=>call.name));
   assert.deepEqual(calls,["showJailExemption"]);
  });
+ await t.test("Finans Baronu teklifi oyuncuya yalnızca bir kez gösterilir",async()=>{
+  const result=await page.evaluate(async()=>{
+   let count=0;window.showProfessionOffer=async()=>{count++;return false;};
+   gameState.financeOfferShown=[false,false,false,false];gameState.startPassCounts[0]=1;
+   gameState.playerAlive=[true,true,true,true];gameState.pawnProfessions=[null,null,null,null];
+   gameState.professionRejected["Finans Baronu"]=[false,false,false,false];gameState.professionPermanentlyClosed["Finans Baronu"]=false;
+   await window.checkFinanceBaronOffer(0);await window.checkFinanceBaronOffer(0);
+   return {count,shown:gameState.financeOfferShown[0]};
+  });
+  assert.equal(result.count,1);assert.equal(result.shown,true);
+ });
  await t.test("şehir animasyonu kaldırılmıştır ve tarla kasası tüm oyunculara görünür",async()=>{
   const result=await page.evaluate(()=>({city:document.getElementById("cityBackdrop"),fields:[...document.querySelectorAll("#board .wheat-field-tile .field-bank")].map(x=>x.textContent),pawns:document.querySelectorAll("#board .board-pawn.pawn-3d .pawn-3d-model").length}));
   assert.equal(result.city,null,"şehir animasyonu yüklenmemeli");
+  assert.ok(!getComputedStyle(document.body).backgroundImage.includes("city-map.svg"),"şehir SVG arka planı yüklenmemeli");
   assert.equal(result.fields.length,2,"iki tarla kutusunda da kasa görünmeli");
   assert.ok(result.fields.every(x=>x.includes("0 ₺")),"boş kasalar da sıfır göstermeli");
   assert.equal(result.pawns,4,"dört piyon görünmeli");
