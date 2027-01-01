@@ -102,60 +102,49 @@
  <path d="M270 210v40m-20-20h40 M505 460v40m-20-20h40 M810 710v40m-20-20h40 M1070 460v40m-20-20h40"/>
 </g>
 
-<!-- Dense boulevard traffic: distinct premium silhouettes, yielding and a repeating accident-response story -->
+<!-- Road-locked traffic: vehicles stay on asphalt lanes and respect junction priority -->
 <g id="cityTraffic">
  <g id="normalTraffic" filter="drop-shadow(0 3px 3px #000b)">
-  <use href="#luxurySedan"><animateMotion dur="38s" begin="-4s" repeatCount="indefinite" rotate="auto" path="M-90 230 H1530"/></use>
-  <use href="#sportSedan"><animateMotion dur="43s" begin="-17s" repeatCount="indefinite" rotate="auto" path="M1530 730 H-90"/></use>
-  <use href="#supercar"><animateMotion dur="32s" begin="-8s" repeatCount="indefinite" rotate="auto" path="M300 -90 V1050"/></use>
-  <use href="#redCoupe"><animateMotion dur="40s" begin="-22s" repeatCount="indefinite" rotate="auto" path="M830 1050 V-90"/></use>
-  <use href="#luxurySedan"><animateMotion dur="48s" begin="-29s" repeatCount="indefinite" rotate="auto" path="M-90 480 H1530"/></use>
-  <use href="#sportSedan"><animateMotion dur="44s" begin="-11s" repeatCount="indefinite" rotate="auto" path="M1090 -90 V1050"/></use>
+  <use href="#luxurySedan"><animateMotion dur="48s" begin="0s" repeatCount="indefinite" rotate="auto" path="M-100 730 L1540 730"/></use>
+  <use href="#sportSedan"><animateMotion dur="48s" begin="-8s" repeatCount="indefinite" rotate="auto" path="M-100 730 L1540 730"/></use>
+  <use href="#supercar"><animateMotion dur="48s" begin="-16s" repeatCount="indefinite" rotate="auto" path="M-100 730 L1540 730"/></use>
+  <use href="#redCoupe"><animateMotion dur="48s" begin="-24s" repeatCount="indefinite" rotate="auto" path="M-100 730 L1540 730"/></use>
+  <use href="#luxurySedan"><animateMotion dur="48s" begin="-32s" repeatCount="indefinite" rotate="auto" path="M-100 730 L1540 730"/></use>
+  <use href="#sportSedan"><animateMotion dur="48s" begin="-40s" repeatCount="indefinite" rotate="auto" path="M-100 730 L1540 730"/></use>
  </g>
-
- <!-- A courteous junction: one driver slows and lets cross traffic pass before continuing -->
  <g id="trafficYielding" filter="drop-shadow(0 3px 3px #000b)">
-  <use href="#luxurySedan"><animateMotion dur="50s" begin="-3s" repeatCount="indefinite" rotate="auto" path="M-100 230 L1440 230"/></use>
-  <use href="#sportSedan"><animateMotion dur="50s" begin="-3s" repeatCount="indefinite" rotate="auto" keyTimes="0;.20;.44;.56;1" keyPoints="0;.30;.30;.30;1" path="M300 -100 L300 1060"/></use>
+  <use href="#luxurySedan"><animateMotion dur="50s" repeatCount="indefinite" rotate="auto" calcMode="linear" keyTimes="0;.15;.22;.34;1" keyPoints="0;0;.2143;.2143;1" path="M-100 230 L1440 230"/></use>
+  <use href="#sportSedan"><animateMotion dur="50s" repeatCount="indefinite" rotate="90" calcMode="linear" keyTimes="0;.22;.27;.34;1" keyPoints="0;0;.5;1;1" path="M300 100 L300 360"/></use>
   <path d="M270 185h60" stroke="#f5e4b1" stroke-width="4" stroke-dasharray="5 5" opacity=".6"/>
  </g>
-
- <!-- Two cars approach the same junction, brake hard, wait for the incident to clear, then rejoin traffic -->
- <g id="crashCarA" filter="drop-shadow(0 4px 4px #000b)"><animate attributeName="opacity" dur="64s" repeatCount="indefinite" values="1;1;1;0;0;1" keyTimes="0;.66;.72;.80;.96;1"/>
-  <use href="#redCoupe"><animateMotion dur="64s" repeatCount="indefinite" rotate="0" calcMode="linear" keyTimes="0;.27;.32;.66;.82;1" keyPoints="0;.5325;.5325;.5325;.82;1" path="M-100 480 L1440 480"/></use>
+ <g id="crashCarA" filter="drop-shadow(0 4px 4px #000b)">
+  <animate attributeName="opacity" dur="64s" repeatCount="indefinite" values="1;1;1;0;0;1" keyTimes="0;.66;.72;.80;.96;1"/>
+  <use href="#redCoupe"><animateMotion dur="64s" repeatCount="indefinite" rotate="0" calcMode="linear" keyTimes="0;.17;.27;.66;.80;1" keyPoints="0;0;1;1;1;0" path="M230 480 L830 480"/></use>
  </g>
- <g id="crashCarB" filter="drop-shadow(0 4px 4px #000b)"><animate attributeName="opacity" dur="64s" repeatCount="indefinite" values="1;1;1;0;0;1" keyTimes="0;.66;.72;.80;.96;1"/>
-  <use href="#supercar"><animateMotion dur="64s" repeatCount="indefinite" rotate="90" calcMode="linear" keyTimes="0;.27;.32;.66;.82;1" keyPoints="0;.5;.5;.5;.82;1" path="M720 -100 L720 1060"/></use>
+ <g id="crashCarB" filter="drop-shadow(0 4px 4px #000b)">
+  <animate attributeName="opacity" dur="64s" repeatCount="indefinite" values="1;1;1;0;0;1" keyTimes="0;.66;.72;.80;.96;1"/>
+  <use href="#supercar"><animateMotion dur="64s" repeatCount="indefinite" rotate="90" calcMode="linear" keyTimes="0;.22;.27;.66;.80;1" keyPoints="0;0;1;1;1;0" path="M830 230 L830 480"/></use>
  </g>
  <g id="collisionEffects" opacity="0">
-  <animate attributeName="opacity" dur="64s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;.27;.30;.35;.39;1"/>
-  <path d="M690 438l12 22 20-15-8 27 28 7-28 9 10 25-22-17-16 21 4-29-27-5 27-10Z" fill="#fff2a0" stroke="#ff9d35" stroke-width="5"/>
-  <path d="M674 433l-10-15m68 12 12-15m-48 86-4 18" stroke="#ffcc55" stroke-width="5" stroke-linecap="round"/>
-  <circle cx="720" cy="480" r="48" fill="none" stroke="#ffb84e" stroke-width="5" opacity=".7"><animate attributeName="r" values="15;65" dur="1.2s" repeatCount="indefinite"/><animate attributeName="opacity" values=".8;0" dur="1.2s" repeatCount="indefinite"/></circle>
+  <animate attributeName="opacity" dur="64s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;.27;.29;.35;.39;1"/>
+  <path d="M800 438l12 22 20-15-8 27 28 7-28 9 10 25-22-17-16 21 4-29-27-5 27-10Z" fill="#fff2a0" stroke="#ff9d35" stroke-width="5"/>
+  <path d="M784 433l-10-15m68 12 12-15m-48 86-4 18" stroke="#ffcc55" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="830" cy="480" r="48" fill="none" stroke="#ffb84e" stroke-width="5" opacity=".7"><animate attributeName="r" values="15;65" dur="1.2s" repeatCount="indefinite"/><animate attributeName="opacity" values=".8;0" dur="1.2s" repeatCount="indefinite"/></circle>
  </g>
- <!-- Drivers get out and argue briefly beside the stopped cars -->
  <g id="driversArguing" opacity="0">
   <animate attributeName="opacity" dur="64s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;.32;.36;.58;.65;1"/>
-  <g transform="translate(665 523)"><use href="#driver"><animateTransform attributeName="transform" type="rotate" values="-12;12;-12" dur=".7s" repeatCount="indefinite"/></use></g>
-  <g transform="translate(775 435)"><use href="#driver"><animateTransform attributeName="transform" type="rotate" values="12;-12;12" dur=".8s" repeatCount="indefinite"/></use></g>
-  <path d="M646 495q-15-17 0-26m-5 7 5-7 6 7M795 459q17-15 2-27m-5 8 5-8 7 6" fill="none" stroke="#ffe6a1" stroke-width="3" stroke-linecap="round"/>
-  <circle cx="650" cy="477" r="3" fill="#fff1a7"/><circle cx="800" cy="432" r="3" fill="#fff1a7"/>
+  <g transform="translate(775 535)"><use href="#driver"><animateTransform attributeName="transform" type="rotate" values="-12;12;-12" dur=".7s" repeatCount="indefinite"/></use></g>
+  <g transform="translate(885 425)"><use href="#driver"><animateTransform attributeName="transform" type="rotate" values="12;-12;12" dur=".8s" repeatCount="indefinite"/></use></g>
+  <path d="M756 507q-15-17 0-26m-5 7 5-7 6 7M905 449q17-15 2-27m-5 8 5-8 7 6" fill="none" stroke="#ffe6a1" stroke-width="3" stroke-linecap="round"/>
  </g>
- <!-- Police arrives with flashing lights and stays beside the crash -->
  <g id="policeResponse" opacity="0">
   <animate attributeName="opacity" dur="64s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;.39;.44;.67;.72;1"/>
-  <use href="#policeCar"><animateMotion dur="64s" repeatCount="indefinite" rotate="auto" keyTimes="0;.39;.44;.67;.72;1" keyPoints="0;.42;.48;.48;.48;1" path="M-120 560 L720 530 L720 530 L720 530 L720 530 L-120 560"/></use>
-  <path d="M704 501h32" stroke="#f7f8fb" stroke-width="3" opacity=".8"/>
+  <use href="#policeCar"><animateMotion dur="64s" repeatCount="indefinite" rotate="auto" calcMode="linear" keyTimes="0;.39;.48;.67;.72;1" keyPoints="0;0;1;1;1;0" path="M-120 480 L730 480"/></use>
  </g>
- <!-- Tow truck hooks the damaged cars and tows them out; the scene then resets -->
  <g id="towResponse" opacity="0">
   <animate attributeName="opacity" dur="64s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;.62;.66;.84;.88;1"/>
-  <use href="#towTruck"><animateMotion dur="64s" repeatCount="indefinite" rotate="auto" keyTimes="0;.62;.68;.79;.86;1" keyPoints="0;.44;.50;.78;1;1" path="M-120 570 L720 570 L720 570 L1510 570 L1510 570 L-120 570"/></use>
-  <path d="M744 545q18 8 22 23" fill="none" stroke="#e8edf0" stroke-width="3" stroke-dasharray="4 3"/>
- </g>
- <!-- Crash cars fade out while tow truck is on scene, then become visible again at the start of next loop -->
- <g id="crashClearance">
-  <animate attributeName="opacity" dur="64s" repeatCount="indefinite" values="1;1;1;0;0;1" keyTimes="0;.66;.72;.80;.96;1"/>
+  <use href="#towTruck"><animateMotion dur="64s" repeatCount="indefinite" rotate="auto" calcMode="linear" keyTimes="0;.62;.68;.80;.86;1" keyPoints="0;0;.708;1;1;0" path="M-120 480 L1100 480"/></use>
+  <path d="M854 545q18 8 22 23" fill="none" stroke="#e8edf0" stroke-width="3" stroke-dasharray="4 3"/>
  </g>
 </g>
 

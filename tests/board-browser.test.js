@@ -125,7 +125,26 @@ test("gerçek Chromium tarayıcısında 40 kutu çizilir ve her kutu doğru oyun
   assert.deepEqual(visuals.eventIds,["cityTraffic","crashCarA","crashCarB","collisionEffects","driversArguing","policeResponse","towResponse","trafficYielding"],"Şehir olay senaryosunun tüm öğeleri yüklenmeli");
   assert.equal(new Set(visuals.pawnIds).size,visuals.pawnIds.length,"Piyon SVG kimlikleri benzersiz olmalı");
  });
- await t.test("altı meslek için birbirinden farklı özel 3D piyonlar çizilir",async()=>{
+ await t.
+test("şehir trafiği asfalt şeritlerine bağlıdır; yol verme ve tek kaza doğru kavşakta gerçekleşir",()=>{
+ const svg=fs.readFileSync(path.join(root,"city-map.svg"),"utf8");
+ const normalStart=svg.indexOf('<g id="normalTraffic"');
+ const normal=svg.slice(normalStart,svg.indexOf("</g>",normalStart));
+ assert.ok(normal,"normal trafik grubu bulunmalı");
+ assert.equal((normal.match(/<animateMotion/g)||[]).length,6);
+ assert.equal((normal.match(/path="M-100 730 L1540 730"/g)||[]).length,6,"normal araçların tamamı asfaltın yatay orta çizgisinde ilerlemeli");
+ const yieldingStart=svg.indexOf('<g id="trafficYielding"');
+ const yielding=svg.slice(yieldingStart,svg.indexOf("</g>",yieldingStart));
+ assert.ok(yielding.includes('keyPoints="0;0;.2143;.2143;1"'),"yol veren araç kavşaktan önce durmalı");
+ assert.match(yielding,/path="M300 100 L300 360"/,"diğer araç gerçek dikey yoldan geçmeli");
+ assert.match(svg,/path="M230 480 L830 480"/,"ilk kaza aracı yatay yoldan kavşağa gelmeli");
+ assert.match(svg,/path="M830 230 L830 480"/,"ikinci kaza aracı dikey yoldan kavşağa gelmeli");
+ assert.match(svg,/cx="830" cy="480"/,"çarpışma efekti iki yolun gerçek kesişiminde olmalı");
+ assert.equal((svg.match(/id="crashCar[A-Z]"/g)||[]).length,2,"tek kazaya yalnızca iki araç karışmalı");
+ assert.equal((svg.match(/id="collisionEffects"/g)||[]).length,1,"tek çarpışma olayı olmalı");
+});
+
+test("altı meslek için birbirinden farklı özel 3D piyonlar çizilir",async()=>{
   const result=await page.evaluate(()=>{
    const professions=["Gayrimenkul Kralı","Lojistik Kralı","Finans Baronu","Enerji Baronu","Tarım Ağası","Verilmiş Sadakası Olan"];
    const classes=["realestate","logistics","finance","energy","farmer","charity"];
