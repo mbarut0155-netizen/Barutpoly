@@ -777,10 +777,13 @@ function renderSharedCardNotice(notice){
  sharedCardOverlay.classList.remove("hidden");
 }
 const sharedCardObserver=new MutationObserver(()=>{
- if(!onlineState.isOnlineGame||chanceCardModal.classList.contains("hidden"))return;
+ if(!onlineState.isOnlineGame)return;
+ if(chanceCardModal.classList.contains("hidden")){
+  if(gameState.sharedCardNotice?.player===onlineState.onlineSeat){gameState.sharedCardNotice=null;syncOnlineMutation();}
+  return;
+ }
  const notice={player:onlineState.onlineSeat,kicker:chanceCardModal.querySelector(".chance-card-kicker")?.textContent||"",title:$("chanceCardTitle").textContent,description:$("chanceCardDescription").textContent,art:$("chanceCardArt").innerHTML};
- gameState.sharedCardNotice=notice;
- syncOnlineMutation();
+ if(JSON.stringify(gameState.sharedCardNotice)!==JSON.stringify(notice)){gameState.sharedCardNotice=notice;syncOnlineMutation();}
 });
 sharedCardObserver.observe(chanceCardModal,{attributes:true,childList:true,subtree:true,characterData:true,attributeFilter:["class"]});
 
