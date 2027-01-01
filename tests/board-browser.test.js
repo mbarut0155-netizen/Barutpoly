@@ -116,12 +116,13 @@ test("gerçek Chromium tarayıcısında 40 kutu çizilir ve her kutu doğru oyun
    boardPawns:document.querySelectorAll("#board .board-pawn.pawn-3d .pawn-3d-model").length,
    panelPawns:document.querySelectorAll(".player .pawn.pawn-3d .pawn-3d-model").length,
    movingCars:document.querySelectorAll("#cityBackdrop svg animateMotion").length,
-   pawnIds:[...document.querySelectorAll(".pawn-3d-model defs [id]")].map(node=>node.id)
+   pawnIds:[...document.querySelectorAll(".pawn-3d-model defs [id]")].map(node=>node.id),
+   eventIds:["cityTraffic","crashCarA","crashCarB","collisionEffects","driversArguing","policeResponse","towResponse","trafficYielding"].filter(id=>document.querySelector("#cityBackdrop #"+id))
   }));
   assert.equal(visuals.boardPawns,4,"Tahtada dört oyuncu piyonu çizilmeli");
   assert.equal(visuals.panelPawns,4,"Oyuncu panellerinde dört piyon çizilmeli");
   assert.ok(visuals.movingCars>=10,"Şehir haritasında yoğun trafik animasyonları bulunmalı");
-  for(const id of ["cityTraffic","crashCarA","crashCarB","collisionEffects","driversArguing","policeResponse","towResponse","trafficYielding"])assert.ok(document.querySelector("#cityBackdrop #"+id),`Şehir olay senaryosu eksik: ${id}`);
+  assert.deepEqual(visuals.eventIds,["cityTraffic","crashCarA","crashCarB","collisionEffects","driversArguing","policeResponse","towResponse","trafficYielding"],"Şehir olay senaryosunun tüm öğeleri yüklenmeli");
   assert.equal(new Set(visuals.pawnIds).size,visuals.pawnIds.length,"Piyon SVG kimlikleri benzersiz olmalı");
  });
  await t.test("altı meslek için birbirinden farklı özel 3D piyonlar çizilir",async()=>{
