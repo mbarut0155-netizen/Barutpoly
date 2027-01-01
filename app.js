@@ -22,7 +22,7 @@ function buildBoard(){
  boardState.tileOrder.forEach((spaceIndex,slot)=>{
    const s=spaces[spaceIndex];
    const tile=document.createElement("div");
-   tile.className="tile "+(s[2]||"")+(s[3]?" property":"")+(s[0]==="TARLA"?" wheat-field-tile":"")+(s[3]?" city-tile":"")+((["Liman","Tren Garı","Havalimanı","Otobüs Terminali"].includes(s[0]))?" transport-tile":"");
+   tile.className="tile "+(s[2]||"")+(s[3]?" property":"")+(s[0]==="TARLA"?" wheat-field-tile":"")+(s[3]?" city-tile":"")+((["Gaziantep","Diyarbakır","Şanlıurfa"].includes(s[0]))?" city-name-compact":"")+((["Liman","Tren Garı","Havalimanı","Otobüs Terminali"].includes(s[0]))?" transport-tile":"");
    tile.dataset.slot=String(slot);
    tile.style.gridRow=String(positions[slot][0]);
    tile.style.gridColumn=String(positions[slot][1]);
