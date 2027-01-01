@@ -123,6 +123,29 @@ test("gerçek Chromium tarayıcısında 40 kutu çizilir ve her kutu doğru oyun
   assert.equal(visuals.movingCars,5,"Şehir haritasında beş animasyon yolu bulunmalı");
   assert.equal(new Set(visuals.pawnIds).size,visuals.pawnIds.length,"Piyon SVG kimlikleri benzersiz olmalı");
  });
+ await t.test("altı meslek için birbirinden farklı özel 3D piyonlar çizilir",async()=>{
+  const result=await page.evaluate(()=>{
+   const professions=["Gayrimenkul Kralı","Lojistik Kralı","Finans Baronu","Enerji Baronu","Tarım Ağası","Verilmiş Sadakası Olan"];
+   const classes=["realestate","logistics","finance","energy","farmer","charity"];
+   const original=[...gameState.pawnProfessions];
+   const seen=[];
+   professions.forEach((profession,index)=>{
+    gameState.pawnProfessions=[profession,profession,profession,profession];
+    renderPawns();updatePlayerPanels();
+    const panel=document.querySelector(".player .pawn-3d-model");
+    const board=document.querySelector("#board .board-pawn .pawn-3d-model");
+    seen.push({profession,expected:classes[index],panel:panel?.getAttribute("class")||"",board:board?.getAttribute("class")||"",badge:document.querySelector(".player .pawn-job-badge")!==null});
+   });
+   gameState.pawnProfessions=original;renderPawns();updatePlayerPanels();
+   return seen;
+  });
+  assert.equal(result.length,6);
+  result.forEach(item=>{
+   assert.ok(item.panel.includes("profession-model-"+item.expected),item.profession+" için oyuncu paneli özel modeli göstermeli");
+   assert.ok(item.board.includes("profession-model-"+item.expected),item.profession+" için tahta özel modeli göstermeli");
+   assert.equal(item.badge,false,item.profession+" eski emoji rozeti kullanmamalı");
+  });
+ });
  await t.test("oyun girişi ve kart panelleri sinematik animasyon alır",async()=>{
   const names=await page.evaluate(()=>{
    const game=document.querySelector("#game");game.classList.add("is-entering");
