@@ -1388,3 +1388,8 @@ body:after,.app-shell:after{content:none!important;display:none!important;animat
   animation:none!important;transition:none!important;transform:none!important;filter:none!important
  }
 }
+
+/* Mesleğe özel araç piyonları: küçük boyutta da siluetleri belirgin tut. */
+.pawn-3d-model[class*="profession-model-"]{transform:perspective(120px) rotateX(-5deg);transform-origin:50% 85%;filter:drop-shadow(0 2px 2px #000b) drop-shadow(0 0 1px #fff5)}
+.pawn.pawn-3d .pawn-3d-model[class*="profession-model-"]{transition:transform .22s ease,filter .22s ease}
+@media(hover:hover){.pawn.pawn-3d:hover .pawn-3d-model[class*="profession-model-"]{transform:perspective(120px) rotateX(-2deg) translateY(-2px) scale(1.08);filter:drop-shadow(0 4px 3px #000c) brightness(1.08)}}
