@@ -64,11 +64,11 @@ test("oyun durumu sürüm numarasıyla yayımlanır",async()=>{
  assert.equal(api.version,1);
 });
 
-test("oda üyeliği ve oyun durumu için Realtime gecikmesine karşı 2 saniyelik yenileme kurulur",async()=>{
+test("oda üyeliği ve oyun durumu için Realtime gecikmesine karşı 6 saniyelik görünür sekme yenilemesi kurulur",async()=>{
  const {api,timers}=createHarness();
  await api.createRoom("Barut");
  assert.equal(timers.length,1);
- assert.equal(timers[0].ms,2000);
+ assert.equal(timers[0].ms,6000);
  assert.equal(timers[0].cleared,false);
  api.disconnect();
  assert.equal(timers[0].cleared,true);
