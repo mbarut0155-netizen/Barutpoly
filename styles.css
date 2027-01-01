@@ -1346,3 +1346,45 @@ body:after,.app-shell:after{content:none!important;display:none!important;animat
 .pawn-stack{grid-template-columns:repeat(2,12px)!important;grid-auto-rows:16px!important;gap:1px!important}
 @media(max-width:600px){.pawn.pawn-3d{width:27px!important;height:35px!important}.board-pawn.pawn-3d{width:11px!important;height:15px!important;min-width:11px!important;min-height:15px!important}.pawn-stack{grid-template-columns:repeat(2,11px)!important;grid-auto-rows:15px!important;gap:1px!important}}
 
+
+/* CINEMATIC BARUTPOLY MOTION — short, tactile and mobile-friendly */
+@keyframes bp-brand-arrive{0%{opacity:0;transform:translateY(-14px) scale(.92);filter:blur(5px)}65%{opacity:1;transform:translateY(2px) scale(1.025);filter:blur(0)}100%{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes bp-hero-arrive{0%{opacity:0;transform:translateY(28px) scale(.97);filter:blur(7px)}70%{opacity:1;transform:translateY(-3px) scale(1.005);filter:blur(0)}100%{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes bp-panel-arrive{0%{opacity:0;transform:translateY(18px) scale(.96)}100%{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes bp-game-arrive{0%{opacity:0;transform:translateY(24px) scale(.975);filter:blur(5px)}70%{opacity:1;transform:translateY(-2px) scale(1.002);filter:blur(0)}100%{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes bp-tile-rise{0%{opacity:0;transform:translateY(9px) scale(.94);filter:brightness(1.5)}100%{opacity:1;transform:translateY(0) scale(1);filter:brightness(1)}}
+@keyframes bp-player-pop{0%{opacity:0;transform:translateY(15px) scale(.92)}75%{opacity:1;transform:translateY(-2px) scale(1.02)}100%{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes bp-card-flip-in{0%{opacity:0;transform:perspective(1100px) rotateY(78deg) rotateX(8deg) scale(.82);filter:brightness(1.7) blur(2px)}55%{opacity:1;transform:perspective(1100px) rotateY(-9deg) rotateX(-2deg) scale(1.025);filter:brightness(1.1) blur(0)}78%{transform:perspective(1100px) rotateY(3deg) rotateX(1deg) scale(.995)}100%{opacity:1;transform:perspective(1100px) rotateY(0) rotateX(0) scale(1);filter:none}}
+@keyframes bp-card-art-flip{0%{opacity:.3;transform:perspective(800px) rotateY(-88deg) scale(.94);filter:brightness(1.8)}65%{opacity:1;transform:perspective(800px) rotateY(8deg) scale(1.02);filter:brightness(1.12)}100%{opacity:1;transform:perspective(800px) rotateY(0) scale(1);filter:none}}
+@keyframes bp-overlay-arrive{0%{opacity:0;backdrop-filter:blur(0)}100%{opacity:1;backdrop-filter:blur(8px)}}
+@keyframes bp-button-glint{0%,100%{box-shadow:0 6px 22px #c28b3c33}50%{box-shadow:0 7px 28px #e9c46c77,0 0 0 2px #f6dfa633}}
+.topbar .brand-mark{animation:bp-brand-arrive .8s cubic-bezier(.2,.8,.2,1) both}
+.topbar .brand-stage{animation:bp-brand-arrive .9s .08s cubic-bezier(.2,.8,.2,1) both}
+.hero{animation:bp-hero-arrive .95s .12s cubic-bezier(.2,.85,.2,1) both}
+.hero .primary{animation:bp-button-glint 2.8s 1.3s ease-in-out 2}
+.room-panel:not(.hidden){animation:bp-panel-arrive .55s cubic-bezier(.2,.85,.2,1) both}
+.game.is-entering .game-head{animation:bp-panel-arrive .5s .05s both}
+.game.is-entering .players>.player{animation:bp-player-pop .55s calc(.12s + var(--player-order,0)*.08s) both}
+.game.is-entering .board-wrap{animation:bp-game-arrive .9s .18s cubic-bezier(.2,.85,.2,1) both}
+.game.is-entering #board .tile{animation:bp-tile-rise .52s calc(.25s + var(--tile-order,0)*.012s) both}
+.game.is-entering .board-center{animation:bp-panel-arrive .75s .55s both}
+.game.is-entering .dice-display,.game.is-entering .roll-result{animation:bp-panel-arrive .55s .7s both}
+.game.is-entering .controls{animation:bp-panel-arrive .55s .82s both}
+.deed-overlay:not(.hidden){animation:bp-overlay-arrive .24s ease-out both}
+.deed-overlay:not(.hidden)>.deed-card{transform-origin:50% 45%;animation:bp-card-flip-in .68s cubic-bezier(.18,.82,.2,1) both;backface-visibility:visible}
+.chance-card-overlay:not(.hidden){animation:bp-overlay-arrive .28s ease-out both}
+.chance-card-overlay:not(.hidden)>.chance-card-panel{transform-origin:50% 48%;animation:bp-card-flip-in .78s cubic-bezier(.18,.82,.2,1) both;backface-visibility:visible}
+.chance-card-overlay:not(.hidden) .chance-card-art{transform-origin:50% 50%;animation:bp-card-art-flip .72s .16s cubic-bezier(.18,.82,.2,1) both}
+.chance-card-panel button,.deed-card button{transition:transform .18s ease,filter .18s ease,box-shadow .18s ease}
+.chance-card-panel button:active,.deed-card button:active{transform:translateY(1px) scale(.985);filter:brightness(1.08)}
+@media(hover:hover){.primary:hover,.chance-card-panel button:hover,.deed-buy:hover{transform:translateY(-2px);filter:brightness(1.08);box-shadow:0 9px 25px #d7ad5855}}
+@media(prefers-reduced-motion:reduce){
+ .topbar .brand-mark,.topbar .brand-stage,.hero,.hero .primary,.room-panel:not(.hidden),
+ .game.is-entering .game-head,.game.is-entering .players>.player,.game.is-entering .board-wrap,
+ .game.is-entering #board .tile,.game.is-entering .board-center,.game.is-entering .dice-display,
+ .game.is-entering .roll-result,.game.is-entering .controls,.deed-overlay:not(.hidden),
+ .deed-overlay:not(.hidden)>.deed-card,.chance-card-overlay:not(.hidden),
+ .chance-card-overlay:not(.hidden)>.chance-card-panel,.chance-card-overlay:not(.hidden) .chance-card-art{
+  animation:none!important;transition:none!important;transform:none!important;filter:none!important
+ }
+}
